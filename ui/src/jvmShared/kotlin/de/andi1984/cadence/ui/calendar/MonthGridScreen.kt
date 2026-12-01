@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -159,34 +160,41 @@ fun MonthGridScreen(
         }
 
         SyncRefreshBox(status = state.sync.status, controls = syncControls) {
-            // Weekday header row
-            WeekdayHeader(grid = grid)
-            
-            // Month grid
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 8.dp,
-                    end = 8.dp,
-                    top = 4.dp,
-                    bottom = 8.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                items(grid.weeks) { week ->
-                    if (week.hasMonthDays) {
-                        WeekRow(
-                            week = week,
-                            dayTaskInfoMap = dayTaskInfoMap,
-                            today = today,
-                            onDayClick = onDayClick,
-                        )
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val compactCells = density == CompactDensity || maxWidth < 7 * MIN_TITLE_CELL_WIDTH
+
+                // Weekday header row
+                WeekdayHeader(grid = grid)
+
+                // Month grid
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = 8.dp,
+                        end = 8.dp,
+                        top = 4.dp,
+                        bottom = 8.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    items(grid.weeks) { week ->
+                        if (week.hasMonthDays) {
+                            WeekRow(
+                                week = week,
+                                dayTaskInfoMap = dayTaskInfoMap,
+                                today = today,
+                                compact = compactCells,
+                                onDayClick = onDayClick,
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private val MIN_TITLE_CELL_WIDTH = 72.dp
 
 /**
  * The weekday header row showing the abbreviated day names.
@@ -199,7 +207,7 @@ private fun WeekdayHeader(grid: MonthGrid) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         for (i in 0 until 7) {
@@ -226,6 +234,7 @@ private fun WeekRow(
     week: CalendarWeek,
     dayTaskInfoMap: Map<LocalDate, DayTaskInfo>,
     today: LocalDate,
+    compact: Boolean,
     onDayClick: (LocalDate) -> Unit,
 ) {
     Row(
@@ -237,6 +246,7 @@ private fun WeekRow(
                 day = day,
                 taskInfo = dayTaskInfoMap[day.date],
                 today = today,
+                compact = compact,
                 modifier = Modifier.weight(1f),
                 onDayClick = onDayClick,
             )
@@ -252,11 +262,11 @@ private fun DayCell(
     day: CalendarDay,
     taskInfo: DayTaskInfo?,
     today: LocalDate,
+    compact: Boolean,
     modifier: Modifier = Modifier,
     onDayClick: (LocalDate) -> Unit,
 ) {
     val cadenceColors = LocalCadenceColors.current
-    val density = LocalCadenceDensity.current
     
     val date = day.date
     val isToday = day.isToday
@@ -289,7 +299,7 @@ private fun DayCell(
             
             // Task count and titles
             if (taskInfo != null && taskInfo.openCount > 0) {
-                val showCompact = density == CompactDensity
+                val showCompact = compact
                 
                 if (showCompact) {
                     // Compact mode: just show the count

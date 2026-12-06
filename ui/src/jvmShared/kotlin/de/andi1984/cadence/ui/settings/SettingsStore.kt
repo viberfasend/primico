@@ -64,7 +64,32 @@ data class CadenceSettings(
      * the section is on.
      */
     val weatherLocation: String = "",
-)
+    /**
+     * Whether the Statistics page shows the weekly goal ring — **off by default**, and the only
+     * game-like piece of the page (ADR 0009, #254). No notification, reset or failure state
+     * hangs off it: below the goal the ring is simply partly filled.
+     *
+     * Per-device and out of sync like theme and reminders. The points it measures come from
+     * synced tasks, so both devices show the same progress towards their own goal.
+     */
+    val weeklyGoalEnabled: Boolean = false,
+    /**
+     * The week's target in importance points (P1 = 4 down to P4 = 1,
+     * `TaskStatsCalculator.pointsFor`). Always within [WEEKLY_GOAL_RANGE]: every store clamps
+     * through [clampWeeklyGoal] on read and on write.
+     */
+    val weeklyGoalPoints: Int = DEFAULT_WEEKLY_GOAL,
+) {
+    companion object {
+        const val DEFAULT_WEEKLY_GOAL = 20
+
+        /** What a weekly goal may be. One point is one P4 task; 500 is far past any real week. */
+        val WEEKLY_GOAL_RANGE: IntRange = 1..500
+
+        /** The one clamp every [SettingsStore] applies to [weeklyGoalPoints], on read and write. */
+        fun clampWeeklyGoal(points: Int): Int = points.coerceIn(WEEKLY_GOAL_RANGE)
+    }
+}
 
 /**
  * Where the settings live, stated as a port for the same reason storage is one: Android has
@@ -92,4 +117,9 @@ interface SettingsStore {
     fun setWeatherEnabled(enabled: Boolean)
 
     fun setWeatherLocation(location: String)
+
+    fun setWeeklyGoalEnabled(enabled: Boolean)
+
+    /** Clamped into [CadenceSettings.WEEKLY_GOAL_RANGE] before it reaches [state]. */
+    fun setWeeklyGoalPoints(points: Int)
 }

@@ -39,6 +39,10 @@ private data class SettingsFile(
     // `ignoreUnknownKeys` on read means an older file simply carries the defaults.
     val weatherEnabled: Boolean = false,
     val weatherLocation: String = "",
+    // Off and twenty points by default (#254). An older file has neither key and reads as both
+    // defaults; `load()` clamps the points, since this file is the one a person can hand-edit.
+    val weeklyGoalEnabled: Boolean = false,
+    val weeklyGoalPoints: Int = CadenceSettings.DEFAULT_WEEKLY_GOAL,
 )
 
 /**
@@ -115,6 +119,8 @@ class DesktopSettingsStore(
             reminderLeadMinutes = onDisk.reminderLeadMinutes,
             weatherEnabled = onDisk.weatherEnabled,
             weatherLocation = onDisk.weatherLocation,
+            weeklyGoalEnabled = onDisk.weeklyGoalEnabled,
+            weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(onDisk.weeklyGoalPoints),
         )
     }
 
@@ -145,6 +151,8 @@ class DesktopSettingsStore(
             reminderLeadMinutes = settings.reminderLeadMinutes,
             weatherEnabled = settings.weatherEnabled,
             weatherLocation = settings.weatherLocation,
+            weeklyGoalEnabled = settings.weeklyGoalEnabled,
+            weeklyGoalPoints = settings.weeklyGoalPoints,
         )
         runCatching {
             tmp.parentFile?.mkdirs()
@@ -193,4 +201,10 @@ class DesktopSettingsStore(
 
     override fun setWeatherLocation(location: String) =
         persist(_state.value.copy(weatherLocation = location))
+
+    override fun setWeeklyGoalEnabled(enabled: Boolean) =
+        persist(_state.value.copy(weeklyGoalEnabled = enabled))
+
+    override fun setWeeklyGoalPoints(points: Int) =
+        persist(_state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points)))
 }

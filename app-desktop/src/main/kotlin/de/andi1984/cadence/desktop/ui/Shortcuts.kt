@@ -99,6 +99,7 @@ enum class ShortcutAction {
     GoInbox,
     GoProjects,
     GoCalendar,
+    GoStatistics,
 }
 
 data class Shortcut(
@@ -272,6 +273,12 @@ val CADENCE_SHORTCUTS: List<Shortcut> = listOf(
         ShortcutAction.GoCalendar, Key.C, Modifiers(primary = true, shift = true), ShortcutGroup.Navigation,
         Res.string.nav_calendar, "C",
     ),
+    // With Shift, like Calendar's: the views past the first four get a letter rather than a
+    // digit, and a bare Ctrl+S is a save reflex this app should not answer to.
+    Shortcut(
+        ShortcutAction.GoStatistics, Key.S, Modifiers(primary = true, shift = true), ShortcutGroup.Navigation,
+        Res.string.nav_statistics, "S",
+    ),
 ) + SELECTION_SHORTCUTS
 
 /** The action [event] asks for, or null if the table has nothing for it. */
@@ -307,6 +314,7 @@ val DesktopShortcutHints = ShortcutHints { hinted ->
             HintedAction.DueNextWeek -> ShortcutAction.SelectedDueNextWeek
             HintedAction.NoDueDate -> ShortcutAction.SelectedNoDueDate
             HintedAction.Calendar -> ShortcutAction.GoCalendar
+            HintedAction.Statistics -> ShortcutAction.GoStatistics
         },
     )
 }

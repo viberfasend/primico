@@ -42,6 +42,7 @@ import de.andi1984.cadence.ui.components.UndoSnackbar
 import de.andi1984.cadence.ui.detail.TaskDetailScreen
 import de.andi1984.cadence.ui.dnd.DragAndDropHost
 import de.andi1984.cadence.ui.calendar.MonthGridScreen
+import de.andi1984.cadence.ui.stats.StatsScreen
 import de.andi1984.cadence.ui.inbox.InboxScreen
 import de.andi1984.cadence.ui.inbox.TriageScreen
 import de.andi1984.cadence.ui.platform.AppInfo
@@ -372,6 +373,8 @@ private fun RouteContent(
             syncControls = syncControls,
         )
 
+        Route.Stats -> StatsScreen(state = state, today = today)
+
         Route.Inbox -> InboxScreen(
             state = state,
             today = today,
@@ -514,6 +517,7 @@ fun routeLabel(route: Route, state: CadenceUiState): String = when (route) {
     Route.Today -> stringResource(Res.string.nav_today)
     Route.Upcoming -> stringResource(Res.string.nav_upcoming)
     Route.Calendar -> stringResource(Res.string.nav_calendar)
+    Route.Stats -> stringResource(Res.string.nav_statistics)
     Route.Inbox -> stringResource(Res.string.nav_inbox)
     Route.Projects -> stringResource(Res.string.nav_projects)
     Route.Tags -> stringResource(Res.string.tags_title)

@@ -159,6 +159,15 @@ fun CadenceSidebar(
                     }
                     item {
                         SidebarRow(
+                            icon = AppIcons.Insights,
+                            label = stringResource(Res.string.nav_statistics),
+                            count = null,
+                            selected = current == Route.Stats,
+                            onClick = { onSwitchTo(Route.Stats) },
+                        )
+                    }
+                    item {
+                        SidebarRow(
                             icon = AppIcons.Inbox,
                             label = stringResource(Res.string.nav_inbox),
                             count = inboxCount,

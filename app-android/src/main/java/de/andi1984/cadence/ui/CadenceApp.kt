@@ -44,6 +44,7 @@ import de.andi1984.cadence.ui.components.SyncControls
 import de.andi1984.cadence.ui.components.SyncFailureSnackbar
 import de.andi1984.cadence.ui.components.UndoSnackbar
 import de.andi1984.cadence.ui.calendar.MonthGridScreen
+import de.andi1984.cadence.ui.stats.StatsScreen
 import de.andi1984.cadence.ui.detail.TaskDetailScreen
 import de.andi1984.cadence.ui.platform.AppInfo
 import de.andi1984.cadence.ui.inbox.InboxScreen
@@ -78,6 +79,7 @@ object Routes {
     const val TASK = "task/{taskId}"
     const val PROJECT = "project/{projectId}"
     const val TAGS = "tags"
+    const val STATS = "stats"
     const val TAG = "tag/{tagId}"
 
     fun task(id: String) = "task/$id"
@@ -326,8 +328,16 @@ fun CadenceApp(
                         onEditProject = viewModel::editProject,
                         onDeleteProject = viewModel::deleteProject,
                         onTags = { navController.navigate(Routes.TAGS) },
+                        onStatistics = { navController.navigate(Routes.STATS) },
                         onSettings = { navController.navigate(Routes.SETTINGS) },
                         syncControls = syncControls,
+                    )
+                }
+                composable(Routes.STATS) {
+                    StatsScreen(
+                        state = state,
+                        today = today,
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable(Routes.TAGS) {

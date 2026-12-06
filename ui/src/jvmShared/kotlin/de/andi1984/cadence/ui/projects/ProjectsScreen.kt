@@ -70,6 +70,8 @@ fun ProjectsScreen(
     onEditProject: (Project, String, String, String?) -> Unit,
     onDeleteProject: (Project, Boolean) -> Unit,
     onTags: () -> Unit = {},
+    /** Android's way to Statistics; the desktop has a sidebar row instead and leaves it null. */
+    onStatistics: (() -> Unit)? = null,
     onSettings: () -> Unit,
     syncControls: SyncControls = SyncControls(),
 ) {
@@ -144,6 +146,19 @@ fun ProjectsScreen(
                         highlighted = false,
                         onClick = onTags,
                     )
+                }
+                // Statistics hangs here for the same reason Tags does: the bottom bar is for the
+                // lists people work from, and this is a look back at them, not a place to work.
+                if (onStatistics != null) {
+                    item {
+                        QuickRow(
+                            icon = AppIcons.Insights,
+                            label = stringResource(Res.string.nav_statistics),
+                            count = null,
+                            highlighted = false,
+                            onClick = onStatistics,
+                        )
+                    }
                 }
                 item {
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp))
@@ -258,7 +273,7 @@ private fun rootSubtitle(children: Int, dueThisWeek: Int): String? {
 private fun QuickRow(
     icon: ImageVector,
     label: String,
-    count: Int,
+    count: Int?,
     highlighted: Boolean,
     onClick: () -> Unit,
 ) {
@@ -285,11 +300,13 @@ private fun QuickRow(
             color = if (highlighted) scheme.onSecondaryContainer else scheme.onSurface,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            text = "$count",
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (highlighted) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
-        )
+        if (count != null) {
+            Text(
+                text = "$count",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (highlighted) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

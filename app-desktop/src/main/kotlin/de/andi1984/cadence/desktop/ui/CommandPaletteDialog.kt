@@ -309,6 +309,7 @@ private fun paletteCommands(
         Triple(Route.Inbox, stringResource(Res.string.nav_inbox), ShortcutAction.GoInbox),
         Triple(Route.Projects, stringResource(Res.string.nav_projects), ShortcutAction.GoProjects),
         Triple(Route.Calendar, stringResource(Res.string.nav_calendar), ShortcutAction.GoCalendar),
+        Triple(Route.Stats, stringResource(Res.string.nav_statistics), ShortcutAction.GoStatistics),
         Triple(Route.Search, stringResource(Res.string.search_title), ShortcutAction.Search),
         Triple(Route.Settings, stringResource(Res.string.settings_title), ShortcutAction.Settings),
     )

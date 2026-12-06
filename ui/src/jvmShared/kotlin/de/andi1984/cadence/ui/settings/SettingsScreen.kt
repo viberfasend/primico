@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
@@ -20,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,7 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.data.sync.SyncStatus
@@ -48,6 +54,7 @@ import de.andi1984.cadence.ui.platform.BackupFilePicker
 import de.andi1984.cadence.ui.platform.BackupTarget
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
+import de.andi1984.cadence.ui.stats.stepWeeklyGoal
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalDate
@@ -66,6 +73,8 @@ fun SettingsScreen(
     onReminderLeadMinutesChange: (List<Int>) -> Unit,
     onWeatherEnabledChange: (Boolean) -> Unit,
     onWeatherLocationChange: (String) -> Unit,
+    onWeeklyGoalEnabledChange: (Boolean) -> Unit,
+    onWeeklyGoalPointsChange: (Int) -> Unit,
     onExport: (BackupTarget) -> Unit,
     onImport: (List<BackupTarget>) -> Unit,
     onClearBackupOutcome: () -> Unit,
@@ -220,6 +229,14 @@ fun SettingsScreen(
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
+            )
+
+            SettingSection(stringResource(Res.string.settings_goals))
+            WeeklyGoalSettings(
+                enabled = settings.weeklyGoalEnabled,
+                points = settings.weeklyGoalPoints,
+                onEnabledChange = onWeeklyGoalEnabledChange,
+                onPointsChange = onWeeklyGoalPointsChange,
             )
 
             SettingSection(stringResource(Res.string.settings_sync))
@@ -680,6 +697,88 @@ private fun ReminderLeadMinutesEditor(leadMinutes: List<Int>, onChange: (List<In
                 }
             },
         )
+    }
+}
+
+/**
+ * The weekly goal (#254): a switch, and the points it asks for. Per device and off by default —
+ * nothing here syncs, and the stepper is only offered once the ring is on.
+ */
+@Composable
+private fun WeeklyGoalSettings(
+    enabled: Boolean,
+    points: Int,
+    onEnabledChange: (Boolean) -> Unit,
+    onPointsChange: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Switch(checked = enabled, onCheckedChange = onEnabledChange)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.settings_weekly_goal),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(Res.string.settings_weekly_goal_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (!enabled) return
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.settings_weekly_goal_points),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(Res.string.settings_weekly_goal_points_supporting),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        val range = CadenceSettings.WEEKLY_GOAL_RANGE
+        val valueDescription = pluralStringResource(Res.plurals.settings_weekly_goal_value, points, points)
+        Surface(
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { onPointsChange(stepWeeklyGoal(points, up = false)) },
+                    enabled = points > range.first,
+                ) {
+                    Icon(AppIcons.Remove, contentDescription = stringResource(Res.string.settings_weekly_goal_decrease))
+                }
+                Text(
+                    text = points.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .widthIn(min = 32.dp)
+                        .semantics { contentDescription = valueDescription },
+                )
+                IconButton(
+                    onClick = { onPointsChange(stepWeeklyGoal(points, up = true)) },
+                    enabled = points < range.last,
+                ) {
+                    Icon(AppIcons.Add, contentDescription = stringResource(Res.string.settings_weekly_goal_increase))
+                }
+            }
+        }
     }
 }
 

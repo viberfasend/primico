@@ -86,6 +86,50 @@ class DesktopSettingsStoreTest {
         assertEquals("Berlin", reopened.weatherLocation)
     }
 
+    // ── The weekly goal (#254): per-device, off by default, clamped to 1..500 ─────────
+
+    @Test
+    fun `weekly goal round-trips through the file`() {
+        val dir = tempDir()
+
+        DesktopSettingsStore(dir).apply {
+            setWeeklyGoalEnabled(true)
+            setWeeklyGoalPoints(42)
+            flush()
+        }
+
+        val reopened = DesktopSettingsStore(dir).state.value
+        assertTrue(reopened.weeklyGoalEnabled)
+        assertEquals(42, reopened.weeklyGoalPoints)
+    }
+
+    @Test
+    fun `a goal outside 1 to 500 is clamped on load`() {
+        val high = tempDir()
+        settingsFile(high).writeText("""{"weeklyGoalEnabled":true,"weeklyGoalPoints":9000}""")
+        val low = tempDir()
+        settingsFile(low).writeText("""{"weeklyGoalEnabled":true,"weeklyGoalPoints":-3}""")
+
+        assertEquals(500, DesktopSettingsStore(high).state.value.weeklyGoalPoints)
+        assertEquals(1, DesktopSettingsStore(low).state.value.weeklyGoalPoints)
+        // And on write: a setter never puts a value outside the range into the state.
+        val store = DesktopSettingsStore(tempDir())
+        store.setWeeklyGoalPoints(501)
+        assertEquals(500, store.state.value.weeklyGoalPoints)
+    }
+
+    @Test
+    fun `a file from before the field reads as goal off and twenty points`() {
+        val dir = tempDir()
+        settingsFile(dir).writeText("""{"theme":"DARK","weatherEnabled":true}""")
+
+        val state = DesktopSettingsStore(dir).state.value
+
+        assertEquals(ThemeChoice.DARK, state.theme)
+        assertFalse(state.weeklyGoalEnabled)
+        assertEquals(20, state.weeklyGoalPoints)
+    }
+
     @Test
     fun `setting one value leaves the others where they were`() {
         val dir = tempDir()

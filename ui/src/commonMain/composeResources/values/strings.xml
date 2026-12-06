@@ -684,4 +684,73 @@
         <item quantity="one">Label removed from 1 task</item>
         <item quantity="other">Label removed from %1$d tasks</item>
     </plurals>
+    <!-- Statistics (#251, #253, #254). Describe, never judge: no "missed", "behind" or "failed". -->
+    <string name="nav_statistics">Statistics</string>
+    <string name="stats_subtitle">Completed tasks you still have</string>
+    <string name="stats_empty_title">Nothing to count yet</string>
+    <string name="stats_empty_body">Stats appear once you’ve finished a few tasks.</string>
+    <string name="stats_goal_title">Weekly goal</string>
+    <string name="stats_goal_progress">%1$d / %2$d</string>
+    <plurals name="stats_goal_points_unit">
+        <item quantity="one">point</item>
+        <item quantity="other">points</item>
+    </plurals>
+    <plurals name="stats_goal_done_this_week">
+        <item quantity="one">1 done this week</item>
+        <item quantity="other">%1$d done this week</item>
+    </plurals>
+    <plurals name="stats_goal_to_go">
+        <item quantity="one">1 point to go.</item>
+        <item quantity="other">%1$d points to go.</item>
+    </plurals>
+    <string name="stats_goal_weights">P1 counts 4, P2 3, P3 2, P4 1.</string>
+    <string name="stats_goal_reached">Goal reached. Nicely done.</string>
+    <string name="stats_goal_quiet">A quiet week. That’s fine.</string>
+    <plurals name="stats_goal_description">
+        <item quantity="one">%1$d of %2$d point this week</item>
+        <item quantity="other">%1$d of %2$d points this week</item>
+    </plurals>
+    <string name="stats_importance_title">Importance mix</string>
+    <plurals name="stats_last_weeks">
+        <item quantity="one">This week</item>
+        <item quantity="other">Last %1$d weeks</item>
+    </plurals>
+    <!-- Week labels under the importance mix: the month is named only where it changes ("Oct 13, 20, 27, Nov 3"). -->
+    <string name="stats_week_pattern_month">MMM d</string>
+    <string name="stats_week_pattern_day">d</string>
+    <string name="stats_importance_part">%1$d %2$s</string>
+    <string name="stats_list_separator">, </string>
+    <string name="stats_importance_this_week">This week: %1$s.</string>
+    <string name="stats_importance_this_week_quiet">This week is quiet so far.</string>
+    <string name="stats_importance_mostly">Most weeks are mostly %1$s.</string>
+    <string name="stats_rhythm_title">Rhythm</string>
+    <plurals name="stats_rhythm_subtitle">
+        <item quantity="one">When you get things done · today</item>
+        <item quantity="other">When you get things done · last %1$d days</item>
+    </plurals>
+    <string name="stats_rhythm_strongest">Most done on %1$s: %2$d.</string>
+    <string name="stats_quiet_stretch">A quiet stretch. That’s fine.</string>
+    <string name="stats_where_title">Where it went</string>
+    <plurals name="stats_last_days">
+        <item quantity="one">Today</item>
+        <item quantity="other">Last %1$d days</item>
+    </plurals>
+    <string name="stats_where_projects">Projects</string>
+    <string name="stats_where_tags">Tags</string>
+    <string name="stats_where_other">Other</string>
+    <plurals name="stats_bar_row_description">
+        <item quantity="one">%2$s: 1 done</item>
+        <item quantity="other">%2$s: %1$d done</item>
+    </plurals>
+    <string name="settings_goals">Goals</string>
+    <string name="settings_weekly_goal">Weekly goal</string>
+    <string name="settings_weekly_goal_supporting">Show a ring on Statistics. Only this device; nothing is sent anywhere.</string>
+    <string name="settings_weekly_goal_points">Points per week</string>
+    <string name="settings_weekly_goal_points_supporting">A finished P1 counts 4, P2 3, P3 2, P4 1.</string>
+    <string name="settings_weekly_goal_decrease">Fewer points</string>
+    <string name="settings_weekly_goal_increase">More points</string>
+    <plurals name="settings_weekly_goal_value">
+        <item quantity="one">1 point per week</item>
+        <item quantity="other">%1$d points per week</item>
+    </plurals>
 </resources>

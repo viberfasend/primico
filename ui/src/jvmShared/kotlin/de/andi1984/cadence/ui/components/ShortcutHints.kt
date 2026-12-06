@@ -37,6 +37,7 @@ enum class HintedAction {
     DueNextWeek,
     NoDueDate,
     Calendar,
+    Statistics,
 }
 
 /**

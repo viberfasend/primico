@@ -221,6 +221,8 @@ The names come from string resources via `ui/format/PriorityLabels.kt`.
 | `showCompleted` | `Boolean` | `true` | Whether completed tasks stay in the lists. |
 | `remindersEnabled` | `Boolean` | `true` | Whether this device fires reminders. The shell's store decides the real default: on for Android, off for the desktop. |
 | `reminderLeadMinutes` | `List<Int>` | `emptyList()` | One notification per entry, that many minutes before `dueTime`. |
+| `weeklyGoalEnabled` | `Boolean` | `false` | Whether Statistics shows the weekly goal ring on this device ([ADR 0009](../adr/0009-statistics.md)). |
+| `weeklyGoalPoints` | `Int` | `20` | The week's target in importance points (P1 = 4 … P4 = 1). Every store clamps it to `WEEKLY_GOAL_RANGE` (1–500) through `CadenceSettings.clampWeeklyGoal`. |
 
 ## Sync and desktop state
 

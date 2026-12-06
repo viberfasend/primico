@@ -20,6 +20,7 @@ The code tells you *what*; an ADR tells you *why not the obvious alternative*.
 | [0006](0006-task-reminders.md) | A task carries a list of reminders with several trigger kinds, packed into one column on the task | Accepted | 2026-10-25 |
 | [0007](0007-outdoor-section-weather.md) | An outdoor section on Today driven by one coarse dry/raining flag from Open-Meteo, behind an opt-in per-device setting | Accepted | 2026-11-17 |
 | [0008](0008-planning-surfaces.md) | Planning surfaces: month grid, recurrence renders as existing rows never projected, first day of week from locale, day cell as drop target | Accepted | 2026-11-22 |
+| [0009](0009-statistics.md) | Statistics are derived from the completed tasks you still have, never stored; subtasks excluded; points are weights, not a score | Accepted | 2026-12-06 |
 
 ```mermaid
 flowchart LR
@@ -32,6 +33,7 @@ flowchart LR
   A2 --> A6["0006<br/>flexible reminders"]
   A4 --> A7["0007<br/>outdoor weather section"]
   A7 --> A8["0008<br/>planning surfaces"]
+  A8 --> A9["0009<br/>statistics"]
 ```
 
 ## Numbers that are already spoken for

@@ -30,10 +30,12 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -69,6 +71,9 @@ object AppIcons {
     val Flag: ImageVector = Icons.Rounded.Flag
     val Folder: ImageVector = Icons.Rounded.Folder
     val Inbox: ImageVector = Icons.Rounded.Inbox
+
+    /** Statistics (#253) — a trend line over points: what you have done, not what is next. */
+    val Insights: ImageVector = Icons.Rounded.Insights
     val Keyboard: ImageVector = Icons.Rounded.Keyboard
     val MoreVert: ImageVector = Icons.Rounded.MoreVert
     val Notifications: ImageVector = Icons.Rounded.Notifications
@@ -84,6 +89,9 @@ object AppIcons {
     /** Points from a subtask up to the task it belongs to. */
     val ParentTask: ImageVector = Icons.Rounded.ArrowUpward
     val Refresh: ImageVector = Icons.Rounded.Refresh
+
+    /** A stepper's minus, opposite [Add]. */
+    val Remove: ImageVector = Icons.Rounded.Remove
 
     /** Sync's two resting looks in the header: in step, and not (ADR 0002, decision 13). */
     val SyncIdle: ImageVector = Icons.Rounded.CloudDone

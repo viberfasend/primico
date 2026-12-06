@@ -45,6 +45,12 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
         // the app can make, so it waits for an explicit opt-in (ADR 0007, decision 4).
         weatherEnabled = prefs.getBoolean(KEY_WEATHER_ENABLED, false),
         weatherLocation = prefs.getString(KEY_WEATHER_LOCATION, "") ?: "",
+        // Off and twenty points by default on both shells (#254); clamped on read so a value
+        // from anywhere else — a hand-edited file, a future build's wider range — still draws.
+        weeklyGoalEnabled = prefs.getBoolean(KEY_WEEKLY_GOAL_ENABLED, false),
+        weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(
+            prefs.getInt(KEY_WEEKLY_GOAL_POINTS, CadenceSettings.DEFAULT_WEEKLY_GOAL),
+        ),
     )
 
     private fun persist(settings: CadenceSettings) {
@@ -57,6 +63,8 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
             .putString(KEY_REMINDER_LEAD_MINUTES, settings.reminderLeadMinutes.joinToString(","))
             .putBoolean(KEY_WEATHER_ENABLED, settings.weatherEnabled)
             .putString(KEY_WEATHER_LOCATION, settings.weatherLocation)
+            .putBoolean(KEY_WEEKLY_GOAL_ENABLED, settings.weeklyGoalEnabled)
+            .putInt(KEY_WEEKLY_GOAL_POINTS, settings.weeklyGoalPoints)
             .apply()
         _state.value = settings
     }
@@ -81,6 +89,12 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
     override fun setWeatherLocation(location: String) =
         persist(_state.value.copy(weatherLocation = location))
 
+    override fun setWeeklyGoalEnabled(enabled: Boolean) =
+        persist(_state.value.copy(weeklyGoalEnabled = enabled))
+
+    override fun setWeeklyGoalPoints(points: Int) =
+        persist(_state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points)))
+
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_DENSITY = "density"
@@ -90,5 +104,7 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
         const val KEY_REMINDER_LEAD_MINUTES = "reminderLeadMinutes"
         const val KEY_WEATHER_ENABLED = "weatherEnabled"
         const val KEY_WEATHER_LOCATION = "weatherLocation"
+        const val KEY_WEEKLY_GOAL_ENABLED = "weeklyGoalEnabled"
+        const val KEY_WEEKLY_GOAL_POINTS = "weeklyGoalPoints"
     }
 }

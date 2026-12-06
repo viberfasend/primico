@@ -5,6 +5,10 @@ import de.andi1984.cadence.domain.model.Tag
 import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.domain.model.WellKnownTags
 import de.andi1984.cadence.domain.model.withoutSupersededOccurrences
+import de.andi1984.cadence.domain.stats.StatsWindow
+import de.andi1984.cadence.domain.stats.TaskStats
+import de.andi1984.cadence.domain.stats.TaskStatsCalculator
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -205,6 +209,26 @@ data class DayProgress(val done: Int, val open: Int, val overdue: Int) {
     /** 0 to 1; a day with nothing on it is not "finished", it is empty — read [total] first. */
     val fraction: Float get() = if (total == 0) 0f else done.toFloat() / total
 }
+
+/**
+ * What the Statistics page draws (ADR 0009) — `TaskStatsCalculator` over this state.
+ *
+ * Reads [CadenceUiState.tasks], never [rootTasks]: every completed occurrence of a recurring
+ * chain counts. The live project and tag ids come from the state, so a task filed under a
+ * deleted project counts under the Inbox and a deleted tag's id is dropped. Pending deletes are
+ * already out of all three lists, so a task inside its undo window has left the charts too.
+ *
+ * @param zone where a completion's instant becomes a day.
+ * @param firstDayOfWeek from the locale (`WeekFields.of(locale).firstDayOfWeek`), never Monday
+ *   by default — the same rule as the month grid (ADR 0008, decision 2).
+ */
+fun CadenceUiState.statistics(today: LocalDate, zone: ZoneId, firstDayOfWeek: DayOfWeek): TaskStats =
+    TaskStatsCalculator.compute(
+        tasks = tasks,
+        window = StatsWindow(today = today, zone = zone, firstDayOfWeek = firstDayOfWeek),
+        liveProjectIds = projects.mapTo(HashSet()) { it.id },
+        liveTagIds = tags.mapTo(HashSet()) { it.id },
+    )
 
 /**
  * Overdue first, then what is due today.

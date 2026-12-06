@@ -30,6 +30,7 @@ nothing else. The reasons behind them are in [Concepts](../concepts/README.md).
 |---|---|
 | [Quick-add grammar](quick-add.md) | everything the quick-add line understands, in English and German |
 | [Keyboard and mouse](keyboard-shortcuts.md) | every desktop shortcut, right-click menu and drop target |
+| [Statistics](statistics.md) | what each chart on the Statistics screen counts, and what it leaves out |
 
 ## Building and running
 

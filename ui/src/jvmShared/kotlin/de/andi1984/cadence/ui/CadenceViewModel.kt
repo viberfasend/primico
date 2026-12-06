@@ -1161,6 +1161,11 @@ class CadenceViewModel(
 
     fun setWeatherLocation(location: String) = settingsStore.setWeatherLocation(location)
 
+    fun setWeeklyGoalEnabled(enabled: Boolean) = settingsStore.setWeeklyGoalEnabled(enabled)
+
+    /** Clamped by the store into `CadenceSettings.WEEKLY_GOAL_RANGE`. */
+    fun setWeeklyGoalPoints(points: Int) = settingsStore.setWeeklyGoalPoints(points)
+
     // ── Backup ───────────────────────────────────────────────────────────────────────
 
     fun exportBackup(target: BackupTarget) = scope.launch {

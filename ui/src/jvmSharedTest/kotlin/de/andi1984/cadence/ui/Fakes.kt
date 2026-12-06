@@ -133,6 +133,14 @@ class FakeSettingsStore(initial: CadenceSettings = CadenceSettings()) : Settings
     override fun setWeatherLocation(location: String) {
         _state.value = _state.value.copy(weatherLocation = location)
     }
+
+    override fun setWeeklyGoalEnabled(enabled: Boolean) {
+        _state.value = _state.value.copy(weeklyGoalEnabled = enabled)
+    }
+
+    override fun setWeeklyGoalPoints(points: Int) {
+        _state.value = _state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points))
+    }
 }
 
 /**

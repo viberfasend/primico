@@ -52,7 +52,7 @@ the [backup export](backup-format.md) and inspect the task's `recurrence` field.
 ## Reminders: VALARM mapping
 
 Each entry in `Task.reminders` becomes one `VALARM` component attached to the corresponding
-`VEVENT`. The mapping from [ADR 0006](../adr/0006-reminder-planning.md) reminder triggers to RFC
+`VEVENT`. The mapping from [ADR 0006](../adr/0006-task-reminders.md) reminder triggers to RFC
 5545 `TRIGGER` values:
 
 | ADR 0006 trigger | TRIGGER value | Meaning |
@@ -131,5 +131,5 @@ END:VCALENDAR
 ## Related
 
 - [Backup file format](backup-format.md) — the other published export format
-- [ADR 0006](../adr/0006-reminder-planning.md) — the reminder model this export maps from
+- [ADR 0006](../adr/0006-task-reminders.md) — the reminder model this export maps from
 - [Data model](data-model.md) — the domain types behind the export

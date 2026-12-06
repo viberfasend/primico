@@ -1,6 +1,7 @@
 package de.andi1984.cadence.ui.stats
 
 import de.andi1984.cadence.domain.model.Priority
+import de.andi1984.cadence.ui.settings.CadenceSettings
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
@@ -117,3 +118,22 @@ fun weekLabelShowsMonth(weekStarts: List<LocalDate>): List<Boolean> =
     weekStarts.mapIndexed { index, start ->
         index == 0 || start.month != weekStarts[index - 1].month
     }
+
+/**
+ * The Settings stepper's next weekly goal: by one up to ten, where every point is a task, and by
+ * fives above, landing on a multiple of five so 23 goes to 25 or 20 rather than 28 or 18. Kept
+ * inside [CadenceSettings.WEEKLY_GOAL_RANGE]; the store clamps again on write regardless.
+ */
+fun stepWeeklyGoal(points: Int, up: Boolean): Int {
+    val next = when {
+        up && points < FINE_STEP_LIMIT -> points + 1
+        up -> (points / COARSE_STEP + 1) * COARSE_STEP
+        points <= FINE_STEP_LIMIT -> points - 1
+        points % COARSE_STEP != 0 -> points / COARSE_STEP * COARSE_STEP
+        else -> points - COARSE_STEP
+    }
+    return CadenceSettings.clampWeeklyGoal(next)
+}
+
+private const val FINE_STEP_LIMIT = 10
+private const val COARSE_STEP = 5

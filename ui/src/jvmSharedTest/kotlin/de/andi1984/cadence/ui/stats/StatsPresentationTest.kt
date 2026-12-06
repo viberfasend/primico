@@ -153,4 +153,27 @@ class StatsPresentationTest {
 
         assertEquals(listOf(true, false, false, true, false), weekLabelShowsMonth(weeks))
     }
+
+    @Test
+    fun `the goal stepper moves by one up to ten and by fives above`() {
+        assertEquals(2, stepWeeklyGoal(1, up = true))
+        assertEquals(10, stepWeeklyGoal(9, up = true))
+        assertEquals(15, stepWeeklyGoal(10, up = true))
+        assertEquals(25, stepWeeklyGoal(20, up = true))
+        assertEquals(9, stepWeeklyGoal(10, up = false))
+        assertEquals(20, stepWeeklyGoal(25, up = false))
+    }
+
+    @Test
+    fun `an odd goal steps onto the next multiple of five`() {
+        assertEquals(25, stepWeeklyGoal(23, up = true))
+        assertEquals(20, stepWeeklyGoal(23, up = false))
+    }
+
+    @Test
+    fun `the goal stepper stays inside one to five hundred`() {
+        assertEquals(1, stepWeeklyGoal(1, up = false))
+        assertEquals(500, stepWeeklyGoal(500, up = true))
+        assertEquals(500, stepWeeklyGoal(498, up = true))
+    }
 }

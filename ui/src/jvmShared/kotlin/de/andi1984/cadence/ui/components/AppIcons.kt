@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -88,6 +89,9 @@ object AppIcons {
     /** Points from a subtask up to the task it belongs to. */
     val ParentTask: ImageVector = Icons.Rounded.ArrowUpward
     val Refresh: ImageVector = Icons.Rounded.Refresh
+
+    /** A stepper's minus, opposite [Add]. */
+    val Remove: ImageVector = Icons.Rounded.Remove
 
     /** Sync's two resting looks in the header: in step, and not (ADR 0002, decision 13). */
     val SyncIdle: ImageVector = Icons.Rounded.CloudDone

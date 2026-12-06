@@ -25,7 +25,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.domain.model.Priority
+import de.andi1984.cadence.domain.stats.TaskStats
+import de.andi1984.cadence.domain.stats.TaskStatsCalculator
 import de.andi1984.cadence.ui.CadenceUiState
+import de.andi1984.cadence.ui.statistics
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.ScreenHeader
@@ -44,7 +47,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.time.temporal.TemporalAdjusters
+import java.time.ZoneId
 
 /**
  * What you have done: the weekly goal ring (when it is on), the importance mix, the rhythm of the
@@ -65,8 +68,14 @@ fun StatsScreen(
     onBack: (() -> Unit)? = null,
 ) {
     val firstDay = firstDayOfWeek(currentLocale())
-    val view = remember(state.tasks, state.projects, state.tags, state.settings, today, firstDay) {
-        statsViewOf(state, today, firstDay)
+    val zone = remember { ZoneId.systemDefault() }
+    // Counted here, while the screen is composed, and again only when the tasks, their projects
+    // or tags, the day or the week’s first day change — never while another screen is showing.
+    val stats = remember(state.tasks, state.projects, state.tags, today, zone, firstDay) {
+        state.statistics(today, zone, firstDay)
+    }
+    val view = remember(stats, state.projects, state.tags, state.settings) {
+        statsViewOf(stats, state)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -142,7 +151,7 @@ fun StatsScreen(
  * `:core` stats model and the composables below, so neither has to know the other's types.
  */
 internal data class StatsView(
-    /** The start of each of the last [WEEKS] weeks, oldest first, the current week last. */
+    /** The start of each of the last eight weeks, oldest first, the current week last. */
     val weekStarts: List<LocalDate>,
     /** Completions per priority for each of [weekStarts]. */
     val importanceByWeek: List<Map<Priority, Int>>,
@@ -154,45 +163,44 @@ internal data class StatsView(
     val byTag: List<Pair<String, Int>>,
     val projectNames: Map<String, String>,
     val tagNames: Map<String, String>,
-    /** The weekly goal, or `null` while it is switched off. */
+    /** This week against the weekly goal, or `null` while the goal is switched off. */
     val goal: GoalView?,
 ) {
     val isEmpty: Boolean
         get() = nothingToCount(byWeekday.values, importanceByWeek.map { it.values.sum() })
 
     companion object {
-        const val WEEKS = 8
-        const val WINDOW_DAYS = 30
+        const val WINDOW_DAYS = TaskStatsCalculator.WINDOW_DAYS
     }
 }
 
-/** This week against the weekly goal. */
-internal data class GoalView(val done: Int, val points: Int, val goal: Int) {
-    val fraction: Float get() = if (goal > 0) (points.toFloat() / goal).coerceIn(0f, 1f) else 0f
-    val reached: Boolean get() = points >= goal
-}
+/** This week's completions, and its points against the goal set in Settings. */
+internal data class GoalView(val done: Int, val progress: WeeklyGoalProgress)
 
-/**
- * Phase 1 adapter: an empty view with the right week starts, so the layout compiles and the empty
- * state shows. Phase 2 fills it from `state.statistics(...)` and the weekly-goal settings.
- */
-private fun statsViewOf(state: CadenceUiState, today: LocalDate, firstDay: DayOfWeek): StatsView {
-    val currentWeek = today.with(TemporalAdjusters.previousOrSame(firstDay))
-    val weekStarts = (StatsView.WEEKS - 1 downTo 0).map { currentWeek.minusWeeks(it.toLong()) }
+private fun statsViewOf(stats: TaskStats, state: CadenceUiState): StatsView {
+    val settings = state.settings
     return StatsView(
-        weekStarts = weekStarts,
-        importanceByWeek = weekStarts.map { Priority.entries.associateWith { 0 } },
-        byWeekday = DayOfWeek.entries.associateWith { 0 },
-        byProject = emptyList(),
-        byTag = emptyList(),
+        weekStarts = stats.importanceByWeek.map { it.weekStart },
+        importanceByWeek = stats.importanceByWeek.map { it.counts },
+        byWeekday = stats.byWeekday,
+        byProject = stats.byProject.map { it.key to it.count },
+        byTag = stats.byTag.map { it.key to it.count },
         projectNames = state.projects.associate { it.id to it.name },
         tagNames = state.tags.associate { it.id to "@" + it.handle },
-        goal = null,
+        goal = if (settings.weeklyGoalEnabled) {
+            GoalView(
+                done = stats.thisWeek.done,
+                progress = WeeklyGoalProgress(stats.thisWeek.points, settings.weeklyGoalPoints),
+            )
+        } else {
+            null
+        },
     )
 }
 
 @Composable
-private fun GoalCard(goal: GoalView) {
+private fun GoalCard(view: GoalView) {
+    val goal = view.progress
     val unit = pluralStringResource(Res.plurals.stats_goal_points_unit, goal.goal)
     val description = pluralStringResource(Res.plurals.stats_goal_description, goal.goal, goal.points, goal.goal)
     StatsCard(title = stringResource(Res.string.stats_goal_title)) {
@@ -211,7 +219,7 @@ private fun GoalCard(goal: GoalView) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = pluralStringResource(Res.plurals.stats_goal_done_this_week, goal.done, goal.done),
+                    text = pluralStringResource(Res.plurals.stats_goal_done_this_week, view.done, view.done),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

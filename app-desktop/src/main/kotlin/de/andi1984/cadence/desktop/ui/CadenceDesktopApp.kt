@@ -444,6 +444,8 @@ private fun RouteContent(
             onReminderLeadMinutesChange = viewModel::setReminderLeadMinutes,
             onWeatherEnabledChange = viewModel::setWeatherEnabled,
             onWeatherLocationChange = viewModel::setWeatherLocation,
+            onWeeklyGoalEnabledChange = viewModel::setWeeklyGoalEnabled,
+            onWeeklyGoalPointsChange = viewModel::setWeeklyGoalPoints,
             onSignIn = viewModel::signIn,
             onSyncNow = { viewModel.syncNow() },
             onSignOut = { viewModel.signOut() },

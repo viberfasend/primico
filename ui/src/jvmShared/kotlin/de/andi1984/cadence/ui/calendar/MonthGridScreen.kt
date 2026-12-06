@@ -119,36 +119,36 @@ fun MonthGridScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        TaskListHeader(
-            title = grid.yearMonthDisplayName(),
-            subtitle = pluralTasks(grid.monthDays.count { day ->
-                val info = dayTaskInfoMap[day.date]
-                info != null && info.openCount > 0
-            }),
-        ) {
-            // Previous month button
-            val backLabel = stringResource(Res.string.action_back)
-            IconButton(onClick = {
-                currentMonth = currentMonth.minusMonths(1)
-                onPreviousMonth()
-            }) {
-                Icon(AppIcons.ArrowBack, contentDescription = backLabel)
-            }
+            TaskListHeader(
+                title = grid.yearMonthDisplayName(),
+                subtitle = pluralTasks(grid.monthDays.count { day ->
+                    val info = dayTaskInfoMap[day.date]
+                    info != null && info.openCount > 0
+                }),
+            ) {
+                // Previous month button
+                val backLabel = stringResource(Res.string.action_back)
+                IconButton(onClick = {
+                    currentMonth = currentMonth.minusMonths(1)
+                    onPreviousMonth()
+                }) {
+                    Icon(AppIcons.ArrowBack, contentDescription = backLabel)
+                }
             
-            // Next month button
-            val forwardLabel = stringResource(Res.string.shortcut_forward)
-            IconButton(onClick = {
-                currentMonth = currentMonth.plusMonths(1)
-                onNextMonth()
-            }) {
-                Icon(AppIcons.ChevronRight, contentDescription = forwardLabel)
-            }
+                // Next month button
+                val forwardLabel = stringResource(Res.string.shortcut_forward)
+                IconButton(onClick = {
+                    currentMonth = currentMonth.plusMonths(1)
+                    onNextMonth()
+                }) {
+                    Icon(AppIcons.ChevronRight, contentDescription = forwardLabel)
+                }
             
-            // Search button
-            val searchLabel = stringResource(Res.string.action_search)
-            ShortcutTooltip(searchLabel, HintedAction.Search) {
-                IconButton(onClick = onSearch) {
-                    Icon(AppIcons.Search, contentDescription = searchLabel)
+                // Search button
+                val searchLabel = stringResource(Res.string.action_search)
+                ShortcutTooltip(searchLabel, HintedAction.Search) {
+                    IconButton(onClick = onSearch) {
+                        Icon(AppIcons.Search, contentDescription = searchLabel)
                 }
             }
             
@@ -161,8 +161,11 @@ fun MonthGridScreen(
 
         SyncRefreshBox(status = state.sync.status, controls = syncControls) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val compactCells = density == CompactDensity || maxWidth < 7 * MIN_TITLE_CELL_WIDTH
+                val compactCells = density == CompactDensity || maxWidth < MIN_TITLE_CELL_WIDTH * 7
 
+                // SyncRefreshBox lays its content out in a Box, so the header and the grid need a
+                // Column of their own or the header is drawn over the first week.
+                Column(modifier = Modifier.fillMaxSize()) {
                 // Weekday header row
                 WeekdayHeader(grid = grid)
 
@@ -188,6 +191,7 @@ fun MonthGridScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

@@ -663,4 +663,73 @@
         <item quantity="one">Label von 1 Aufgabe entfernt</item>
         <item quantity="other">Label von %1$d Aufgaben entfernt</item>
     </plurals>
+    <!-- Statistik (#251, #253, #254). Beschreiben, nie bewerten: kein „verpasst“, „im Rückstand“ oder „gescheitert“. -->
+    <string name="nav_statistics">Statistik</string>
+    <string name="stats_subtitle">Erledigte Aufgaben, die du noch hast</string>
+    <string name="stats_empty_title">Noch nichts zu zählen</string>
+    <string name="stats_empty_body">Die Statistik erscheint, sobald du ein paar Aufgaben erledigt hast.</string>
+    <string name="stats_goal_title">Wochenziel</string>
+    <string name="stats_goal_progress">%1$d / %2$d</string>
+    <plurals name="stats_goal_points_unit">
+        <item quantity="one">Punkt</item>
+        <item quantity="other">Punkte</item>
+    </plurals>
+    <plurals name="stats_goal_done_this_week">
+        <item quantity="one">1 diese Woche erledigt</item>
+        <item quantity="other">%1$d diese Woche erledigt</item>
+    </plurals>
+    <plurals name="stats_goal_to_go">
+        <item quantity="one">Noch 1 Punkt.</item>
+        <item quantity="other">Noch %1$d Punkte.</item>
+    </plurals>
+    <string name="stats_goal_weights">P1 zählt 4, P2 3, P3 2, P4 1.</string>
+    <string name="stats_goal_reached">Ziel erreicht. Schön gemacht.</string>
+    <string name="stats_goal_quiet">Eine ruhige Woche. Das ist in Ordnung.</string>
+    <plurals name="stats_goal_description">
+        <item quantity="one">%1$d von %2$d Punkt diese Woche</item>
+        <item quantity="other">%1$d von %2$d Punkten diese Woche</item>
+    </plurals>
+    <string name="stats_importance_title">Wichtigkeit</string>
+    <plurals name="stats_last_weeks">
+        <item quantity="one">Diese Woche</item>
+        <item quantity="other">Letzte %1$d Wochen</item>
+    </plurals>
+    <!-- Week labels under the importance mix: the month is named only where it changes ("Oct 13, 20, 27, Nov 3"). -->
+    <string name="stats_week_pattern_month">d. MMM</string>
+    <string name="stats_week_pattern_day">d.</string>
+    <string name="stats_importance_part">%1$d × %2$s</string>
+    <string name="stats_list_separator">, </string>
+    <string name="stats_importance_this_week">Diese Woche: %1$s.</string>
+    <string name="stats_importance_this_week_quiet">Diese Woche ist bisher ruhig.</string>
+    <string name="stats_importance_mostly">Die meisten Wochen sind überwiegend %1$s.</string>
+    <string name="stats_rhythm_title">Rhythmus</string>
+    <plurals name="stats_rhythm_subtitle">
+        <item quantity="one">Wann du Dinge erledigst · heute</item>
+        <item quantity="other">Wann du Dinge erledigst · letzte %1$d Tage</item>
+    </plurals>
+    <string name="stats_rhythm_strongest">Am meisten erledigt am %1$s: %2$d.</string>
+    <string name="stats_quiet_stretch">Eine ruhige Zeit. Das ist in Ordnung.</string>
+    <string name="stats_where_title">Wohin es ging</string>
+    <plurals name="stats_last_days">
+        <item quantity="one">Heute</item>
+        <item quantity="other">Letzte %1$d Tage</item>
+    </plurals>
+    <string name="stats_where_projects">Projekte</string>
+    <string name="stats_where_tags">Tags</string>
+    <string name="stats_where_other">Andere</string>
+    <plurals name="stats_bar_row_description">
+        <item quantity="one">%2$s: 1 erledigt</item>
+        <item quantity="other">%2$s: %1$d erledigt</item>
+    </plurals>
+    <string name="settings_goals">Ziele</string>
+    <string name="settings_weekly_goal">Wochenziel</string>
+    <string name="settings_weekly_goal_supporting">Zeigt einen Ring in der Statistik. Nur auf diesem Gerät; nichts wird irgendwohin gesendet.</string>
+    <string name="settings_weekly_goal_points">Punkte pro Woche</string>
+    <string name="settings_weekly_goal_points_supporting">Eine erledigte P1 zählt 4, P2 3, P3 2, P4 1.</string>
+    <string name="settings_weekly_goal_decrease">Weniger Punkte</string>
+    <string name="settings_weekly_goal_increase">Mehr Punkte</string>
+    <plurals name="settings_weekly_goal_value">
+        <item quantity="one">1 Punkt pro Woche</item>
+        <item quantity="other">%1$d Punkte pro Woche</item>
+    </plurals>
 </resources>

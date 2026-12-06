@@ -8,7 +8,7 @@
 # The last AGP 8. AGP 9 is not a version bump: it drops the `kotlin.android` plugin (it carries
 # Kotlin itself) and refuses `com.android.library` on a Kotlin Multiplatform module, so :core and
 # :ui would both have to move to `com.android.kotlin.multiplatform.library` and its different DSL.
-# That is its own change; see the AGP 9 issue. AGP 8.x also pins Gradle to 8.x — 9.7 fails to
+# That is its own change; see #258. AGP 8.x also pins Gradle to 8.x — 9.7 fails to
 # construct AGP's problem-reporter service.
 agp = "8.13.2"
 kotlin = "2.4.21"

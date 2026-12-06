@@ -133,6 +133,21 @@ data class CadenceColors(
     val onTokenPriority: Color,
     val tokenProject: Color,
     val onTokenProject: Color,
+    /**
+     * The Statistics charts (#253). P1…P3 mirror the priority spine so a colour means the same
+     * thing on a row and in a stack; P4 is a quiet neutral. Never colour alone — every chart
+     * carries P1…P4 text and a summary.
+     */
+    val chartP1: Color,
+    val chartP2: Color,
+    val chartP3: Color,
+    val chartP4: Color,
+    /** A plain bar — rhythm, "Where it went", the goal ring's arc. */
+    val chartBar: Color,
+    /** A bar that is not the point of the chart: the rhythm's other days. */
+    val chartBarMuted: Color,
+    /** What a bar or ring is drawn over. */
+    val chartTrack: Color,
 )
 
 val LightCadenceColors = CadenceColors(
@@ -150,6 +165,13 @@ val LightCadenceColors = CadenceColors(
     onTokenPriority = Color(0xFF3A1C00),
     tokenProject = Color(0xFFE5DFF0),
     onTokenProject = Color(0xFF1E1A24),
+    chartP1 = Color(0xFFBA1A1A),
+    chartP2 = Color(0xFFA1560A),
+    chartP3 = Color(0xFF6F7976),
+    chartP4 = LightOutlineVariant,
+    chartBar = LightPrimary,
+    chartBarMuted = LightPrimaryContainer,
+    chartTrack = Color(0xFFE3E9E6),
 )
 
 val DarkCadenceColors = CadenceColors(
@@ -167,6 +189,13 @@ val DarkCadenceColors = CadenceColors(
     onTokenPriority = Color(0xFFFFDCC4),
     tokenProject = Color(0xFF3B3547),
     onTokenProject = Color(0xFFE5DFF0),
+    chartP1 = Color(0xFFFFB4AB),
+    chartP2 = Color(0xFFFFB787),
+    chartP3 = Color(0xFFCCE8E2),
+    chartP4 = DarkOutlineVariant,
+    chartBar = DarkPrimary,
+    chartBarMuted = DarkPrimaryContainer,
+    chartTrack = Color(0xFF303735),
 )
 
 val LocalCadenceColors = staticCompositionLocalOf { LightCadenceColors }

@@ -8,6 +8,7 @@ import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.ui.CadenceUiState
 import java.time.LocalDate
+import java.util.Locale
 
 /**
  * What a row can do beyond being tapped — supplied by the shell, read by the row.
@@ -39,6 +40,8 @@ data class RowInteractions(
     val onToggleTaskTag: (Task, String) -> Unit = { _, _ -> },
     val onDuplicateTask: (Task) -> Unit = {},
     val onDeleteTask: (Task) -> Unit = {},
+    /** "Find online" on a gift-list task (#263): the site's id and the app language. */
+    val onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
     /**
      * Applies [action] to every row in [ids] — what the selection action bar calls (#40). One
      * repository write and one undo entry for the whole set, never a per-row loop in the shell.

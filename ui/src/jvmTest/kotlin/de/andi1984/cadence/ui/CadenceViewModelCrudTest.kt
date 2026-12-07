@@ -39,6 +39,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
+import java.util.Locale
 
 /**
  * The rest of the ViewModel's public surface, beside the undo state machine
@@ -889,6 +890,54 @@ class CadenceViewModelCrudTest {
         runCurrent()
 
         assertNotNull(viewModel.state.value.snackbarMessage)
+    }
+
+    // ── Find online (#263): a plain search link, through the same opener ───────────
+
+    @Test
+    fun `find online opens the site's search for the title without its recipient`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Lego Technic für Max"), "idealo", Locale.GERMAN)
+
+        assertEquals(
+            listOf("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=Lego%20Technic"),
+            attachmentOpener.openedLinks,
+        )
+        assertNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find online resolves the regional host for the app language`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Kopfhörer"), "google_shopping", Locale.ENGLISH)
+
+        assertEquals(listOf("https://www.google.com/search?tbm=shop&q=Kopfh%C3%B6rer"), attachmentOpener.openedLinks)
+    }
+
+    /** No browser is an ordinary state on a stripped-down phone, and a tap that does nothing
+     *  reads as a broken button. */
+    @Test
+    fun `find online with no browser says so`() = runTest {
+        val viewModel = viewModel()
+        attachmentOpener.canOpen = false
+
+        viewModel.findOnline(task("t1", title = "Puzzle"), "mydealz", Locale.GERMAN)
+        runCurrent()
+
+        assertNotNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find online with a site the catalog lacks opens nothing`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Puzzle"), "altavista", Locale.GERMAN)
+        runCurrent()
+
+        assertTrue(attachmentOpener.openedLinks.isEmpty())
+        assertNull(viewModel.state.value.snackbarMessage)
     }
 
     /** The rows a delete is about to take are hidden at once — the paperclip must not outlive

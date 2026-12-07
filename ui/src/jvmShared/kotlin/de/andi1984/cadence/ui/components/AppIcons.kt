@@ -2,6 +2,7 @@ package de.andi1984.cadence.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AttachFile
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
@@ -123,4 +125,10 @@ object AppIcons {
 
     /** Who a gift is for — a gift list's sections stand for people. */
     val Person: ImageVector = Icons.Rounded.Person
+
+    /** "Find online" on a gift (#263): the card's header, a shop. */
+    val Storefront: ImageVector = Icons.Rounded.Storefront
+
+    /** Leaves the app for the browser — every site chip and menu row in "Find online". */
+    val OpenInNew: ImageVector = Icons.AutoMirrored.Rounded.OpenInNew
 }

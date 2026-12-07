@@ -51,6 +51,12 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
         weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(
             prefs.getInt(KEY_WEEKLY_GOAL_POINTS, CadenceSettings.DEFAULT_WEEKLY_GOAL),
         ),
+        // Packed comma-separated like the lead minutes (#263). The key's *absence* is what means
+        // "the language's defaults"; an empty string is an explicit "no sites".
+        giftSearchSites = prefs.getString(KEY_GIFT_SEARCH_SITES, null)
+            ?.split(",")
+            ?.filter { it.isNotBlank() }
+            ?.toSet(),
     )
 
     private fun persist(settings: CadenceSettings) {
@@ -65,6 +71,14 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
             .putString(KEY_WEATHER_LOCATION, settings.weatherLocation)
             .putBoolean(KEY_WEEKLY_GOAL_ENABLED, settings.weeklyGoalEnabled)
             .putInt(KEY_WEEKLY_GOAL_POINTS, settings.weeklyGoalPoints)
+            .also { editor ->
+                val sites = settings.giftSearchSites
+                if (sites == null) {
+                    editor.remove(KEY_GIFT_SEARCH_SITES)
+                } else {
+                    editor.putString(KEY_GIFT_SEARCH_SITES, sites.sorted().joinToString(","))
+                }
+            }
             .apply()
         _state.value = settings
     }
@@ -95,6 +109,9 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
     override fun setWeeklyGoalPoints(points: Int) =
         persist(_state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points)))
 
+    override fun setGiftSearchSites(ids: Set<String>?) =
+        persist(_state.value.copy(giftSearchSites = ids))
+
     private companion object {
         const val KEY_THEME = "theme"
         const val KEY_DENSITY = "density"
@@ -106,5 +123,6 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
         const val KEY_WEATHER_LOCATION = "weatherLocation"
         const val KEY_WEEKLY_GOAL_ENABLED = "weeklyGoalEnabled"
         const val KEY_WEEKLY_GOAL_POINTS = "weeklyGoalPoints"
+        const val KEY_GIFT_SEARCH_SITES = "giftSearchSites"
     }
 }

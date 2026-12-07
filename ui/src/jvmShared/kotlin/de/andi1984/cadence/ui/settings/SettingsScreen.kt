@@ -45,6 +45,10 @@ import de.andi1984.cadence.data.sync.SyncStatus
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.CadenceChip
+import de.andi1984.cadence.ui.format.currentLocale
+import de.andi1984.cadence.ui.gifts.GiftSearchSites
+import de.andi1984.cadence.ui.gifts.defaultGiftSites
+import de.andi1984.cadence.ui.gifts.toggledGiftSites
 import de.andi1984.cadence.ui.format.backupOutcomeText
 import de.andi1984.cadence.ui.format.formatFileSize
 import de.andi1984.cadence.ui.format.icsOutcomeText
@@ -76,6 +80,8 @@ fun SettingsScreen(
     onWeatherLocationChange: (String) -> Unit,
     onWeeklyGoalEnabledChange: (Boolean) -> Unit,
     onWeeklyGoalPointsChange: (Int) -> Unit,
+    /** Null goes back to the app language's defaults (#263). */
+    onGiftSearchSitesChange: (Set<String>?) -> Unit,
     onExport: (BackupTarget) -> Unit,
     onExportIcs: (BackupTarget) -> Unit,
     onImport: (List<BackupTarget>) -> Unit,
@@ -240,6 +246,12 @@ fun SettingsScreen(
                 points = settings.weeklyGoalPoints,
                 onEnabledChange = onWeeklyGoalEnabledChange,
                 onPointsChange = onWeeklyGoalPointsChange,
+            )
+
+            SettingSection(stringResource(Res.string.settings_gift_search))
+            GiftSearchSettings(
+                selection = settings.giftSearchSites,
+                onChange = onGiftSearchSitesChange,
             )
 
             SettingSection(stringResource(Res.string.settings_sync))
@@ -811,6 +823,43 @@ private fun WeeklyGoalSettings(
                     Icon(AppIcons.Add, contentDescription = stringResource(Res.string.settings_weekly_goal_increase))
                 }
             }
+        }
+    }
+}
+
+/**
+ * A chip per catalog site for "Find online" (#263), the app language's own sites first. Until the
+ * first tap the selection is null and the chips show the language's defaults; the reset button
+ * puts it back to null, so a later language switch picks the new language's sites again.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GiftSearchSettings(
+    selection: Set<String>?,
+    onChange: (Set<String>?) -> Unit,
+) {
+    val locale = currentLocale()
+    val enabled = selection ?: defaultGiftSites(locale)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GiftSearchSites.catalog(locale).forEach { site ->
+            CadenceChip(
+                label = site.name,
+                selected = site.id in enabled,
+                onClick = { onChange(toggledGiftSites(selection, site.id, locale)) },
+            )
+        }
+    }
+    Text(
+        text = stringResource(Res.string.settings_gift_search_supporting),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (selection != null) {
+        TextButton(onClick = { onChange(null) }) {
+            Text(stringResource(Res.string.settings_gift_search_reset))
         }
     }
 }

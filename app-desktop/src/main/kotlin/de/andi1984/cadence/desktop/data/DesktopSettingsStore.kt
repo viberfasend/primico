@@ -43,6 +43,9 @@ private data class SettingsFile(
     // defaults; `load()` clamps the points, since this file is the one a person can hand-edit.
     val weeklyGoalEnabled: Boolean = false,
     val weeklyGoalPoints: Int = CadenceSettings.DEFAULT_WEEKLY_GOAL,
+    // Null — or no key at all, in an older file — means the app language's defaults (#263);
+    // an empty list is an explicit "no sites".
+    val giftSearchSites: List<String>? = null,
 )
 
 /**
@@ -121,6 +124,7 @@ class DesktopSettingsStore(
             weatherLocation = onDisk.weatherLocation,
             weeklyGoalEnabled = onDisk.weeklyGoalEnabled,
             weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(onDisk.weeklyGoalPoints),
+            giftSearchSites = onDisk.giftSearchSites?.filter { it.isNotBlank() }?.toSet(),
         )
     }
 
@@ -153,6 +157,7 @@ class DesktopSettingsStore(
             weatherLocation = settings.weatherLocation,
             weeklyGoalEnabled = settings.weeklyGoalEnabled,
             weeklyGoalPoints = settings.weeklyGoalPoints,
+            giftSearchSites = settings.giftSearchSites?.sorted(),
         )
         runCatching {
             tmp.parentFile?.mkdirs()
@@ -207,4 +212,7 @@ class DesktopSettingsStore(
 
     override fun setWeeklyGoalPoints(points: Int) =
         persist(_state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points)))
+
+    override fun setGiftSearchSites(ids: Set<String>?) =
+        persist(_state.value.copy(giftSearchSites = ids))
 }

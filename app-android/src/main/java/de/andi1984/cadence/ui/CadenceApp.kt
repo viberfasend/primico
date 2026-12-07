@@ -390,6 +390,7 @@ fun CadenceApp(
                         onWeatherLocationChange = viewModel::setWeatherLocation,
                         onWeeklyGoalEnabledChange = viewModel::setWeeklyGoalEnabled,
                         onWeeklyGoalPointsChange = viewModel::setWeeklyGoalPoints,
+                        onGiftSearchSitesChange = viewModel::setGiftSearchSites,
                         onSignIn = viewModel::signIn,
                         onSyncNow = { viewModel.syncNow() },
                         onSignOut = { viewModel.signOut() },
@@ -438,6 +439,7 @@ fun CadenceApp(
                         onRelocateAttachment = viewModel::relocateAttachment,
                         onRemoveAttachment = viewModel::deleteAttachment,
                         attachmentBlobFile = viewModel::blobFile,
+                        onFindOnline = viewModel::findOnline,
                     )
                 }
                 composable(Routes.PROJECT) { entry ->

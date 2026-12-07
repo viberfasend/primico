@@ -17,6 +17,11 @@ worked. If you are new to the code, the [tutorials](../tutorials/README.md) are 
 - **[Localise a string or add a language](localise.md)** — English and German strings, dates,
   counts and quick-add keywords.
 
+## Using the app
+
+- **[Keep a gift list and find gifts online](find-gifts-online.md)** — ideas by person, and
+  price-comparison and deal searches opened in the browser.
+
 ## Changing the structure
 
 - **[Add a column to a table](add-a-column.md)** — schema, migration, mappers, backup file,

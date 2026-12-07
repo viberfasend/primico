@@ -8,6 +8,7 @@ import de.andi1984.cadence.domain.backup.BackupOutcome
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.RecurrenceUnit
 import de.andi1984.cadence.domain.model.Section
@@ -38,6 +39,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
+import java.util.Locale
 
 /**
  * The rest of the ViewModel's public surface, beside the undo state machine
@@ -379,6 +381,66 @@ class CadenceViewModelCrudTest {
         runCurrent()
 
         assertEquals("Original", viewModel.state.value.projects.single().name)
+    }
+
+    // ── Gift lists (ADR 0010) ───────────────────────────────────────────────────────
+
+    @Test
+    fun `addProject with the gift kind creates a gift list, and a subproject starts standard`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.addProject("Christmas", "#BA1A1A", null, ProjectKind.GIFTS)
+        runCurrent()
+        val christmas = viewModel.state.value.projects.single()
+        viewModel.addProject("Decorations", "#BA1A1A", christmas.id)
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(ProjectKind.GIFTS, state.projects.single { it.name == "Christmas" }.kind)
+        assertTrue(state.isGiftList(christmas.id))
+        assertEquals(ProjectKind.STANDARD, state.projects.single { it.name == "Decorations" }.kind)
+        // And it reached the store, not only the state.
+        assertEquals(ProjectKind.GIFTS, stores.projectStore.getAll().single { it.id == christmas.id }.kind)
+    }
+
+    @Test
+    fun `editProject switches a project's kind, and a move alone keeps it`() = runTest {
+        stores.seedProjects(
+            Project(id = "p1", name = "Birthdays"),
+            Project(id = "home", name = "Home"),
+        )
+        val viewModel = viewModel()
+
+        viewModel.editProject(Project(id = "p1", name = "Birthdays"), "Birthdays", "#006A60", null, ProjectKind.GIFTS)
+        runCurrent()
+        assertTrue(viewModel.state.value.isGiftList("p1"))
+
+        // What a drag onto another project calls: no kind given, so the stored one stays.
+        viewModel.editProject(viewModel.state.value.projects.single { it.id == "p1" }, "Birthdays", "#006A60", "home")
+        runCurrent()
+
+        val moved = viewModel.state.value.projects.single { it.id == "p1" }
+        assertEquals("home", moved.parentId)
+        assertEquals(ProjectKind.GIFTS, moved.kind)
+    }
+
+    @Test
+    fun `giftProgress counts bought ideas in a gift list and nothing elsewhere`() = runTest {
+        stores.seedProjects(
+            Project(id = "gifts", name = "Christmas", kind = ProjectKind.GIFTS),
+            Project(id = "work", name = "Work"),
+        )
+        stores.seedTasks(
+            Task(id = "t1", title = "Book", projectId = "gifts"),
+            Task(id = "t2", title = "Scarf", projectId = "gifts", completedAt = Instant.EPOCH),
+            Task(id = "t3", title = "Wrap it", projectId = "gifts", parentId = "t1"),
+            Task(id = "t4", title = "Report", projectId = "work"),
+        )
+        val viewModel = viewModel()
+        runCurrent()
+
+        assertEquals(GiftProgress(bought = 1, total = 2), viewModel.state.value.giftProgress("gifts"))
+        assertNull(viewModel.state.value.giftProgress("work"))
     }
 
     // ── Sections ─────────────────────────────────────────────────────────────────────
@@ -828,6 +890,54 @@ class CadenceViewModelCrudTest {
         runCurrent()
 
         assertNotNull(viewModel.state.value.snackbarMessage)
+    }
+
+    // ── Find online (#263): a plain search link, through the same opener ───────────
+
+    @Test
+    fun `find online opens the site's search for the title without its recipient`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Lego Technic für Max"), "idealo", Locale.GERMAN)
+
+        assertEquals(
+            listOf("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=Lego%20Technic"),
+            attachmentOpener.openedLinks,
+        )
+        assertNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find online resolves the regional host for the app language`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Kopfhörer"), "google_shopping", Locale.ENGLISH)
+
+        assertEquals(listOf("https://www.google.com/search?tbm=shop&q=Kopfh%C3%B6rer"), attachmentOpener.openedLinks)
+    }
+
+    /** No browser is an ordinary state on a stripped-down phone, and a tap that does nothing
+     *  reads as a broken button. */
+    @Test
+    fun `find online with no browser says so`() = runTest {
+        val viewModel = viewModel()
+        attachmentOpener.canOpen = false
+
+        viewModel.findOnline(task("t1", title = "Puzzle"), "mydealz", Locale.GERMAN)
+        runCurrent()
+
+        assertNotNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find online with a site the catalog lacks opens nothing`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findOnline(task("t1", title = "Puzzle"), "altavista", Locale.GERMAN)
+        runCurrent()
+
+        assertTrue(attachmentOpener.openedLinks.isEmpty())
+        assertNull(viewModel.state.value.snackbarMessage)
     }
 
     /** The rows a delete is about to take are hidden at once — the paperclip must not outlive

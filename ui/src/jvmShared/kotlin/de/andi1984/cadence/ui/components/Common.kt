@@ -283,6 +283,21 @@ fun ProjectSwatch(colorHex: String, size: Int = 12, modifier: Modifier = Modifie
     )
 }
 
+/**
+ * The gift icon a gift-list project wears beside its swatch (ADR 0010), on the Projects screen and
+ * the desktop sidebar. It is the only place the kind shows there, so it is announced as "Gift list"
+ * rather than left decorative.
+ */
+@Composable
+fun GiftListMark(size: Int = 16, modifier: Modifier = Modifier) {
+    Icon(
+        imageVector = AppIcons.Gift,
+        contentDescription = stringResource(Res.string.projects_kind_gifts),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.size(size.dp),
+    )
+}
+
 fun parseColor(hex: String): Color = runCatching {
     val cleaned = hex.removePrefix("#")
     val value = cleaned.toLong(16)

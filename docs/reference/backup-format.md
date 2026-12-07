@@ -63,6 +63,7 @@ column is what a missing key decodes to. Timestamps are ISO instants such as
 | `sortOrder` | number | `0` | |
 | `updatedAt` | string \| null | `null` → epoch | |
 | `deletedAt` | string \| null | `null` | Non-null is a tombstone. |
+| `kind` | string \| null | `null` → `"STANDARD"` | `"STANDARD"` or `"GIFTS"` ([ADR 0010](../adr/0010-gift-lists.md)). Added without a `version` bump: older readers ignore it, and a missing or unknown value reads as `"STANDARD"`. Always written. |
 
 ### Section
 
@@ -164,7 +165,8 @@ What each value means: [Data model](data-model.md#recurrencerule).
             "parentId": null,
             "sortOrder": 0,
             "updatedAt": "2026-09-01T10:00:00Z",
-            "deletedAt": null
+            "deletedAt": null,
+            "kind": "STANDARD"
         }
     ],
     "sections": [

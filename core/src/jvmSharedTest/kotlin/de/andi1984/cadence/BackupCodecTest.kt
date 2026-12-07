@@ -7,6 +7,7 @@ import de.andi1984.cadence.domain.backup.BackupSnapshot
 import de.andi1984.cadence.domain.model.MonthlyMode
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceMode
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.RecurrenceUnit
@@ -324,6 +325,48 @@ class BackupCodecTest {
         val restored = (BackupCodec.decode(json) as BackupReadResult.Ok).snapshot
 
         assertEquals(listOf(null, null, null), restored.tasks.map { it.parentId })
+    }
+
+    @Test
+    fun `a gift list keeps its kind through a round trip`() {
+        val gifts = project.copy(kind = ProjectKind.GIFTS)
+
+        val restored = roundTrip(BackupSnapshot(projects = listOf(gifts)))
+
+        assertEquals(ProjectKind.GIFTS, restored.projects.single().kind)
+        assertTrue(BackupCodec.encode(BackupSnapshot(projects = listOf(gifts)), exportedAt).contains("\"kind\": \"GIFTS\""))
+    }
+
+    /** `kind` was added without a version bump (ADR 0010): a file written before it restores
+     *  every project as an ordinary one. */
+    @Test
+    fun `a project from a file without kind is a standard project`() {
+        val json = """
+            {
+              "format": "cadence.backup",
+              "version": 2,
+              "projects": [{"id": "7", "name": "Home"}]
+            }
+        """.trimIndent()
+
+        val restored = (BackupCodec.decode(json) as BackupReadResult.Ok).snapshot
+
+        assertEquals(ProjectKind.STANDARD, restored.projects.single().kind)
+    }
+
+    @Test
+    fun `an unknown kind from a newer app reads as a standard project`() {
+        val json = """
+            {
+              "format": "cadence.backup",
+              "version": 2,
+              "projects": [{"id": "7", "name": "Home", "kind": "WISHLIST"}]
+            }
+        """.trimIndent()
+
+        val restored = (BackupCodec.decode(json) as BackupReadResult.Ok).snapshot
+
+        assertEquals(ProjectKind.STANDARD, restored.projects.single().kind)
     }
 
     @Test

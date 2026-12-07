@@ -1,5 +1,6 @@
 package de.andi1984.cadence.data.db
 
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.reminder.Reminder
 import de.andi1984.cadence.domain.reminder.ReminderTrigger
 import org.junit.Assert.assertEquals
@@ -173,6 +174,7 @@ class DatabaseDriverFactoryTest {
                 "VALUES ('t1', 'Water the plants', 2, 'p1', 0, 0, 1)",
             0,
         )
+        setup.windProjectRowBackToVersion6()
         setup.execute(null, "PRAGMA user_version = 3", 0)
         setup.close()
 
@@ -217,6 +219,7 @@ class DatabaseDriverFactoryTest {
                 "VALUES ('t1', 'Water the plants', 2, 'p1', 0, 0, 1, 's1')",
             0,
         )
+        setup.windProjectRowBackToVersion6()
         setup.execute(null, "PRAGMA user_version = 4", 0)
         setup.close()
 
@@ -267,6 +270,7 @@ class DatabaseDriverFactoryTest {
                 "('t2', 'No reminder', 2, 'p1', 0, 1, 1, NULL, NULL, NULL)",
             0,
         )
+        setup.windProjectRowBackToVersion6()
         setup.execute(null, "PRAGMA user_version = 5", 0)
         setup.close()
 
@@ -284,6 +288,45 @@ class DatabaseDriverFactoryTest {
         )
         assertEquals(emptyList<Reminder>(), tasks.single { it.id == "t2" }.reminders)
         migrated.close()
+    }
+
+    /**
+     * The 6 → 7 migration: `projectRow.kind`, appended last (ADR 0010). Every existing project is
+     * an ordinary one, and the columns before it still land in their own slots through the
+     * positional `SELECT *` mapper.
+     */
+    @Test
+    fun `the 6 to 7 migration adds the project kind as STANDARD`() {
+        val setup = DatabaseDriverFactory(folder.root).createDriver()
+        setup.windProjectRowBackToVersion6()
+        setup.execute(
+            null,
+            "INSERT INTO projectRow(id, name, colorHex, parentId, sortOrder, updatedAt, deletedAt) " +
+                "VALUES ('p1', 'Christmas', '#FF0000', NULL, 3, 1, NULL)",
+            0,
+        )
+        setup.execute(null, "PRAGMA user_version = 6", 0)
+        setup.close()
+
+        val migrated = DatabaseDriverFactory(folder.root).createDriver()
+
+        val database = CadenceDatabase(migrated)
+        assertEquals(CadenceDatabase.Schema.version, migrated.userVersion())
+        val project = database.projectQueries.selectAll(::toProject).executeAsOne()
+        assertEquals("Christmas", project.name)
+        assertEquals(3, project.sortOrder)
+        assertEquals(ProjectKind.STANDARD, project.kind)
+        // And the column is writable afterwards — what the editor's kind picker relies on.
+        database.projectQueries.upsertRow(project.copy(kind = ProjectKind.GIFTS))
+        assertEquals(ProjectKind.GIFTS, database.projectQueries.selectAll(::toProject).executeAsOne().kind)
+        migrated.close()
+    }
+
+    /** Replaces `projectRow` with the version-6 table — no `kind` yet — so that a test winding
+     *  the file back to an older version does not hand `6.sqm` a column it is about to add. */
+    private fun app.cash.sqldelight.db.SqlDriver.windProjectRowBackToVersion6() {
+        execute(null, "DROP TABLE projectRow", 0)
+        VERSION_6_PROJECT_TABLE.forEach { execute(null, it, 0) }
     }
 
     private fun app.cash.sqldelight.db.SqlDriver.userVersion(): Long =
@@ -454,6 +497,24 @@ class DatabaseDriverFactoryTest {
             )
             """.trimIndent(),
             "INSERT INTO syncStateRow(id, pushWatermark) VALUES (1, 0)",
+        )
+
+        /** `projectRow` as versions 3–6 declared it — everything but `kind`. */
+        val VERSION_6_PROJECT_TABLE = listOf(
+            """
+            CREATE TABLE projectRow (
+                id TEXT NOT NULL PRIMARY KEY,
+                name TEXT NOT NULL,
+                colorHex TEXT NOT NULL,
+                parentId TEXT,
+                sortOrder INTEGER NOT NULL,
+                updatedAt INTEGER NOT NULL,
+                deletedAt INTEGER
+            )
+            """.trimIndent(),
+            "CREATE INDEX idx_project_parent ON projectRow(parentId)",
+            "CREATE INDEX idx_project_sort ON projectRow(sortOrder)",
+            "CREATE INDEX idx_project_updated ON projectRow(updatedAt)",
         )
 
         /** `taskRow` as version 5 declared it — `tagIds` appended, and no `reminders` yet. */

@@ -141,6 +141,10 @@ class FakeSettingsStore(initial: CadenceSettings = CadenceSettings()) : Settings
     override fun setWeeklyGoalPoints(points: Int) {
         _state.value = _state.value.copy(weeklyGoalPoints = CadenceSettings.clampWeeklyGoal(points))
     }
+
+    override fun setGiftSearchSites(ids: Set<String>?) {
+        _state.value = _state.value.copy(giftSearchSites = ids)
+    }
 }
 
 /**

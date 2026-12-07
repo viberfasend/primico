@@ -1,6 +1,6 @@
 ---
 title: Database schema
-description: The local SQLite schema at version 6 — every table and column in declared order, the migration chain, the storage encodings, the rules for changing it, and where the file lives.
+description: The local SQLite schema at version 7 — every table and column in declared order, the migration chain, the storage encodings, the rules for changing it, and where the file lives.
 sidebar:
   order: 3
 ---
@@ -13,7 +13,7 @@ between a column and a domain value lives in
 [`SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt)
 (`Task.toRow()` / `toTask` and the same pair per entity), and nowhere else.
 
-**Schema version: 6.** Tables are named `…Row` so the generated row classes do not collide with
+**Schema version: 7.** Tables are named `…Row` so the generated row classes do not collide with
 the domain types (`TaskRow` vs `Task`).
 
 ## Tables
@@ -66,6 +66,7 @@ Indexes: `idx_task_project` (`projectId`), `idx_task_section` (`sectionId`), `id
 | 5 | `sortOrder` | `INTEGER` | no | |
 | 6 | `updatedAt` | `INTEGER` | no | epoch millis |
 | 7 | `deletedAt` | `INTEGER` | yes | epoch millis; tombstone |
+| 8 | `kind` | `TEXT` | no, default `'STANDARD'` | `ProjectKind` by name (`STANDARD`, `GIFTS`); an unknown value reads back as `STANDARD`. Added by `6.sqm` ([ADR 0010](../adr/0010-gift-lists.md)) |
 
 Indexes: `idx_project_parent`, `idx_project_sort`, `idx_project_updated`.
 
@@ -193,6 +194,7 @@ A schema change edits the `.sq` file **and** adds the next `N.sqm`, which migrat
 | [`3.sqm`](../../core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/3.sqm) | 3 → 4 | Sections: `ALTER TABLE taskRow ADD COLUMN sectionId`, `idx_task_section`, `CREATE TABLE sectionRow` and its three indexes, `ALTER TABLE syncStateRow ADD COLUMN sectionCursor`. |
 | [`4.sqm`](../../core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/4.sqm) | 4 → 5 | Tags: `ALTER TABLE taskRow ADD COLUMN tagIds`, `CREATE TABLE tagRow` and its two indexes, `ALTER TABLE syncStateRow ADD COLUMN tagCursor`. No join table. |
 | [`5.sqm`](../../core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/5.sqm) | 5 → 6 | Reminders: `ALTER TABLE taskRow ADD COLUMN reminders TEXT NOT NULL DEFAULT ''`, then every legacy `reminderTime` converted to `v1;d0@HH:MM` (`DaysBeforeDue(0, t)`). The column stays but is no longer read. |
+| [`6.sqm`](../../core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/6.sqm) | 6 → 7 | Gift lists: `ALTER TABLE projectRow ADD COLUMN kind TEXT NOT NULL DEFAULT 'STANDARD'`. Every existing project stays an ordinary one. |
 
 How each platform runs the chain:
 

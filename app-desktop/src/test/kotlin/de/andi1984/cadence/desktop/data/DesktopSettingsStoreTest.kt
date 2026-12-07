@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -128,6 +129,54 @@ class DesktopSettingsStoreTest {
         assertEquals(ThemeChoice.DARK, state.theme)
         assertFalse(state.weeklyGoalEnabled)
         assertEquals(20, state.weeklyGoalPoints)
+    }
+
+    // ── Gift search sites (#263): null means the language's defaults, empty means none ──
+
+    @Test
+    fun `gift search sites round-trip through the file`() {
+        val dir = tempDir()
+
+        DesktopSettingsStore(dir).apply {
+            setGiftSearchSites(setOf("idealo", "check24"))
+            flush()
+        }
+
+        assertEquals(setOf("idealo", "check24"), DesktopSettingsStore(dir).state.value.giftSearchSites)
+    }
+
+    @Test
+    fun `an empty selection stays empty rather than falling back to the defaults`() {
+        val dir = tempDir()
+
+        DesktopSettingsStore(dir).apply {
+            setGiftSearchSites(emptySet())
+            flush()
+        }
+
+        assertEquals(emptySet<String>(), DesktopSettingsStore(dir).state.value.giftSearchSites)
+    }
+
+    @Test
+    fun `going back to the defaults stores null`() {
+        val dir = tempDir()
+
+        DesktopSettingsStore(dir).apply {
+            setGiftSearchSites(setOf("idealo"))
+            setGiftSearchSites(null)
+            flush()
+        }
+
+        assertNull(DesktopSettingsStore(dir).state.value.giftSearchSites)
+    }
+
+    @Test
+    fun `a file from before the field reads as the language's defaults`() {
+        val dir = tempDir()
+        settingsFile(dir).writeText("""{"theme":"DARK"}""")
+
+        assertNull(DesktopSettingsStore(dir).state.value.giftSearchSites)
+        assertNull(DesktopSettingsStore(tempDir()).state.value.giftSearchSites)
     }
 
     @Test

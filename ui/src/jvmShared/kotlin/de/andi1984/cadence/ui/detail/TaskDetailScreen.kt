@@ -87,7 +87,13 @@ import de.andi1984.cadence.ui.platform.AttachmentFilePicker
 import de.andi1984.cadence.ui.platform.PickedFile
 import de.andi1984.cadence.ui.recurrence.RecurrenceSheet
 import de.andi1984.cadence.ui.theme.LocalCadenceColors
+import de.andi1984.cadence.domain.parse.QuickAddLexicon
+import de.andi1984.cadence.ui.format.currentLocale
+import de.andi1984.cadence.ui.gifts.GiftSearchCard
+import de.andi1984.cadence.ui.gifts.GiftSearchSites
+import de.andi1984.cadence.ui.gifts.giftSearchQuery
 import java.io.File
+import java.util.Locale
 import java.time.LocalDate
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -119,6 +125,8 @@ fun TaskDetailScreen(
     onRemoveAttachment: (Attachment) -> Unit = {},
     /** Where a thumbnail gets its bytes; null for a blob that is not on this device. */
     attachmentBlobFile: (String) -> File? = { null },
+    /** "Find online" on a gift-list task (#263): the site's id and the app language. */
+    onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
 ) {
     if (task == null) {
         EmptyState(
@@ -543,6 +551,20 @@ fun TaskDetailScreen(
                 onRemove = onRemoveAttachment,
             )
 
+            // Gift lists only (#261): every idea offers a search on the sites this device has
+            // switched on. Plain links into the browser — nothing is fetched to draw this card.
+            if (state.isGiftList(task.projectId)) {
+                val locale = currentLocale()
+                val lexicon = remember(locale) { QuickAddLexicon.forLocale(locale) }
+                GiftSearchCard(
+                    query = remember(task.title, lexicon) { giftSearchQuery(task.title, lexicon) },
+                    sites = remember(state.settings.giftSearchSites, locale) {
+                        GiftSearchSites.enabled(state.settings.giftSearchSites, locale)
+                    },
+                    onOpen = { site -> onFindOnline(task, site.id, locale) },
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -711,6 +733,7 @@ fun TaskDetailScreen(
         SectionPickerDialog(
             sections = sections,
             selectedId = task.sectionId,
+            forGiftList = state.isGiftList(task.projectId),
             onDismiss = { sectionPickerOpen = false },
             // Not onSave either, and for the same reason: a checklist drawn under a different
             // heading than the task it belongs to would read as two separate pieces of work.

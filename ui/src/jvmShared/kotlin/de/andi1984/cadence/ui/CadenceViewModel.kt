@@ -15,6 +15,7 @@ import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.domain.model.SubtaskProgress
@@ -23,6 +24,10 @@ import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.domain.model.projectPath
 import de.andi1984.cadence.domain.model.withoutSupersededOccurrences
 import de.andi1984.cadence.domain.parse.ParsedQuickAdd
+import de.andi1984.cadence.domain.parse.QuickAddLexicon
+import de.andi1984.cadence.ui.gifts.GiftSearchSites
+import de.andi1984.cadence.ui.gifts.giftSearchQuery
+import de.andi1984.cadence.ui.gifts.urlFor
 import de.andi1984.cadence.domain.reminder.Reminder
 import de.andi1984.cadence.ui.dnd.DropIntent
 import de.andi1984.cadence.ui.platform.BackupGateway
@@ -66,6 +71,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 
 /**
  * A message the shell raises as a snackbar.
@@ -248,6 +254,21 @@ data class CadenceUiState(
 
     /** "Home / Finance" for a task's project, or null for Inbox items. */
     fun projectLabel(task: Task): String? = projectPath(project(task.projectId), projects)
+
+    /** Whether [projectId] names a live gift-list project (#261) — the one gate every gift-only
+     *  surface (Find online, the person wording for sections) reads. */
+    fun isGiftList(projectId: String?): Boolean = project(projectId)?.isGiftList == true
+
+    /**
+     * "3 of 7 bought" for a gift list's header (#262), or null for any other project. Counts the
+     * project's own ideas only, not its subprojects' — a subproject has a kind of its own — and
+     * goes through [rootTasks], so a step under an idea is not an idea of its own.
+     */
+    fun giftProgress(projectId: String): GiftProgress? {
+        if (!isGiftList(projectId)) return null
+        val ideas = rootTasksByProject[projectId].orEmpty()
+        return GiftProgress(bought = ideas.count { it.isDone }, total = ideas.size)
+    }
 
     fun openTasks(): List<Task> = tasks.filter { !it.isDone }
 
@@ -868,14 +889,27 @@ class CadenceViewModel(
 
     // ── Projects ─────────────────────────────────────────────────────────────────────
 
-    fun addProject(name: String, colorHex: String, parentId: String?) = scope.launch {
+    /** [kind] is the editor's Standard | Gift list choice (ADR 0010); a subproject picks its own
+     *  rather than inheriting its parent's. */
+    fun addProject(
+        name: String,
+        colorHex: String,
+        parentId: String?,
+        kind: ProjectKind = ProjectKind.STANDARD,
+    ) = scope.launch {
         if (name.isBlank()) {
             showSnackbar(Res.string.snackbar_project_name_empty)
             return@launch
         }
 
         val order = state.value.projects.count { it.parentId == parentId }
-        val project = Project(name = name.trim(), colorHex = colorHex, parentId = parentId, sortOrder = order)
+        val project = Project(
+            name = name.trim(),
+            colorHex = colorHex,
+            parentId = parentId,
+            sortOrder = order,
+            kind = kind,
+        )
 
         when (val result = repository.upsertProject(project)) {
             is RepositoryResult.Success -> Unit // The repository already ticked localWrites.
@@ -888,7 +922,15 @@ class CadenceViewModel(
         }
     }
 
-    fun editProject(project: Project, name: String, colorHex: String, parentId: String?) = scope.launch {
+    /** [kind] defaults to the project's own, so a caller that only moves a project (a drag onto
+     *  another one) leaves it as it was. */
+    fun editProject(
+        project: Project,
+        name: String,
+        colorHex: String,
+        parentId: String?,
+        kind: ProjectKind = project.kind,
+    ) = scope.launch {
         if (name.isBlank()) {
             showSnackbar(Res.string.snackbar_project_name_empty)
             return@launch
@@ -905,7 +947,8 @@ class CadenceViewModel(
             name = name.trim(),
             colorHex = colorHex,
             parentId = parentId,
-            sortOrder = order
+            sortOrder = order,
+            kind = kind,
         )
 
         when (val result = repository.upsertProject(updatedProject)) {
@@ -1100,6 +1143,22 @@ class CadenceViewModel(
     }
 
     /**
+     * Opens [siteId]'s search for the gift [task] names in the browser — "Find online" (#263).
+     *
+     * The query is the title without a trailing "für Max" ([giftSearchQuery], words from the
+     * [locale]'s lexicon) and the URL is the catalog's plain search link: nothing is fetched,
+     * nothing is sent until this call, and no affiliate parameter is added. It goes through the
+     * same [AttachmentOpener.openLink] a link attachment does, and a machine with no browser
+     * gets the snackbar instead of a tap that does nothing. An id the catalog no longer knows is
+     * ignored. [locale] is the app language, which the screen knows and this class does not.
+     */
+    fun findOnline(task: Task, siteId: String, locale: Locale) {
+        val site = GiftSearchSites.byId(siteId, locale) ?: return
+        val query = giftSearchQuery(task.title, QuickAddLexicon.forLocale(locale))
+        if (!attachmentOpener.openLink(site.urlFor(query))) showSnackbar(Res.string.snackbar_no_browser)
+    }
+
+    /**
      * The bytes behind a hash, for the thumbnail decoder — null when they are not on this device.
      *
      * A plain function rather than something in the state: an `ImageBitmap` per attachment does
@@ -1175,6 +1234,9 @@ class CadenceViewModel(
 
     /** Clamped by the store into `CadenceSettings.WEEKLY_GOAL_RANGE`. */
     fun setWeeklyGoalPoints(points: Int) = settingsStore.setWeeklyGoalPoints(points)
+
+    /** Which sites "Find online" offers; null goes back to the app language's defaults. */
+    fun setGiftSearchSites(ids: Set<String>?) = settingsStore.setGiftSearchSites(ids)
 
     // ── Backup ───────────────────────────────────────────────────────────────────────
 
@@ -1414,3 +1476,6 @@ class CadenceViewModel(
         val WEATHER_REFRESH_INTERVAL: Duration = Duration.ofHours(1)
     }
 }
+
+/** A gift list's tally — see [CadenceUiState.giftProgress]. */
+data class GiftProgress(val bought: Int, val total: Int)

@@ -61,6 +61,13 @@ class QuickAddLexicon(
     val numbers: Map<String, Int> = emptyMap(),
     val dayNames: Map<String, DayOfWeek> = emptyMap(),
     val monthNames: Map<String, Int> = emptyMap(),
+    /**
+     * Names who a gift is for at the end of a title: `for` in `Lego Technic for Max`, `für` in
+     * `Buch für Oma`. Not used by quick-add's grammar — gift search (#263) strips the trailing
+     * recipient before handing a title to a shop's search, and the words are vocabulary like
+     * every other entry here, so they live in the lexicon rather than in that code.
+     */
+    val giftFor: Set<String> = emptySet(),
 ) {
 
     /**
@@ -95,6 +102,7 @@ class QuickAddLexicon(
         numbers = numbers + other.numbers,
         dayNames = dayNames + other.dayNames,
         monthNames = monthNames + other.monthNames,
+        giftFor = giftFor + other.giftFor,
     )
 
     companion object {
@@ -153,6 +161,7 @@ class QuickAddLexicon(
                     "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
                 ),
             ),
+            giftFor = setOf("for"),
         )
 
         private val germanWords = QuickAddLexicon(
@@ -205,6 +214,7 @@ class QuickAddLexicon(
             on = setOf("am", "an"),
             ordinal = setOf("."),
             numbers = germanNumberWords(),
+            giftFor = setOf("für", "fuer"),
         )
 
         /** The default: English keywords with English weekday and month names. */

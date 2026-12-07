@@ -11,7 +11,11 @@ CREATE TABLE projectRow (
     -- Last write, local or merged in. The merge engine resolves conflicts by this.
     updatedAt INTEGER NOT NULL,
     -- Tombstone — see taskRow.deletedAt.
-    deletedAt INTEGER
+    deletedAt INTEGER,
+    -- What the project is for — `ProjectKind.name`, 'STANDARD' or 'GIFTS' (ADR 0010). Last because
+    -- `6.sqm` could only append it; see the note on `taskRow.sectionId`. An unknown value reads
+    -- back as STANDARD (`ProjectKind.fromName`), so a newer kind never breaks this install.
+    kind TEXT NOT NULL DEFAULT 'STANDARD'
 );
 
 CREATE INDEX idx_project_parent ON projectRow(parentId);
@@ -49,7 +53,7 @@ SELECT * FROM projectRow WHERE deletedAt IS NULL ORDER BY sortOrder;
 
 updateRow:
 UPDATE projectRow SET name = :name, colorHex = :colorHex, parentId = :parentId,
-    sortOrder = :sortOrder, updatedAt = :updatedAt, deletedAt = :deletedAt
+    sortOrder = :sortOrder, updatedAt = :updatedAt, deletedAt = :deletedAt, kind = :kind
 WHERE id = :id;
 
 -- The merge's half of the pair: last writer wins, decided in SQL. It replaces a
@@ -58,7 +62,7 @@ WHERE id = :id;
 -- the same rule the server's trigger applies.
 updateIfOlder:
 UPDATE projectRow SET name = :name, colorHex = :colorHex, parentId = :parentId,
-    sortOrder = :sortOrder, updatedAt = :updatedAt, deletedAt = :deletedAt
+    sortOrder = :sortOrder, updatedAt = :updatedAt, deletedAt = :deletedAt, kind = :kind
 WHERE id = :id AND updatedAt < :updatedAt;
 
 -- Importing a file only — see the same query in `Task.sq`. A person pointing at a file is asking
@@ -66,7 +70,7 @@ WHERE id = :id AND updatedAt < :updatedAt;
 -- import's clock so the revival outlives the tombstone the server still holds.
 reviveIfDeleted:
 UPDATE projectRow SET name = :name, colorHex = :colorHex, parentId = :parentId,
-    sortOrder = :sortOrder, updatedAt = :revivedAt, deletedAt = NULL
+    sortOrder = :sortOrder, updatedAt = :revivedAt, deletedAt = NULL, kind = :kind
 WHERE id = :id AND deletedAt IS NOT NULL;
 
 -- `VALUES ?` binds the generated `ProjectRow` whole — see `taskRow.insertIfAbsent`.

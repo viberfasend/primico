@@ -86,8 +86,11 @@ occurrence that some other row names as its `spawnedFromId`; `SubtaskProgress(do
 | `sortOrder` | `Int` | `0` | Position among the projects with the same `parentId`. |
 | `updatedAt` | `Instant` | `Instant.EPOCH` | See conventions. |
 | `deletedAt` | `Instant?` | `null` | See conventions. |
+| `kind` | `ProjectKind` | `STANDARD` | What the project is for: `STANDARD` or `GIFTS`, a gift list whose tasks are gift ideas and whose sections stand for people ([ADR 0010](../adr/0010-gift-lists.md)). Own per project: a subproject does not inherit it. `ProjectKind.fromName` reads anything unknown as `STANDARD`. |
 
-Derived: `isSubproject` (`parentId != null`). Helpers: `ProjectTreeNode(project, children)`,
+Derived: `isSubproject` (`parentId != null`), `isGiftList` (`kind == GIFTS`). `CadenceUiState.isGiftList(projectId)`
+is the one gate the gift-only surfaces read, and `CadenceUiState.giftProgress(projectId)` is the
+header's "N of M bought" (the project's own root tasks, done vs all). Helpers: `ProjectTreeNode(project, children)`,
 `List<Project>.toTree()` (one level, orphans dropped), `projectPath(project, all)` (`"Home / Finance"`).
 
 :::note
@@ -223,6 +226,7 @@ The names come from string resources via `ui/format/PriorityLabels.kt`.
 | `reminderLeadMinutes` | `List<Int>` | `emptyList()` | One notification per entry, that many minutes before `dueTime`. |
 | `weeklyGoalEnabled` | `Boolean` | `false` | Whether Statistics shows the weekly goal ring on this device ([ADR 0009](../adr/0009-statistics.md)). |
 | `weeklyGoalPoints` | `Int` | `20` | The week's target in importance points (P1 = 4 … P4 = 1). Every store clamps it to `WEEKLY_GOAL_RANGE` (1–500) through `CadenceSettings.clampWeeklyGoal`. |
+| `giftSearchSites` | `Set<String>?` | `null` | Which sites "Find online" offers on a gift-list task, by catalog id ([`GiftSearchSites`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/gifts/GiftSearchSites.kt)). `null` means the app language's defaults; an empty set means none. See [Find gifts online](../how-to/find-gifts-online.md). |
 
 ## Sync and desktop state
 

@@ -67,7 +67,7 @@ Primary key on every table: `(user_id, id)`.
 
 | Table | Columns besides the shared ones |
 |---|---|
-| `projects` | `name text not null`, `color_hex text not null`, `parent_id uuid`, `sort_order integer not null` |
+| `projects` | `name text not null`, `color_hex text not null`, `parent_id uuid`, `sort_order integer not null`, `kind text not null default 'STANDARD'` (added by [`0004_project_kind.sql`](../../neon/migrations/0004_project_kind.sql); plain text, no check, so a newer kind never fails an older client's row) |
 | `sections` | `project_id uuid not null`, `name text not null`, `sort_order integer not null` |
 | `tags` | `name text not null`, `color_hex text not null`, `sort_order integer not null` |
 
@@ -160,7 +160,7 @@ are snake_case inside, as elsewhere on the wire. Unknown `kind` values are skipp
 
 | DTO | JSON keys |
 |---|---|
-| `RemoteProject` | `id`, `name`, `color_hex`, `parent_id`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at` |
+| `RemoteProject` | `id`, `name`, `color_hex`, `parent_id`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at`, `kind` (`"STANDARD"` or `"GIFTS"`; always sent, so the migration has to be on the server before the client ships; missing or unknown reads as `STANDARD`) |
 | `RemoteSection` | `id`, `project_id`, `name`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at` |
 | `RemoteTag` | `id`, `name`, `color_hex`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at` |
 

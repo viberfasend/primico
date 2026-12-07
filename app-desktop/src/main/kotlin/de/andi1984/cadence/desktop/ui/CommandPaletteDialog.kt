@@ -42,7 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.CadenceViewModel
+import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.ui.components.AppIcons
+import de.andi1984.cadence.ui.format.currentLocale
+import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.palette.CommandPalette
 import de.andi1984.cadence.ui.palette.PaletteEntry
 import de.andi1984.cadence.ui.palette.PaletteKind
@@ -51,6 +54,7 @@ import de.andi1984.cadence.ui.resources.*
 import de.andi1984.cadence.ui.settings.Density
 import de.andi1984.cadence.ui.settings.ThemeChoice
 import org.jetbrains.compose.resources.stringResource
+import java.util.Locale
 
 /**
  * `Ctrl`/`Cmd`+`K`: one field over every task, project and tag, and every verb the shell has.
@@ -69,6 +73,8 @@ fun CommandPaletteDialog(
     onNewProject: () -> Unit,
     onShowShortcuts: () -> Unit,
     onToggleSidebar: () -> Unit,
+    /** The task the detail pane shows, else the keyboard cursor's row — what "Find online" acts on. */
+    targetTask: Task? = null,
 ) {
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(0) }
@@ -92,7 +98,9 @@ fun CommandPaletteDialog(
         onShowShortcuts = onShowShortcuts,
         onToggleSidebar = onToggleSidebar,
         onGoTo = navigator::switchTo,
-    )
+    ) + findOnlineCommands(state, targetTask) { task, siteId, locale ->
+        viewModel.findOnline(task, siteId, locale)
+    }
 
     val entries = remember(state.tasks, state.projects, state.tags, commands) {
         commands.map { it.entry } +
@@ -282,6 +290,33 @@ private fun PaletteRow(entry: PaletteEntry, keys: String?, selected: Boolean, on
             }
         }
         keys?.let { KeyCap(it) }
+    }
+}
+
+/**
+ * "Find online: idealo" and its siblings (#263) — one per site switched on, offered only while a
+ * gift-list task is open or under the cursor, so the palette never lists a search with nothing
+ * to search for. The subtitle names the task, since the command acts on one the user may not be
+ * looking at.
+ */
+@Composable
+private fun findOnlineCommands(
+    state: CadenceUiState,
+    task: Task?,
+    onFindOnline: (Task, String, Locale) -> Unit,
+): List<PaletteCommand> {
+    if (task == null || !state.isGiftList(task.projectId)) return emptyList()
+    val locale = currentLocale()
+    return GiftSearchSites.enabled(state.settings.giftSearchSites, locale).map { site ->
+        PaletteCommand(
+            PaletteEntry(
+                id = "cmd:find-online:${site.id}",
+                title = stringResource(Res.string.command_find_online, site.name),
+                kind = PaletteKind.Command,
+                subtitle = task.title,
+            ),
+            run = { onFindOnline(task, site.id, locale) },
+        )
     }
 }
 

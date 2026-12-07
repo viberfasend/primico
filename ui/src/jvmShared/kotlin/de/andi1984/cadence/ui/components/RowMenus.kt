@@ -18,7 +18,10 @@ import de.andi1984.cadence.ui.format.title
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
 import org.jetbrains.compose.resources.stringResource
+import de.andi1984.cadence.ui.format.currentLocale
+import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import java.time.LocalDate
+import java.util.Locale
 
 /**
  * The right-click menus for the three things a list is made of.
@@ -32,7 +35,7 @@ import java.time.LocalDate
  * `DropdownMenu`, and a page that names where it is and how to get back is both less code and
  * easier to hit with a mouse than a strip that closes when the pointer leaves it.
  */
-private enum class TaskMenuPage { Root, Priority, DueDate, Project, Section, Tags }
+private enum class TaskMenuPage { Root, Priority, DueDate, Project, Section, Tags, FindOnline }
 
 @Composable
 fun ColumnScope.TaskContextMenuItems(
@@ -49,9 +52,18 @@ fun ColumnScope.TaskContextMenuItems(
     onToggleTag: (Task, String) -> Unit,
     onDuplicate: (Task) -> Unit,
     onDelete: (Task) -> Unit,
+    onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
 ) {
     var page by remember { mutableStateOf(TaskMenuPage.Root) }
     val clipboard = LocalClipboardManager.current
+    val locale = currentLocale()
+    // Gift lists only (#261), and only with a site to offer: an empty page behind a root item
+    // would be a dead end.
+    val giftSites = if (state.isGiftList(task.projectId)) {
+        GiftSearchSites.enabled(state.settings.giftSearchSites, locale)
+    } else {
+        emptyList()
+    }
 
     when (page) {
         TaskMenuPage.Root -> {
@@ -90,9 +102,13 @@ fun ColumnScope.TaskContextMenuItems(
             // (A local, because a smart cast does not cross the `:core` module boundary.)
             val bandedProject = task.projectId
             if (bandedProject != null && state.sectionsIn(bandedProject).isNotEmpty()) {
+                // In a gift list a section is the person the gift is for (ADR 0010).
+                val gifts = state.isGiftList(bandedProject)
                 CadenceSubmenuItem(
-                    text = stringResource(Res.string.task_move_to_section),
-                    icon = AppIcons.Section,
+                    text = stringResource(
+                        if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section,
+                    ),
+                    icon = if (gifts) AppIcons.Person else AppIcons.Section,
                     onClick = { page = TaskMenuPage.Section },
                 )
             }
@@ -101,6 +117,13 @@ fun ColumnScope.TaskContextMenuItems(
                 icon = AppIcons.Tag,
                 onClick = { page = TaskMenuPage.Tags },
             )
+            if (giftSites.isNotEmpty()) {
+                CadenceSubmenuItem(
+                    text = stringResource(Res.string.gift_find_online),
+                    icon = AppIcons.Storefront,
+                    onClick = { page = TaskMenuPage.FindOnline },
+                )
+            }
             HorizontalDivider()
             CadenceMenuItem(
                 text = stringResource(Res.string.menu_duplicate),
@@ -202,9 +225,23 @@ fun ColumnScope.TaskContextMenuItems(
             }
         }
 
+        TaskMenuPage.FindOnline -> {
+            CadenceMenuBack(stringResource(Res.string.gift_find_online)) { page = TaskMenuPage.Root }
+            giftSites.forEach { site ->
+                CadenceMenuItem(
+                    text = site.name,
+                    icon = AppIcons.OpenInNew,
+                    onClick = { dismiss(); onFindOnline(task, site.id, locale) },
+                )
+            }
+        }
+
         TaskMenuPage.Section -> {
             val projectId = task.projectId
-            CadenceMenuBack(stringResource(Res.string.task_move_to_section)) { page = TaskMenuPage.Root }
+            val gifts = state.isGiftList(projectId)
+            CadenceMenuBack(
+                stringResource(if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section),
+            ) { page = TaskMenuPage.Root }
             CadenceMenuItem(
                 text = stringResource(Res.string.sections_ungrouped),
                 enabled = task.sectionId != null,
@@ -214,7 +251,7 @@ fun ColumnScope.TaskContextMenuItems(
                 state.sectionsIn(projectId).forEach { section ->
                     CadenceMenuItem(
                         text = section.name,
-                        icon = AppIcons.Section,
+                        icon = if (gifts) AppIcons.Person else AppIcons.Section,
                         enabled = section.id != task.sectionId,
                         onClick = { dismiss(); onMoveToSection(task, section.id) },
                     )

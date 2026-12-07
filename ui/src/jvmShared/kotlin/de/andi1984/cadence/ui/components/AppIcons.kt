@@ -2,9 +2,12 @@ package de.andi1984.cadence.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
@@ -40,6 +43,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Upload
@@ -115,4 +119,16 @@ object AppIcons {
     val Link: ImageVector = Icons.Rounded.Link
     val Image: ImageVector = Icons.Rounded.Image
     val File: ImageVector = Icons.Rounded.Description
+
+    /** A gift list (ADR 0010): beside the swatch wherever a GIFTS project is drawn. */
+    val Gift: ImageVector = Icons.Rounded.CardGiftcard
+
+    /** Who a gift is for — a gift list's sections stand for people. */
+    val Person: ImageVector = Icons.Rounded.Person
+
+    /** "Find online" on a gift (#263): the card's header, a shop. */
+    val Storefront: ImageVector = Icons.Rounded.Storefront
+
+    /** Leaves the app for the browser — every site chip and menu row in "Find online". */
+    val OpenInNew: ImageVector = Icons.AutoMirrored.Rounded.OpenInNew
 }

@@ -3,6 +3,7 @@ package de.andi1984.cadence.data.sync
 import de.andi1984.cadence.domain.model.MonthlyMode
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceMode
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.RecurrenceUnit
@@ -164,6 +165,33 @@ class RemoteRecordsTest {
         val json = SyncJson.encodeToJsonElement(RemoteProject.serializer(), project.toRemote())
 
         assertEquals(0, (json as JsonObject)["sort_order"]?.jsonPrimitive?.content?.toInt())
+        // `kind` too: `0004_project_kind.sql` declares the column, and a default left out would
+        // still be a key the batch has to agree on.
+        assertEquals("STANDARD", json["kind"]?.jsonPrimitive?.content)
+    }
+
+    @Test
+    fun `a gift list keeps its kind across the wire`() {
+        val project = Project(
+            id = "p1", name = "Christmas", colorHex = "#B3261E", updatedAt = now,
+            kind = ProjectKind.GIFTS,
+        )
+
+        val json = SyncJson.encodeToJsonElement(RemoteProject.serializer(), project.toRemote()) as JsonObject
+
+        assertEquals("GIFTS", json["kind"]?.jsonPrimitive?.content)
+        assertEquals(project, SyncJson.decodeFromJsonElement(RemoteProject.serializer(), json).toDomain())
+    }
+
+    /** A row an old client pushed carries the server default; a row from a newer client may name
+     *  a kind this one does not know — both read as an ordinary project, neither fails the page. */
+    @Test
+    fun `a missing or unknown kind on the wire reads as standard`() {
+        val bare = """{"id":"p1","name":"Home","color_hex":"#3F51B5","updated_at":"2026-08-11T09:15:30.123Z"}"""
+        val newer = """{"id":"p1","name":"Home","color_hex":"#3F51B5","updated_at":"2026-08-11T09:15:30.123Z","kind":"WISHLIST"}"""
+
+        assertEquals(ProjectKind.STANDARD, SyncJson.decodeFromString(RemoteProject.serializer(), bare).toDomain().kind)
+        assertEquals(ProjectKind.STANDARD, SyncJson.decodeFromString(RemoteProject.serializer(), newer).toDomain().kind)
     }
 
     /**

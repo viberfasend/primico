@@ -43,12 +43,14 @@ import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.toTree
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.ShortcutTooltip
+import de.andi1984.cadence.ui.components.GiftListMark
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.components.ScreenHeader
 import de.andi1984.cadence.ui.components.SyncActions
@@ -66,8 +68,8 @@ fun ProjectsScreen(
     onProjectClick: (Project) -> Unit,
     onInbox: () -> Unit,
     onToday: () -> Unit,
-    onCreateProject: (String, String, String?) -> Unit,
-    onEditProject: (Project, String, String, String?) -> Unit,
+    onCreateProject: (String, String, String?, ProjectKind) -> Unit,
+    onEditProject: (Project, String, String, String?, ProjectKind) -> Unit,
     onDeleteProject: (Project, Boolean) -> Unit,
     onTags: () -> Unit = {},
     /** Android's way to Statistics; the desktop has a sidebar row instead and leaves it null. */
@@ -412,6 +414,7 @@ private fun ProjectRow(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 14)
+                if (project.isGiftList) GiftListMark()
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -492,6 +495,7 @@ private fun SubprojectRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 10)
+                if (project.isGiftList) GiftListMark()
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),

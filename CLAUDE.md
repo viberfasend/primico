@@ -358,12 +358,12 @@ than reaching for `!!`.
   generated row class after the table, and `Task`/`Project` were already taken by the domain
   model. The tables live in `data/db/Task.sq`, `data/db/Project.sq`, `data/db/Section.sq`,
   `data/db/Tag.sq`, `data/db/Attachment.sq` and
-  `data/db/SyncState.sq`. **The schema is at version 6 and has a migration chain**: shipped
+  `data/db/SyncState.sq`. **The schema is at version 7 and has a migration chain**: shipped
   installs of older versions exist, so a schema change means both editing the `.sq` file *and*
   adding an `N.sqm` beside it (`1.sqm` migrates 1→2 and adds `syncStateRow`; `2.sqm` migrates
   2→3, rebuilding both tables to drop foreign keys; `3.sqm` adds sections; `4.sqm` adds tags;
   `5.sqm` adds the packed `reminders` column and converts every legacy `reminderTime` into a
-  same-day reminder), the
+  same-day reminder; `6.sqm` adds `projectRow.kind`, the gift-list flag of ADR 0010), the
   way `MIGRATION_3_4`
   used to work under Room. **A column added from now on goes last in its `.sq` file**: `ALTER
   TABLE … ADD COLUMN` can only append, every read is a `SELECT *`, and the generated mapper takes

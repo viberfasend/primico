@@ -760,4 +760,38 @@
         <item quantity="one">1 point per week</item>
         <item quantity="other">%1$d points per week</item>
     </plurals>
+
+    <!-- Gift lists: project kind (#262) -->
+    <!-- The project editor's segmented Standard | Gift list picker. -->
+    <string name="projects_dialog_kind">Kind</string>
+    <string name="projects_kind_standard">Standard</string>
+    <string name="projects_kind_gifts">Gift list</string>
+    <string name="projects_kind_standard_supporting">An ordinary list of tasks.</string>
+    <string name="projects_kind_gifts_supporting">Tasks are gift ideas. Sections stand for people, and every idea gets “Find online”.</string>
+    <!-- A gift list's header subtitle after "Gift list · "; %1$d bought of %2$d ideas. -->
+    <plurals name="gift_progress">
+        <item quantity="one">%1$d of %2$d bought</item>
+        <item quantity="other">%1$d of %2$d bought</item>
+    </plurals>
+    <!-- In a gift list a section stands for the person the gifts are for. -->
+    <string name="gift_move_to_section">Move to section (person)</string>
+    <string name="gift_sections_new">New section (person)</string>
+    <string name="gift_sections_dialog_name">Section (person)</string>
+    <string name="gift_sections_dialog_supporting">One section per person you are giving to, e.g. “Anna”.</string>
+    <!-- %1$s is the project name. -->
+    <string name="gift_project_empty_supporting">Add a section to %1$s for each person, then the gift ideas under it.</string>
+
+    <!-- Gift lists: Find online (#263) -->
+    <string name="gift_find_online">Find online</string>
+    <string name="gift_find_online_query">Searches for “%1$s”</string>
+    <string name="gift_group_price">Price comparison</string>
+    <string name="gift_group_deals_shops">Deals &amp; shops</string>
+    <string name="gift_privacy_note">Opens in your browser. Primico fetches no prices and sends nothing until you tap. No affiliate links.</string>
+    <string name="gift_no_sites">No search sites are switched on. Choose some in Settings under Gift search.</string>
+    <string name="gift_open_site">Search %1$s in the browser</string>
+    <string name="command_find_online">Find online: %1$s</string>
+    <string name="snackbar_no_browser">No browser found</string>
+    <string name="settings_gift_search">Gift search</string>
+    <string name="settings_gift_search_supporting">Which sites “Find online” offers in gift lists. Only this device.</string>
+    <string name="settings_gift_search_reset">Use the defaults for my language</string>
 </resources>

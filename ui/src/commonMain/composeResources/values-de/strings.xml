@@ -739,4 +739,18 @@
         <item quantity="one">1 Punkt pro Woche</item>
         <item quantity="other">%1$d Punkte pro Woche</item>
     </plurals>
+
+    <!-- Gift lists: Find online (#263) -->
+    <string name="gift_find_online">Online suchen</string>
+    <string name="gift_find_online_query">Sucht nach „%1$s“</string>
+    <string name="gift_group_price">Preisvergleich</string>
+    <string name="gift_group_deals_shops">Deals &amp; Shops</string>
+    <string name="gift_privacy_note">Öffnet die Suche im Browser. Primico ruft keine Preise ab und sendet nichts, bevor du tippst. Keine Affiliate-Links.</string>
+    <string name="gift_no_sites">Keine Suchseiten eingeschaltet. Wähle welche in den Einstellungen unter Geschenksuche.</string>
+    <string name="gift_open_site">%1$s im Browser durchsuchen</string>
+    <string name="command_find_online">Online suchen: %1$s</string>
+    <string name="snackbar_no_browser">Kein Browser gefunden</string>
+    <string name="settings_gift_search">Geschenksuche</string>
+    <string name="settings_gift_search_supporting">Welche Seiten „Online suchen“ in Geschenklisten anbietet. Gilt nur für dieses Gerät.</string>
+    <string name="settings_gift_search_reset">Standard für meine Sprache verwenden</string>
 </resources>

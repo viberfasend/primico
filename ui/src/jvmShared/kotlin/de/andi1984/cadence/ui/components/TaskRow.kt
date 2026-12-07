@@ -144,6 +144,7 @@ fun TaskRow(
                 onToggleTag = interactions.onToggleTaskTag,
                 onDuplicate = interactions.onDuplicateTask,
                 onDelete = interactions.onDeleteTask,
+                onFindOnline = interactions.onFindOnline,
             )
         },
     ) {

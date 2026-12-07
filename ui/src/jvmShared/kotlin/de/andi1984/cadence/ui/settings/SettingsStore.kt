@@ -79,6 +79,17 @@ data class CadenceSettings(
      * through [clampWeeklyGoal] on read and on write.
      */
     val weeklyGoalPoints: Int = DEFAULT_WEEKLY_GOAL,
+    /**
+     * Which sites "Find online" offers on a gift-list task (#263), by
+     * `de.andi1984.cadence.ui.gifts.GiftSearchSite.id`. **Null means "the defaults for the app
+     * language"** (`defaultGiftSites`), which is what a fresh install has — so a German phone
+     * opens on idealo and Geizhals and an English one on the UK sites without anyone choosing.
+     * An empty set is a real choice: no sites, and the card says where to switch some on.
+     *
+     * Per-device and out of sync like theme: which shops someone uses is a fact about where they
+     * are, and two devices in two languages would otherwise fight over it.
+     */
+    val giftSearchSites: Set<String>? = null,
 ) {
     companion object {
         const val DEFAULT_WEEKLY_GOAL = 20
@@ -122,4 +133,7 @@ interface SettingsStore {
 
     /** Clamped into [CadenceSettings.WEEKLY_GOAL_RANGE] before it reaches [state]. */
     fun setWeeklyGoalPoints(points: Int)
+
+    /** Null goes back to the app language's defaults — see [CadenceSettings.giftSearchSites]. */
+    fun setGiftSearchSites(ids: Set<String>?)
 }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -54,5 +55,20 @@ class CadenceViewModelSettingsTest {
         viewModel.setWeeklyGoalPoints(0)
         runCurrent()
         assertEquals(1, viewModel.state.value.settings.weeklyGoalPoints)
+    }
+
+    @Test
+    fun `gift search sites default to null and round-trip through state`() = runTest {
+        val viewModel = viewModel()
+        // Null is "the app language's defaults", which is what a fresh install has.
+        assertNull(viewModel.state.value.settings.giftSearchSites)
+
+        viewModel.setGiftSearchSites(setOf("idealo", "check24"))
+        runCurrent()
+        assertEquals(setOf("idealo", "check24"), viewModel.state.value.settings.giftSearchSites)
+
+        viewModel.setGiftSearchSites(null)
+        runCurrent()
+        assertNull(viewModel.state.value.settings.giftSearchSites)
     }
 }

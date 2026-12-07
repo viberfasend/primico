@@ -159,6 +159,7 @@ fun CadenceDesktopApp(
         onToggleTaskTag = viewModel::toggleTag,
         onDuplicateTask = { task -> viewModel.duplicateTask(task, "${task.title} (copy)") },
         onDeleteTask = viewModel::deleteTask,
+        onFindOnline = viewModel::findOnline,
         onBatchAction = { ids, action -> viewModel.applyToTasks(ids.toSet(), action) },
     )
 
@@ -297,6 +298,14 @@ fun CadenceDesktopApp(
             onNewProject = { projectDialog = ProjectDialogState.Create(null) },
             onShowShortcuts = { shortcutsOpen = true },
             onToggleSidebar = { workspaceStore.setSidebarCollapsed(!workspace.sidebarCollapsed) },
+            targetTask = run {
+                // The open task first — in the detail pane or filling the window — and the
+                // keyboard cursor's row otherwise.
+                val openId = (navigator.detail as? Route.TaskDetail)?.taskId
+                    ?: (navigator.current as? Route.TaskDetail)?.taskId
+                    ?: selection.selectedId
+                state.tasks.firstOrNull { it.id == openId }
+            },
         )
     }
 }
@@ -448,6 +457,7 @@ private fun RouteContent(
             onWeatherLocationChange = viewModel::setWeatherLocation,
             onWeeklyGoalEnabledChange = viewModel::setWeeklyGoalEnabled,
             onWeeklyGoalPointsChange = viewModel::setWeeklyGoalPoints,
+            onGiftSearchSitesChange = viewModel::setGiftSearchSites,
             onSignIn = viewModel::signIn,
             onSyncNow = { viewModel.syncNow() },
             onSignOut = { viewModel.signOut() },
@@ -493,6 +503,7 @@ private fun RouteContent(
                 onRelocateAttachment = viewModel::relocateAttachment,
                 onRemoveAttachment = viewModel::deleteAttachment,
                 attachmentBlobFile = viewModel::blobFile,
+                onFindOnline = viewModel::findOnline,
             )
         }
 

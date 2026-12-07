@@ -15,6 +15,7 @@ import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.domain.model.SubtaskProgress
@@ -252,6 +253,17 @@ data class CadenceUiState(
     /** Whether [projectId] names a live gift-list project (#261) — the one gate every gift-only
      *  surface (Find online, the person wording for sections) reads. */
     fun isGiftList(projectId: String?): Boolean = project(projectId)?.isGiftList == true
+
+    /**
+     * "3 of 7 bought" for a gift list's header (#262), or null for any other project. Counts the
+     * project's own ideas only, not its subprojects' — a subproject has a kind of its own — and
+     * goes through [rootTasks], so a step under an idea is not an idea of its own.
+     */
+    fun giftProgress(projectId: String): GiftProgress? {
+        if (!isGiftList(projectId)) return null
+        val ideas = rootTasksByProject[projectId].orEmpty()
+        return GiftProgress(bought = ideas.count { it.isDone }, total = ideas.size)
+    }
 
     fun openTasks(): List<Task> = tasks.filter { !it.isDone }
 
@@ -872,14 +884,27 @@ class CadenceViewModel(
 
     // ── Projects ─────────────────────────────────────────────────────────────────────
 
-    fun addProject(name: String, colorHex: String, parentId: String?) = scope.launch {
+    /** [kind] is the editor's Standard | Gift list choice (ADR 0010); a subproject picks its own
+     *  rather than inheriting its parent's. */
+    fun addProject(
+        name: String,
+        colorHex: String,
+        parentId: String?,
+        kind: ProjectKind = ProjectKind.STANDARD,
+    ) = scope.launch {
         if (name.isBlank()) {
             showSnackbar(Res.string.snackbar_project_name_empty)
             return@launch
         }
 
         val order = state.value.projects.count { it.parentId == parentId }
-        val project = Project(name = name.trim(), colorHex = colorHex, parentId = parentId, sortOrder = order)
+        val project = Project(
+            name = name.trim(),
+            colorHex = colorHex,
+            parentId = parentId,
+            sortOrder = order,
+            kind = kind,
+        )
 
         when (val result = repository.upsertProject(project)) {
             is RepositoryResult.Success -> Unit // The repository already ticked localWrites.
@@ -892,7 +917,15 @@ class CadenceViewModel(
         }
     }
 
-    fun editProject(project: Project, name: String, colorHex: String, parentId: String?) = scope.launch {
+    /** [kind] defaults to the project's own, so a caller that only moves a project (a drag onto
+     *  another one) leaves it as it was. */
+    fun editProject(
+        project: Project,
+        name: String,
+        colorHex: String,
+        parentId: String?,
+        kind: ProjectKind = project.kind,
+    ) = scope.launch {
         if (name.isBlank()) {
             showSnackbar(Res.string.snackbar_project_name_empty)
             return@launch
@@ -909,7 +942,8 @@ class CadenceViewModel(
             name = name.trim(),
             colorHex = colorHex,
             parentId = parentId,
-            sortOrder = order
+            sortOrder = order,
+            kind = kind,
         )
 
         when (val result = repository.upsertProject(updatedProject)) {
@@ -1418,3 +1452,6 @@ class CadenceViewModel(
         val WEATHER_REFRESH_INTERVAL: Duration = Duration.ofHours(1)
     }
 }
+
+/** A gift list's tally — see [CadenceUiState.giftProgress]. */
+data class GiftProgress(val bought: Int, val total: Int)

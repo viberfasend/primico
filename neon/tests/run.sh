@@ -217,6 +217,28 @@ expect "…the array is still there" \
     "select reminders -> 0 ->> 'kind' from public.tasks
      where id = '00000000-0000-0000-0000-000000000010'"
 psql_as postgres -c "delete from public.tasks where id = '00000000-0000-0000-0000-000000000010'" >/dev/null
+
+# ── 0004_project_kind: the kind column ──────────────────────────────────────────
+#
+# Same rollout contract as 0003: new clients always send `kind`, old ones omit it.
+
+expect "the kind column exists as a not-null text defaulting to STANDARD" \
+    "text|NO|'STANDARD'::text" \
+    "select data_type, is_nullable, column_default
+     from information_schema.columns
+     where table_schema = 'public' and table_name = 'projects' and column_name = 'kind'"
+expect_user "a push carrying a kind lands it" \
+    "INSERT 0 1" "$USER_A" \
+    "insert into public.projects (id, name, color_hex, sort_order, updated_at, kind)
+     values ('00000000-0000-0000-0000-000000000020', 'Christmas', '#B3261E', 0, now(), 'GIFTS')"
+expect_user "an old-client push that omits kind leaves the column untouched" \
+    "UPDATE 1" "$USER_A" \
+    "update public.projects set name = 'Christmas 2026', updated_at = now()
+     where id = '00000000-0000-0000-0000-000000000020'"
+expect "…the kind is still there" \
+    "GIFTS" \
+    "select kind from public.projects where id = '00000000-0000-0000-0000-000000000020'"
+psql_as postgres -c "delete from public.projects where id = '00000000-0000-0000-0000-000000000020'" >/dev/null
 expect_error "the bookkeeping table is not in the Data API" \
     "permission denied" "set role authenticated; select count(*) from public.schema_migrations"
 expect_error "…and cannot be written either" \

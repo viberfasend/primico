@@ -1,0 +1,9 @@
+-- 6 → 7: gift lists (docs/adr/0010-gift-lists.md). One new column on `projectRow`, nothing
+-- rebuilt.
+--
+-- Same shape as `5.sqm`: an `ALTER TABLE … ADD COLUMN` can only append, which is why
+-- `projectRow.kind` is declared last in `Project.sq` as well. Every read is `SELECT *` and the
+-- generated mapper takes its arguments positionally, so a fresh database and a migrated one have
+-- to agree on column order exactly. Every existing project is an ordinary one, hence the default.
+
+ALTER TABLE projectRow ADD COLUMN kind TEXT NOT NULL DEFAULT 'STANDARD';

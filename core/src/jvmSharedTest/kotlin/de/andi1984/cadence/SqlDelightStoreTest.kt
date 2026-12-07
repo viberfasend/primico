@@ -11,6 +11,7 @@ import de.andi1984.cadence.data.db.SqlDelightTaskStore
 import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.domain.model.Tag
 import de.andi1984.cadence.domain.model.Task
@@ -75,6 +76,37 @@ class SqlDelightStoreTest {
         assertEquals(1, first)
         assertEquals(0, second)
         assertNull(taskStore.byId("t1")?.completedAt)
+    }
+
+    /** The kind is converted in `toRow`/`toProject` only (ADR 0010): written by insert and by
+     *  update, and a subproject keeps its own rather than inheriting its parent's. */
+    @Test
+    fun `a project's kind survives insert and update`() = runTest {
+        val database = newDatabase()
+        val projectStore = SqlDelightProjectStore(database, Dispatchers.Unconfined)
+        projectStore.insert(Project(id = "p1", name = "Christmas", kind = ProjectKind.GIFTS, updatedAt = now))
+        projectStore.insert(Project(id = "p2", name = "Decorations", parentId = "p1", updatedAt = now))
+
+        assertEquals(
+            mapOf("p1" to ProjectKind.GIFTS, "p2" to ProjectKind.STANDARD),
+            projectStore.getAll().associate { it.id to it.kind },
+        )
+
+        projectStore.update(projectStore.getAll().single { it.id == "p1" }.copy(kind = ProjectKind.STANDARD))
+
+        assertEquals(ProjectKind.STANDARD, projectStore.getAll().single { it.id == "p1" }.kind)
+    }
+
+    @Test
+    fun `an unknown stored kind reads as a standard project`() = runTest {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        CadenceDatabase.Schema.create(driver)
+        val projectStore = SqlDelightProjectStore(CadenceDatabase(driver), Dispatchers.Unconfined)
+        projectStore.insert(Project(id = "p1", name = "Home", updatedAt = now))
+        // A kind from a newer install, landed by a merge this one cannot interpret.
+        driver.execute(null, "UPDATE projectRow SET kind = 'WISHLIST'", 0)
+
+        assertEquals(ProjectKind.STANDARD, projectStore.getAll().single().kind)
     }
 
     @Test

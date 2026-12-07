@@ -223,6 +223,7 @@ The names come from string resources via `ui/format/PriorityLabels.kt`.
 | `reminderLeadMinutes` | `List<Int>` | `emptyList()` | One notification per entry, that many minutes before `dueTime`. |
 | `weeklyGoalEnabled` | `Boolean` | `false` | Whether Statistics shows the weekly goal ring on this device ([ADR 0009](../adr/0009-statistics.md)). |
 | `weeklyGoalPoints` | `Int` | `20` | The week's target in importance points (P1 = 4 … P4 = 1). Every store clamps it to `WEEKLY_GOAL_RANGE` (1–500) through `CadenceSettings.clampWeeklyGoal`. |
+| `giftSearchSites` | `Set<String>?` | `null` | Which sites "Find online" offers on a gift-list task, by catalog id ([`GiftSearchSites`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/gifts/GiftSearchSites.kt)). `null` means the app language's defaults; an empty set means none. See [Find gifts online](../how-to/find-gifts-online.md). |
 
 ## Sync and desktop state
 

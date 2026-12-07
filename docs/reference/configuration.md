@@ -86,6 +86,7 @@ the desktop with [`DesktopSettingsStore`](../../app-desktop/src/main/kotlin/de/a
 | Notify me before (minutes) | list of integers | `reminderLeadMinutes`, comma-separated string | empty | `reminderLeadMinutes`, JSON array | empty | no |
 | Weekly goal on this device | boolean | `weeklyGoalEnabled` | `false` | `weeklyGoalEnabled` | `false` | no |
 | Weekly goal (points) | integer, clamped to 1–500 on read and write | `weeklyGoalPoints` | `20` | `weeklyGoalPoints` | `20` | no |
+| Gift search sites | set of catalog ids, or unset | `giftSearchSites`, comma-separated string; key absent = defaults | unset: the app language's defaults | `giftSearchSites`, JSON array or `null` | `null`: the app language's defaults | no |
 
 An unknown or unreadable value falls back to the default. The app **language** is not a setting:
 Android uses the per-app language picker (`res/xml/locales_config.xml`); the desktop uses

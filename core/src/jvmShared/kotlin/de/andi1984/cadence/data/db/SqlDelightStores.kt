@@ -15,6 +15,7 @@ import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.domain.model.Tag
 import de.andi1984.cadence.domain.model.Task
@@ -622,6 +623,7 @@ internal fun ProjectQueries.upsertRow(project: Project) {
         sortOrder = row.sortOrder,
         updatedAt = row.updatedAt,
         deletedAt = row.deletedAt,
+        kind = row.kind,
         id = row.id,
     )
     insertIfAbsent(row)
@@ -637,6 +639,7 @@ internal fun ProjectQueries.mergeRow(project: Project, revivedAt: Instant? = nul
             parentId = row.parentId,
             sortOrder = row.sortOrder,
             revivedAt = revivedAt.toEpochMilli(),
+            kind = row.kind,
             id = row.id,
         )
     }
@@ -647,6 +650,7 @@ internal fun ProjectQueries.mergeRow(project: Project, revivedAt: Instant? = nul
         sortOrder = row.sortOrder,
         updatedAt = row.updatedAt,
         deletedAt = row.deletedAt,
+        kind = row.kind,
         id = row.id,
     )
     insertIfAbsent(row)
@@ -775,6 +779,7 @@ private fun Project.toRow() = ProjectRow(
     sortOrder = sortOrder.toLong(),
     updatedAt = updatedAt.toEpochMilli(),
     deletedAt = deletedAt?.toEpochMilli(),
+    kind = kind.name,
 )
 
 private fun Section.toRow() = SectionRow(
@@ -865,6 +870,8 @@ internal fun toProject(
     sortOrder: Long,
     updatedAt: Long,
     deletedAt: Long?,
+    // Last, because `6.sqm` could only append it. An unknown value reads as STANDARD.
+    kind: String,
 ) = Project(
     id = id,
     name = name,
@@ -873,6 +880,7 @@ internal fun toProject(
     sortOrder = sortOrder.toInt(),
     updatedAt = Instant.ofEpochMilli(updatedAt),
     deletedAt = deletedAt?.let { Instant.ofEpochMilli(it) },
+    kind = ProjectKind.fromName(kind),
 )
 
 internal fun toSection(

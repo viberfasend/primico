@@ -4,6 +4,7 @@ import de.andi1984.cadence.domain.id.UuidV7
 import de.andi1984.cadence.domain.model.MonthlyMode
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceMode
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.RecurrenceUnit
@@ -228,6 +229,9 @@ internal data class BackupProject(
     val updatedAt: String? = null,
     /** ISO instant, e.g. `2026-08-05T07:12:00Z`, or null for active records. */
     val deletedAt: String? = null,
+    /** `STANDARD` or `GIFTS` (ADR 0010). Added without a [BackupCodec.VERSION] bump: an older
+     *  reader ignores the key, and a missing or unknown value reads as `STANDARD`. */
+    val kind: String? = null,
 )
 
 @Serializable
@@ -346,6 +350,7 @@ private fun Project.toBackup() = BackupProject(
     sortOrder = sortOrder,
     updatedAt = updatedAt.toString(),
     deletedAt = deletedAt?.toString(),
+    kind = kind.name,
 )
 
 private fun BackupProject.toDomain() = Project(
@@ -356,6 +361,7 @@ private fun BackupProject.toDomain() = Project(
     sortOrder = sortOrder,
     updatedAt = updatedAt.parseOrNull { Instant.parse(it) } ?: Instant.EPOCH,
     deletedAt = deletedAt.parseOrNull { Instant.parse(it) },
+    kind = ProjectKind.fromName(kind),
 )
 
 private fun Section.toBackup() = BackupSection(

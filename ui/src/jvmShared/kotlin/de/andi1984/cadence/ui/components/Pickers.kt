@@ -172,10 +172,18 @@ fun SectionPickerDialog(
     selectedId: String?,
     onDismiss: () -> Unit,
     onPick: (String?) -> Unit,
+    // In a gift list a section is the person the gift is for (ADR 0010).
+    forGiftList: Boolean = false,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.task_move_to_section)) },
+        title = {
+            Text(
+                stringResource(
+                    if (forGiftList) Res.string.gift_move_to_section else Res.string.task_move_to_section,
+                ),
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),

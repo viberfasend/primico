@@ -21,6 +21,7 @@ The code tells you *what*; an ADR tells you *why not the obvious alternative*.
 | [0007](0007-outdoor-section-weather.md) | An outdoor section on Today driven by one coarse dry/raining flag from Open-Meteo, behind an opt-in per-device setting | Accepted | 2026-11-17 |
 | [0008](0008-planning-surfaces.md) | Planning surfaces: month grid, recurrence renders as existing rows never projected, first day of week from locale, day cell as drop target | Accepted | 2026-11-22 |
 | [0009](0009-statistics.md) | Statistics are derived from the completed tasks you still have, never stored; subtasks excluded; points are weights, not a score | Accepted | 2026-12-06 |
+| [0010](0010-gift-lists.md) | A gift list is a project kind stored as a column; the recipient is a section; Find online is deep links only, no APIs or affiliate tags | Accepted | 2026-12-07 |
 
 ```mermaid
 flowchart LR
@@ -34,6 +35,7 @@ flowchart LR
   A4 --> A7["0007<br/>outdoor weather section"]
   A7 --> A8["0008<br/>planning surfaces"]
   A8 --> A9["0009<br/>statistics"]
+  A2 --> A10["0010<br/>gift lists"]
 ```
 
 ## Numbers that are already spoken for

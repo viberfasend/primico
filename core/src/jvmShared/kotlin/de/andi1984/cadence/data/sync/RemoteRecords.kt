@@ -3,6 +3,7 @@ package de.andi1984.cadence.data.sync
 import de.andi1984.cadence.domain.model.MonthlyMode
 import de.andi1984.cadence.domain.model.Priority
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.RecurrenceMode
 import de.andi1984.cadence.domain.model.RecurrenceRule
 import de.andi1984.cadence.domain.model.RecurrenceUnit
@@ -118,6 +119,13 @@ data class RemoteProject(
     @SerialName("updated_at") val updatedAt: String,
     @SerialName("deleted_at") val deletedAt: String? = null,
     @SerialName("server_updated_at") val serverUpdatedAt: String? = null,
+    /**
+     * `STANDARD` or `GIFTS` (ADR 0010), as `ProjectKind.name`. `encodeDefaults` is on (see
+     * [SyncJson]), so new clients always send the column and `0004_project_kind.sql` has to be on
+     * the server first; an old client omits it and the upsert leaves the server's value alone. An
+     * unknown value — a kind from a newer client — reads as `STANDARD`.
+     */
+    val kind: String = ProjectKind.STANDARD.name,
 )
 
 @Serializable
@@ -255,6 +263,7 @@ fun Project.toRemote() = RemoteProject(
     sortOrder = sortOrder,
     updatedAt = updatedAt.toString(),
     deletedAt = deletedAt?.toString(),
+    kind = kind.name,
 )
 
 fun RemoteProject.toDomain() = Project(
@@ -265,6 +274,7 @@ fun RemoteProject.toDomain() = Project(
     sortOrder = sortOrder,
     updatedAt = updatedAt.parseInstantOrNull() ?: Instant.EPOCH,
     deletedAt = deletedAt.parseInstantOrNull(),
+    kind = ProjectKind.fromName(kind),
 )
 
 fun Section.toRemote() = RemoteSection(

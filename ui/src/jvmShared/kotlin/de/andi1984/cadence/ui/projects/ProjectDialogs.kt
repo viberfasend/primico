@@ -24,6 +24,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
@@ -68,8 +72,8 @@ fun ProjectDialogs(
     dialog: ProjectDialogState?,
     state: CadenceUiState,
     onDismiss: () -> Unit,
-    onCreateProject: (String, String, String?) -> Unit,
-    onEditProject: (Project, String, String, String?) -> Unit,
+    onCreateProject: (String, String, String?, ProjectKind) -> Unit,
+    onEditProject: (Project, String, String, String?, ProjectKind) -> Unit,
     onDeleteProject: (Project, Boolean) -> Unit,
 ) {
     when (dialog) {
@@ -80,8 +84,8 @@ fun ProjectDialogs(
             candidates = state.nestingCandidates(null),
             initialParentId = dialog.parentId,
             onDismiss = onDismiss,
-            onConfirm = { name, color, parentId ->
-                onCreateProject(name, color, parentId)
+            onConfirm = { name, color, parentId, kind ->
+                onCreateProject(name, color, parentId, kind)
                 onDismiss()
             },
         )
@@ -91,8 +95,8 @@ fun ProjectDialogs(
             candidates = state.nestingCandidates(dialog.project),
             initialParentId = dialog.project.parentId,
             onDismiss = onDismiss,
-            onConfirm = { name, color, parentId ->
-                onEditProject(dialog.project, name, color, parentId)
+            onConfirm = { name, color, parentId, kind ->
+                onEditProject(dialog.project, name, color, parentId, kind)
                 onDismiss()
             },
         )
@@ -135,6 +139,7 @@ fun SectionDialogs(
 
         is SectionDialogState.Create -> SectionEditorDialog(
             section = null,
+            forGiftList = state.isGiftList(dialog.projectId),
             onDismiss = onDismiss,
             onConfirm = { name ->
                 onCreateSection(dialog.projectId, name)
@@ -144,6 +149,7 @@ fun SectionDialogs(
 
         is SectionDialogState.Rename -> SectionEditorDialog(
             section = dialog.section,
+            forGiftList = state.isGiftList(dialog.section.projectId),
             onDismiss = onDismiss,
             onConfirm = { name ->
                 onRenameSection(dialog.section, name)
@@ -165,12 +171,18 @@ fun SectionDialogs(
     }
 }
 
-/** Create or rename — the same dialog either way, because a section is only ever a name. */
+/**
+ * Create or rename — the same dialog either way, because a section is only ever a name.
+ *
+ * [forGiftList] words it for a gift list (ADR 0010), where a section stands for the person the
+ * gifts are for: the field says so and a line under it suggests one section per person.
+ */
 @Composable
 fun SectionEditorDialog(
     section: Section?,
     onDismiss: () -> Unit,
     onConfirm: (name: String) -> Unit,
+    forGiftList: Boolean = false,
 ) {
     var name by remember { mutableStateOf(section?.name.orEmpty()) }
 
@@ -179,10 +191,10 @@ fun SectionEditorDialog(
         title = {
             Text(
                 stringResource(
-                    if (section == null) {
-                        Res.string.sections_dialog_new
-                    } else {
-                        Res.string.sections_dialog_edit
+                    when {
+                        section != null -> Res.string.sections_dialog_edit
+                        forGiftList -> Res.string.gift_sections_new
+                        else -> Res.string.sections_dialog_new
                     },
                 ),
             )
@@ -191,7 +203,27 @@ fun SectionEditorDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(Res.string.sections_dialog_name)) },
+                label = {
+                    Text(
+                        stringResource(
+                            if (forGiftList) {
+                                Res.string.gift_sections_dialog_name
+                            } else {
+                                Res.string.sections_dialog_name
+                            },
+                        ),
+                    )
+                },
+                leadingIcon = if (forGiftList) {
+                    { Icon(AppIcons.Person, contentDescription = null) }
+                } else {
+                    null
+                },
+                supportingText = if (forGiftList) {
+                    { Text(stringResource(Res.string.gift_sections_dialog_supporting)) }
+                } else {
+                    null
+                },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -347,12 +379,23 @@ fun ProjectMenu(
             // looking at would put the heading somewhere the user cannot see it land.
             if (onAddSection != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.sections_new)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                if (project.isGiftList) Res.string.gift_sections_new else Res.string.sections_new,
+                            ),
+                        )
+                    },
                     onClick = {
                         open = false
                         onAddSection()
                     },
-                    leadingIcon = { Icon(AppIcons.Section, contentDescription = null) },
+                    leadingIcon = {
+                        Icon(
+                            if (project.isGiftList) AppIcons.Person else AppIcons.Section,
+                            contentDescription = null,
+                        )
+                    },
                 )
             }
             DropdownMenuItem(
@@ -401,6 +444,10 @@ val PROJECT_COLORS = listOf(
  * [candidates] are the projects this one may be nested under. It is empty when nesting is not on
  * offer at all (a project with subprojects of its own cannot become one), and the section is then
  * left out rather than shown disabled.
+ *
+ * The kind picker (ADR 0010) sits under the name: Standard or Gift list, with a line saying what
+ * the choice means. A new project starts as Standard whatever its parent is — a subproject has a
+ * kind of its own.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -409,9 +456,10 @@ fun ProjectEditorDialog(
     candidates: List<Project>,
     initialParentId: String?,
     onDismiss: () -> Unit,
-    onConfirm: (name: String, colorHex: String, parentId: String?) -> Unit,
+    onConfirm: (name: String, colorHex: String, parentId: String?, kind: ProjectKind) -> Unit,
 ) {
     var name by remember { mutableStateOf(project?.name.orEmpty()) }
+    var kind by remember { mutableStateOf(project?.kind ?: ProjectKind.STANDARD) }
     var color by remember { mutableStateOf(project?.colorHex ?: PROJECT_COLORS.first().first) }
     var parentId by remember { mutableStateOf(initialParentId) }
 
@@ -436,6 +484,8 @@ fun ProjectEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                ProjectKindPicker(kind = kind, onKindChange = { kind = it })
 
                 Text(
                     text = stringResource(Res.string.projects_dialog_color),
@@ -481,7 +531,7 @@ fun ProjectEditorDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(name, color, parentId) },
+                onClick = { onConfirm(name, color, parentId, kind) },
                 enabled = name.isNotBlank(),
             ) {
                 Text(
@@ -495,6 +545,54 @@ fun ProjectEditorDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.action_cancel)) }
         },
     )
+}
+
+/** Standard | Gift list, as one segmented row with the meaning of the choice spelled out below. */
+@Composable
+private fun ProjectKindPicker(kind: ProjectKind, onKindChange: (ProjectKind) -> Unit) {
+    val options = listOf(
+        ProjectKind.STANDARD to Res.string.projects_kind_standard,
+        ProjectKind.GIFTS to Res.string.projects_kind_gifts,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(Res.string.projects_dialog_kind),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, (option, label) ->
+                SegmentedButton(
+                    selected = kind == option,
+                    onClick = { onKindChange(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    icon = {
+                        SegmentedButtonDefaults.Icon(active = kind == option) {
+                            if (option == ProjectKind.GIFTS) {
+                                Icon(
+                                    AppIcons.Gift,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                )
+                            }
+                        }
+                    },
+                    label = { Text(stringResource(label)) },
+                )
+            }
+        }
+        Text(
+            text = stringResource(
+                if (kind == ProjectKind.GIFTS) {
+                    Res.string.projects_kind_gifts_supporting
+                } else {
+                    Res.string.projects_kind_standard_supporting
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** A 28dp dot in a 48dp target, named so the choice never rests on colour alone. */

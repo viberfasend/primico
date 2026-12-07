@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -28,11 +29,13 @@ import androidx.compose.ui.draw.clip
 import de.andi1984.cadence.ui.BandHeading
 import de.andi1984.cadence.ui.TaskView
 import de.andi1984.cadence.ui.taskList
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
 import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.domain.model.projectPath
@@ -63,8 +66,8 @@ fun ProjectDetailScreen(
     onProjectClick: (Project) -> Unit,
     onToggle: (Task) -> Unit,
     onAddTask: () -> Unit,
-    onCreateProject: (String, String, String?) -> Unit,
-    onEditProject: (Project, String, String, String?) -> Unit,
+    onCreateProject: (String, String, String?, ProjectKind) -> Unit,
+    onEditProject: (Project, String, String, String?, ProjectKind) -> Unit,
     onDeleteProject: (Project, Boolean) -> Unit,
     onCreateSection: (String, String) -> Unit,
     onRenameSection: (Section, String) -> Unit,
@@ -106,18 +109,35 @@ fun ProjectDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 12)
+                if (project.isGiftList) {
+                    // Decorative: the subtitle below says "Gift list" in words.
+                    Icon(
+                        AppIcons.Gift,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
                 Column {
                     Text(
                         text = project.name,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                    // A gift list counts what is bought rather than what is open (ADR 0010).
+                    val gifts = state.giftProgress(project.id)
+                    val tally = if (gifts != null) {
+                        stringResource(Res.string.projects_kind_gifts) + " · " +
+                            pluralStringResource(Res.plurals.gift_progress, gifts.total, gifts.bought, gifts.total)
+                    } else {
+                        pluralTasks(open)
+                    }
                     Text(
                         text = buildString {
                             projectPath(project, state.projects)
                                 ?.takeIf { it != project.name }
                                 ?.let { append("$it · ") }
-                            append(pluralTasks(open))
+                            append(tally)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -162,7 +182,11 @@ fun ProjectDetailScreen(
                     EmptyState(
                         title = stringResource(Res.string.project_empty_title),
                         supporting = stringResource(
-                            Res.string.project_empty_supporting,
+                            if (project.isGiftList) {
+                                Res.string.gift_project_empty_supporting
+                            } else {
+                                Res.string.project_empty_supporting
+                            },
                             project.name,
                         ),
                     )

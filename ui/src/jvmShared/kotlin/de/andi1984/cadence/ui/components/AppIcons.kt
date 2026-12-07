@@ -5,6 +5,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
@@ -115,4 +117,10 @@ object AppIcons {
     val Link: ImageVector = Icons.Rounded.Link
     val Image: ImageVector = Icons.Rounded.Image
     val File: ImageVector = Icons.Rounded.Description
+
+    /** A gift list (ADR 0010): beside the swatch wherever a GIFTS project is drawn. */
+    val Gift: ImageVector = Icons.Rounded.CardGiftcard
+
+    /** Who a gift is for — a gift list's sections stand for people. */
+    val Person: ImageVector = Icons.Rounded.Person
 }

@@ -90,9 +90,13 @@ fun ColumnScope.TaskContextMenuItems(
             // (A local, because a smart cast does not cross the `:core` module boundary.)
             val bandedProject = task.projectId
             if (bandedProject != null && state.sectionsIn(bandedProject).isNotEmpty()) {
+                // In a gift list a section is the person the gift is for (ADR 0010).
+                val gifts = state.isGiftList(bandedProject)
                 CadenceSubmenuItem(
-                    text = stringResource(Res.string.task_move_to_section),
-                    icon = AppIcons.Section,
+                    text = stringResource(
+                        if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section,
+                    ),
+                    icon = if (gifts) AppIcons.Person else AppIcons.Section,
                     onClick = { page = TaskMenuPage.Section },
                 )
             }
@@ -204,7 +208,10 @@ fun ColumnScope.TaskContextMenuItems(
 
         TaskMenuPage.Section -> {
             val projectId = task.projectId
-            CadenceMenuBack(stringResource(Res.string.task_move_to_section)) { page = TaskMenuPage.Root }
+            val gifts = state.isGiftList(projectId)
+            CadenceMenuBack(
+                stringResource(if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section),
+            ) { page = TaskMenuPage.Root }
             CadenceMenuItem(
                 text = stringResource(Res.string.sections_ungrouped),
                 enabled = task.sectionId != null,
@@ -214,7 +221,7 @@ fun ColumnScope.TaskContextMenuItems(
                 state.sectionsIn(projectId).forEach { section ->
                     CadenceMenuItem(
                         text = section.name,
-                        icon = AppIcons.Section,
+                        icon = if (gifts) AppIcons.Person else AppIcons.Section,
                         enabled = section.id != task.sectionId,
                         onClick = { dismiss(); onMoveToSection(task, section.id) },
                     )

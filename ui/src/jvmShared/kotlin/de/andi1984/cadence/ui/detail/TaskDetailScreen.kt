@@ -711,6 +711,7 @@ fun TaskDetailScreen(
         SectionPickerDialog(
             sections = sections,
             selectedId = task.sectionId,
+            forGiftList = state.isGiftList(task.projectId),
             onDismiss = { sectionPickerOpen = false },
             // Not onSave either, and for the same reason: a checklist drawn under a different
             // heading than the task it belongs to would read as two separate pieces of work.

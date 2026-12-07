@@ -249,6 +249,10 @@ data class CadenceUiState(
     /** "Home / Finance" for a task's project, or null for Inbox items. */
     fun projectLabel(task: Task): String? = projectPath(project(task.projectId), projects)
 
+    /** Whether [projectId] names a live gift-list project (#261) — the one gate every gift-only
+     *  surface (Find online, the person wording for sections) reads. */
+    fun isGiftList(projectId: String?): Boolean = project(projectId)?.isGiftList == true
+
     fun openTasks(): List<Task> = tasks.filter { !it.isDone }
 
     fun overdue(today: LocalDate): List<Task> = tasks.filter { it.isOverdue(today) }

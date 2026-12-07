@@ -18,8 +18,13 @@ data class Project(
     val updatedAt: Instant = Instant.EPOCH,
     /** Tombstone, unused until phase 6 — see [Task.deletedAt]. */
     val deletedAt: Instant? = null,
+    /** What the project is for — a gift list or an ordinary one (#261). Own per project: a
+     *  subproject does not inherit its parent's kind. */
+    val kind: ProjectKind = ProjectKind.STANDARD,
 ) {
     val isSubproject: Boolean get() = parentId != null
+
+    val isGiftList: Boolean get() = kind == ProjectKind.GIFTS
 }
 
 /** A top-level project together with its subprojects, ready to render. */

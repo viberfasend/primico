@@ -138,6 +138,8 @@ the whole local database and pulls everything the account holds.
 
 - [Sync](sync.md)
 - [Recurrence](recurrence.md)
+- [Back up to a cloud drive](../how-to/backup-to-a-cloud-drive.md) — a backup file in a synced
+  folder is a snapshot to keep, not a sync, and the page is honest about why
 - [Data model](../reference/data-model.md)
 - [Database](../reference/database.md)
 - [Backup format](../reference/backup-format.md)

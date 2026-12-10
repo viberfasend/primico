@@ -19,6 +19,8 @@ worked. If you are new to the code, the [tutorials](../tutorials/README.md) are 
 
 ## Using the app
 
+- **[Back up to a cloud drive](backup-to-a-cloud-drive.md)** — put the backup file in Drive,
+  OneDrive or Dropbox by mounting the folder locally, and the caveats of keeping it there.
 - **[Keep a gift list and find gifts online](find-gifts-online.md)** — ideas by person, and
   price-comparison and deal searches opened in the browser.
 

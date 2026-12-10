@@ -20,6 +20,7 @@
 ## Checklist
 
 - [ ] My commits follow [Conventional Commits](https://www.conventionalcommits.org/) (the subject drives the version and the release notes)
+- [ ] I labelled this pull request — at least one `area:` label plus `bug` / `enhancement` / `documentation` (see `CONTRIBUTING.md`)
 - [ ] My code follows the project's conventions (see `CONTRIBUTING.md` / `CLAUDE.md`)
 - [ ] I added or updated tests where it makes sense
 - [ ] The test command from `CONTRIBUTING.md` passes locally

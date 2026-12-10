@@ -208,9 +208,11 @@ fun CadenceSidebar(
                     }
 
                     val rootIds = tree.map { it.project.id }
-                    itemsIndexed(tree) { index, node ->
+                    // Keyed by project, so a reorder or a fold moves the group instead of
+                    // redrawing every row below it; the group settles like a list row.
+                    itemsIndexed(tree, key = { _, node -> "p-${node.project.id}" }) { index, node ->
                         val folded = node.project.id in workspace.collapsedProjects
-                        Column {
+                        Column(modifier = Modifier.animateItem()) {
                             DropCaret(
                                 key = "projects:root:$index",
                                 target = DropTarget.Between(OrderedList.Projects(null), index, rootIds),
@@ -286,7 +288,7 @@ fun CadenceSidebar(
                             Spacer(modifier = Modifier.height(12.dp))
                             SidebarLabel(stringResource(Res.string.tags_title))
                         }
-                        items(state.tags, key = { it.id }) { tag ->
+                        items(state.tags, key = { "t-${it.id}" }) { tag ->
                             SidebarRow(
                                 icon = AppIcons.Tag,
                                 label = "@" + tag.handle,
@@ -300,6 +302,7 @@ fun CadenceSidebar(
                                 // so the row does not light up for a gesture that changes nothing.
                                 dropKey = "tag:${tag.id}",
                                 dropTarget = DropTarget.IntoTag(tag.id),
+                                modifier = Modifier.animateItem(),
                             )
                         }
                     }

@@ -152,7 +152,10 @@ fun UpcomingScreen(
                             } else {
                                 "${item.count}"
                             },
+                            // A header comes and goes with its last task; it settles with the rows
+                            // around it rather than leaving them to jump.
                             modifier = Modifier
+                                .animateItem()
                                 .cadenceDropTarget("day:${item.date}", DropTarget.OntoDate(item.date))
                                 .dropHighlight("day:${item.date}"),
                         )

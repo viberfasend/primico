@@ -157,6 +157,7 @@ fun TriageScreen(
                     val task = ranked[position]
                     Row(
                         modifier = Modifier
+                            .animateItem()
                             .fillMaxWidth()
                             .height(52.dp)
                             .padding(horizontal = 8.dp),

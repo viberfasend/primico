@@ -167,13 +167,20 @@ fun ProjectDetailScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (subprojects.isNotEmpty()) {
-                item { SectionHeader(stringResource(Res.string.project_section_subprojects)) }
-                items(subprojects, key = { "s-${it.id}" }) { child ->
-                    SubprojectLink(
-                        project = child,
-                        count = state.tasks.count { it.projectId == child.id && !it.isDone },
-                        onClick = { onProjectClick(child) },
+                item(key = "h-subprojects") {
+                    SectionHeader(
+                        stringResource(Res.string.project_section_subprojects),
+                        modifier = Modifier.animateItem(),
                     )
+                }
+                items(subprojects, key = { "s-${it.id}" }) { child ->
+                    Column(modifier = Modifier.animateItem()) {
+                        SubprojectLink(
+                            project = child,
+                            count = state.tasks.count { it.projectId == child.id && !it.isDone },
+                            onClick = { onProjectClick(child) },
+                        )
+                    }
                 }
             }
 
@@ -202,12 +209,16 @@ fun ProjectDetailScreen(
                     BandHeading.Overdue -> item(key = "h-overdue") {
                         SectionHeader(
                             stringResource(Res.string.project_section_overdue),
+                            modifier = Modifier.animateItem(),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
 
                     BandHeading.Everything -> item(key = "h-all") {
-                        SectionHeader(stringResource(Res.string.project_section_all))
+                        SectionHeader(
+                            stringResource(Res.string.project_section_all),
+                            modifier = Modifier.animateItem(),
+                        )
                     }
 
                     BandHeading.Ungrouped -> item(key = "h-ungrouped") {
@@ -216,6 +227,7 @@ fun ProjectDetailScreen(
                         SectionHeader(
                             text = stringResource(Res.string.sections_ungrouped),
                             modifier = Modifier
+                                .animateItem()
                                 .cadenceDropTarget(
                                     "band:${project.id}:none",
                                     DropTarget.IntoSection(project.id, null),
@@ -224,12 +236,16 @@ fun ProjectDetailScreen(
                         )
                     }
 
+                    // A section heading settles like its rows, so reordering sections slides
+                    // the whole band rather than snapping its heading into place.
                     is BandHeading.Named -> item(key = "h-${heading.section.id}") {
-                        SectionBandHeader(
-                            section = heading.section,
-                            onRename = { sectionDialog = SectionDialogState.Rename(heading.section) },
-                            onDelete = { sectionDialog = SectionDialogState.Delete(heading.section) },
-                        )
+                        Column(modifier = Modifier.animateItem()) {
+                            SectionBandHeader(
+                                section = heading.section,
+                                onRename = { sectionDialog = SectionDialogState.Rename(heading.section) },
+                                onDelete = { sectionDialog = SectionDialogState.Delete(heading.section) },
+                            )
+                        }
                     }
 
                     else -> Unit

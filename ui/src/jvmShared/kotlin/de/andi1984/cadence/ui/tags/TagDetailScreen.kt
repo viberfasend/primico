@@ -95,7 +95,9 @@ fun TagDetailScreen(
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            items(rows, key = { it.task.id }) { row ->
+            // Keyed by kind as in `InboxScreen`: an expanded subtask row and a root row never
+            // share a key, even if one task were ever drawn as both.
+            items(rows, key = { if (it.isSubtaskRow) "sub-${it.task.id}" else it.task.id }) { row ->
                 val task = row.task
                 TaskRow(
                     task = task,
@@ -108,6 +110,9 @@ fun TagDetailScreen(
                     attachmentCount = state.attachmentCount(task.id),
                     // Every other label the task carries, but not this list's own.
                     tags = state.tagsOf(task).filter { it.id != tag.id },
+                    // See the same line in `ProjectDetailScreen`: a row settles rather than jumping,
+                    // so a task that loses this label slides out instead of vanishing.
+                    modifier = Modifier.animateItem(),
                 )
             }
         }

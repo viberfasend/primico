@@ -142,9 +142,17 @@ Say you're adding French (`fr`).
    French is already in that list, and any other language needs adding.
 
 :::note
-The desktop has no language setting yet. It passes `Locale.getDefault()` to `CadenceTheme`, so a
-desktop user sees the new language when their OS runs in it. The explicit desktop setting from
-[ADR 0001](../adr/0001-desktop-app-and-multi-device-sync.md) (decision 9) is still outstanding.
+The desktop's language is a Settings row (Settings → Language) offering exactly the languages
+that have a `values-*/strings.xml`, stored in `workspace.json` and handed to `CadenceTheme` — the
+model [ADR 0001](../adr/0001-desktop-app-and-multi-device-sync.md) (decision 9) describes. Adding
+a language therefore also adds a chip: the row's two entries are
+`Locale.ENGLISH`/`Locale.GERMAN` in
+[`SettingsScreen.kt`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/settings/SettingsScreen.kt),
+and a third language needs a third chip plus its `DesktopLanguage` entry in
+[`DesktopWorkspaceStore.kt`](../../app-desktop/src/main/kotlin/de/andi1984/cadence/desktop/data/DesktopWorkspaceStore.kt).
+The `Res.string` labels themselves are resolved by Compose Multiplatform's resource environment,
+which on the desktop follows the JVM's default locale; the setting decides everything that reads
+`currentLocale()`.
 :::
 
 ## The regex trap: ICU on the device, `java.util.regex` in the tests

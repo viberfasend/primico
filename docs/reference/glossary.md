@@ -286,5 +286,6 @@ in its own clock. The next push sends everything above it. Compare [cursor](#cur
 
 ### Workspace
 
-The desktop's window state — sidebar width and folding, window bounds — kept in
-`workspace.json`, apart from the settings. See [Configuration](configuration.md#desktop-window-state).
+The desktop's own state — sidebar width and folding, window bounds, and the app language — kept
+in `workspace.json`, apart from the settings. See
+[Configuration](configuration.md#desktop-window-state).

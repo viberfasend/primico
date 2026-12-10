@@ -88,9 +88,9 @@ the desktop with [`DesktopSettingsStore`](../../app-desktop/src/main/kotlin/de/a
 | Weekly goal (points) | integer, clamped to 1–500 on read and write | `weeklyGoalPoints` | `20` | `weeklyGoalPoints` | `20` | no |
 | Gift search sites | set of catalog ids, or unset | `giftSearchSites`, comma-separated string; key absent = defaults | unset: the app language's defaults | `giftSearchSites`, JSON array or `null` | `null`: the app language's defaults | no |
 
-An unknown or unreadable value falls back to the default. The app **language** is not a setting:
-Android uses the per-app language picker (`res/xml/locales_config.xml`); the desktop uses
-`Locale.getDefault()`.
+An unknown or unreadable value falls back to the default. The app **language** is not one of these
+on either shell: Android takes it from the per-app language picker (`res/xml/locales_config.xml`),
+and the desktop keeps its own choice in `workspace.json` — see [below](#desktop-window-state).
 
 A desktop `settings.json`:
 
@@ -111,6 +111,15 @@ because none of it means anything on a phone. Keys and defaults: `sidebarWidth` 
 `exportDir` (`null`) and `importDir` (`null`) — the folders the backup pickers open in, kept apart
 from each other and remembered only from a folder actually picked. Window bounds are written a
 second after a move or resize, and again on close.
+
+The same file holds the desktop's **app language** (`language`, `en` or `de`), which is the
+desktop's answer to Android's per-app picker — the one value here that is not window state, and
+still the wrong thing for `CadenceSettings` to carry, since no Android device can set it. Unset,
+or a tag this build of the app does not know, means the system locale, which is what every
+install did before the setting existed. The shell passes the chosen locale to `CadenceTheme`,
+which is where `currentLocale()` — and so every date, count and weekday name — reads it from. The
+`Res.string` labels themselves are resolved by Compose Multiplatform's resource environment, which
+on the desktop still follows the JVM's default locale.
 
 ## Where files live
 

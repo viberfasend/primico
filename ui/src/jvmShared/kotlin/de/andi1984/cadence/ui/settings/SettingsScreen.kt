@@ -63,6 +63,7 @@ import de.andi1984.cadence.ui.stats.stepWeeklyGoal
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalDate
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -91,6 +92,14 @@ fun SettingsScreen(
     onSyncNow: () -> Unit,
     onSignOut: () -> Unit,
     onWipe: () -> Unit,
+    /**
+     * The language to draw in, as a language tag (`en`, `de`) — the desktop's answer to Android's
+     * per-app language picker (#236).
+     *
+     * Null on Android, where the picker is the system's and there is nothing for a row here to
+     * set; a shell that passes no callback gets no language section at all.
+     */
+    onLanguageChange: ((String) -> Unit)? = null,
 ) {
     val settings = state.settings
 
@@ -152,6 +161,10 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (onLanguageChange != null) {
+                LanguageSettings(selected = currentLocale().language, onChange = onLanguageChange)
+            }
 
             SettingSection(stringResource(Res.string.settings_lists))
             Row(
@@ -872,4 +885,29 @@ private fun SettingSection(title: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
     )
+}
+
+/**
+ * The app language on a shell that has no system picker (#236) — a chip per language this build
+ * carries strings for, and no "follow the system" chip: the two are the whole choice, and an
+ * unset value already reads as the system language.
+ *
+ * [selected] is the language on screen right now, which for an untouched install is the system
+ * locale, so the row always says what the app is doing rather than what was stored.
+ */
+@Composable
+private fun LanguageSettings(selected: String, onChange: (String) -> Unit) {
+    SettingSection(stringResource(Res.string.settings_language))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CadenceChip(
+            label = stringResource(Res.string.settings_language_english),
+            selected = selected == Locale.ENGLISH.language,
+            onClick = { onChange(Locale.ENGLISH.language) },
+        )
+        CadenceChip(
+            label = stringResource(Res.string.settings_language_german),
+            selected = selected == Locale.GERMAN.language,
+            onClick = { onChange(Locale.GERMAN.language) },
+        )
+    }
 }

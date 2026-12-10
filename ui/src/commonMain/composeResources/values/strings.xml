@@ -428,6 +428,9 @@
     <string name="settings_density_comfortable">Comfortable</string>
     <string name="settings_density_compact">Compact</string>
     <string name="settings_density_explanation">Comfortable shows 64dp rows with the full meta line. Compact drops to 52dp single-line rows. Touch targets stay at 48dp either way.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_german">German</string>
     <string name="settings_lists">Lists</string>
     <string name="settings_show_completed">Show completed tasks</string>
     <string name="settings_show_completed_supporting">Finished work stays in place for the rest of the day</string>

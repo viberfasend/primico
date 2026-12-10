@@ -17,6 +17,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import de.andi1984.cadence.data.db.CADENCE_DATABASE_FILE_NAME
 import de.andi1984.cadence.ui.components.hasAccount
+import de.andi1984.cadence.desktop.data.DesktopLanguage
 import de.andi1984.cadence.desktop.data.DesktopWorkspaceStore
 import de.andi1984.cadence.desktop.platform.PlatformDirs
 import de.andi1984.cadence.desktop.ui.CadenceDesktopApp
@@ -294,9 +295,13 @@ fun main() = application {
         CadenceTheme(
             theme = state.settings.theme,
             density = state.settings.density,
-            // No per-app language setting on desktop yet (ADR 0001 decision 9 names this as a
-            // phase-5 follow-up); the system locale is what every formatter reads until then.
-            locale = Locale.getDefault(),
+            // The language chosen in Settings (ADR 0001, decision 9) — desktop-only state, so it
+            // lives in `workspace.json` and not in the shared `CadenceSettings`. Unset, or a tag
+            // this build does not know, keeps the old behaviour: the system locale, which is
+            // what every install used before the setting existed (#236).
+            locale = DesktopLanguage.fromTag(workspace.language)
+                ?.let { Locale.forLanguageTag(it.languageTag) }
+                ?: Locale.getDefault(),
         ) {
             CadenceDesktopApp(
                 viewModel = viewModel,

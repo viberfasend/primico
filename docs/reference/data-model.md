@@ -255,6 +255,7 @@ desktop only, in `workspace.json`:
 | `windowHeight` | `Float` (dp) | `820f` | at least 480 |
 | `windowX`, `windowY` | `Float?` | `null` (the platform places the window) | a negative coordinate is dropped back to `null` |
 | `maximized` | `Boolean` | `false` | — |
+| `language` | `String?` (an `en`/`de` language tag) | `null` (the system locale) | an unknown tag is not honoured: the shell reads it as `null` |
 
 ## Related
 

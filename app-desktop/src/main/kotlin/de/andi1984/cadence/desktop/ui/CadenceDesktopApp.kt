@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.desktop.data.DesktopAttachmentFilePicker
 import de.andi1984.cadence.desktop.data.DesktopBackupFilePicker
+import de.andi1984.cadence.desktop.data.DesktopLanguage
 import de.andi1984.cadence.desktop.data.DesktopWorkspaceStore
 import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.ui.CadenceUiState
@@ -95,6 +96,12 @@ fun CadenceDesktopApp(
     val attachmentFilePicker = remember { DesktopAttachmentFilePicker() }
     val snackbarHostState = remember { SnackbarHostState() }
     val workspace by workspaceStore.state.collectAsState()
+    // The language is desktop-only state in `workspace.json`, not a `CadenceSettings` field, so
+    // the Settings row writes to the workspace store rather than the ViewModel (#236). A tag no
+    // build of this app wrote is dropped instead of stored.
+    val onLanguageChange: (String) -> Unit = { tag ->
+        DesktopLanguage.fromTag(tag)?.let(workspaceStore::setLanguage)
+    }
 
     var quickAddOpen by remember { mutableStateOf(false) }
     var quickAddProjectId by remember { mutableStateOf<String?>(null) }
@@ -230,6 +237,7 @@ fun CadenceDesktopApp(
                                     attachmentFilePicker = attachmentFilePicker,
                                     onQuickAdd = ::openQuickAdd,
                                     onProjectDialog = { projectDialog = it },
+                                    onLanguageChange = onLanguageChange,
                                 )
                             }
 
@@ -248,6 +256,7 @@ fun CadenceDesktopApp(
                                         attachmentFilePicker = attachmentFilePicker,
                                         onQuickAdd = ::openQuickAdd,
                                         onProjectDialog = { projectDialog = it },
+                                        onLanguageChange = onLanguageChange,
                                     )
                                 }
                             }
@@ -336,6 +345,7 @@ private fun RouteContent(
     attachmentFilePicker: DesktopAttachmentFilePicker,
     onQuickAdd: (String?) -> Unit,
     onProjectDialog: (ProjectDialogState) -> Unit,
+    onLanguageChange: (String) -> Unit,
 ) {
     when (route) {
         Route.Today -> TodayScreen(
@@ -458,6 +468,7 @@ private fun RouteContent(
             onWeeklyGoalEnabledChange = viewModel::setWeeklyGoalEnabled,
             onWeeklyGoalPointsChange = viewModel::setWeeklyGoalPoints,
             onGiftSearchSitesChange = viewModel::setGiftSearchSites,
+            onLanguageChange = onLanguageChange,
             onSignIn = viewModel::signIn,
             onSyncNow = { viewModel.syncNow() },
             onSignOut = { viewModel.signOut() },

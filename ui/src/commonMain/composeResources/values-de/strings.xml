@@ -411,6 +411,9 @@
     <string name="settings_density_comfortable">Komfortabel</string>
     <string name="settings_density_compact">Kompakt</string>
     <string name="settings_density_explanation">Komfortabel zeigt 64dp hohe Zeilen mit der vollen Infozeile. Kompakt schrumpft auf 52dp und eine Zeile. Die Tippflächen bleiben in beiden Fällen 48dp groß.</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_english">Englisch</string>
+    <string name="settings_language_german">Deutsch</string>
     <string name="settings_lists">Listen</string>
     <string name="settings_show_completed">Erledigte Aufgaben anzeigen</string>
     <string name="settings_show_completed_supporting">Erledigtes bleibt für den Rest des Tages stehen</string>

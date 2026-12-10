@@ -246,8 +246,9 @@ dropped on a tag row is labelled with it. At 1000dp and up the window
 draws **two panes** and a detail route fills the second one instead of pushing; below that it
 pushes as before, and resizing across the threshold moves an open detail between the two rather
 than dropping it (ADR 0003, decision 7). Everything ADR 0001 §8 left for later — the detail pane,
-the command palette (`Ctrl`/`Cmd`+`K`) — landed with ADR 0003; only the desktop *language* setting
-of ADR 0001 decision 9 is still outstanding.
+the command palette (`Ctrl`/`Cmd`+`K`) — landed with ADR 0003, and so did the desktop *language*
+setting of ADR 0001 decision 9 (#236): a Settings row offering English and German, stored in
+`workspace.json` and handed to `CadenceTheme` in `Main.kt`.
 
 **`:ui` states its platform needs as ports too.** `:core` already treats storage that way; the
 same idea covers everything else the app touches that Android and the desktop do differently.
@@ -266,7 +267,9 @@ for the same reason, declared next to the settings types in `ui/settings/Setting
 on the desktop. The desktop's *window* state — sidebar width, folded projects, window bounds — is
 deliberately **not** in `CadenceSettings` and lives in a second file, `workspace.json`
 (`DesktopWorkspaceStore`): none of it means anything on a phone, and putting it in the shared
-object would give `SharedPrefsSettingsStore` fields it can never set (ADR 0003, decision 8).
+object would give `SharedPrefsSettingsStore` fields it can never set (ADR 0003, decision 8). The
+desktop's app language sits beside it in the same file for the same reason — a phone's language is
+the per-app picker's (#236).
 
 **Two composition locals carry desktop-only row behaviour, and Android leaves them at their
 defaults** (ADR 0003, decision 3). `RowInteractions` is the right-click menu's callbacks plus the
@@ -844,10 +847,12 @@ The generated accessors are one top-level property per string, so files import t
   (`date_pattern_*`) come from resources. Use `currentLocale()` from `DateLabels.kt` rather than
   `Locale.getDefault()` — the app language can differ from the system one. It reads
   `LocalAppLocale`, which `CadenceTheme` provides from a `locale` parameter: the *shell* is what
-  knows where the language comes from — Android's per-app picker. `:app-desktop` passes
-  `Locale.getDefault()` for now; the explicit desktop language setting ADR 0001 decision 9
-  describes (`CadenceSettings` has no language field yet) is left for a follow-up rather than
-  bundled into "first runnable build".
+  knows where the language comes from — Android's per-app picker, and on the desktop an explicit
+  Settings row (`DesktopLanguage`, in `workspace.json`, passed to `CadenceTheme` in `Main.kt`;
+  unset is the system locale, `CadenceSettings` still has no language field). One piece is still
+  open: `Res.string` on the desktop is resolved by Compose Multiplatform's resource environment,
+  which follows the JVM's default locale, so a follow-up has to provide a `ComposeEnvironment` in
+  the theme before the *labels* follow the setting too.
 - Android used to hand two of these labels over ready-made — `Formatter.formatShortFileSize` and
   `DateUtils.getRelativeTimeSpanString`. Neither has a desktop counterpart, so both are now
   `ui/format/DiagnosticLabels.kt`, resources and all.

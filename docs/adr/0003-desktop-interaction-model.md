@@ -120,11 +120,13 @@ window.
 
 ### 8. The desktop's own window state is a second file
 
-`workspace.json` next to `settings.json`: sidebar width, which projects are folded, window bounds.
+`workspace.json` next to `settings.json`: sidebar width, which projects are folded, window bounds —
+and, since #236, the app language, which is not window state but is state of the same kind.
 Not in `CadenceSettings`, which is the shared, ported settings object both shells implement — none
 of this means anything on a phone, and adding it would give Android's `SharedPrefsSettingsStore`
-fields it can never set. Every value is clamped on read: a window position from a monitor that is
-no longer plugged in is a window nobody can find.
+fields it can never set. The language is the clearest case of that: a phone reads it from the
+per-app language picker and has nowhere to put a choice of its own. Every value is clamped on
+read: a window position from a monitor that is no longer plugged in is a window nobody can find.
 
 ## Consequences
 
@@ -140,6 +142,13 @@ no longer plugged in is a window nobody can find.
 
 ## What is still open
 
-Multi-select (a second selection model on top of §4), a per-window "focus mode", touch-gesture
-parity on Android, and the desktop language setting ADR 0001 decision 9 deferred — `CadenceSettings`
-still has no language field, and `Main.kt` still passes `Locale.getDefault()`.
+Multi-select (a second selection model on top of §4), a per-window "focus mode", and touch-gesture
+parity on Android.
+
+The desktop language setting of ADR 0001 decision 9 landed with #236 and lives in `workspace.json`
+(§8); `CadenceSettings` still has no language field, deliberately. One piece of it is still open:
+the shell hands the chosen locale to `CadenceTheme`, which feeds `currentLocale()` — the
+formatters, the quick-add lexicon, `uppercase()` — but not Compose Multiplatform's resource
+environment, which on the desktop resolves `Res.string` from the JVM's default locale. A follow-up
+has to provide a `ComposeEnvironment` in the theme (or set the default locale in the shell) before
+the *labels* follow the setting.

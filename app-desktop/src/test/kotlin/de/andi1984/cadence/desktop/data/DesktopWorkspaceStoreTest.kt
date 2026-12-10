@@ -9,8 +9,9 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * The desktop's *workspace* file — where the window was and how wide the sidebar is, kept apart
- * from `settings.json` because none of it means anything on a phone.
+ * The desktop's *workspace* file — where the window was, how wide the sidebar is and which
+ * language to draw in, kept apart from `settings.json` because none of it means anything on a
+ * phone.
  *
  * The cases worth pinning are the ones where the file is not what this build wrote: a hand-edited
  * width, a window position from a monitor that is no longer plugged in, a truncated write. Every
@@ -78,6 +79,19 @@ class DesktopWorkspaceStoreTest {
         val forgotten = DesktopWorkspaceStore(dir).state.value
         assertNull(forgotten.exportDir)
         assertEquals(importFolder, forgotten.importDir)
+    }
+
+    @Test
+    fun `the app language round-trips and an untouched install has none`() {
+        val dir = tempDir()
+
+        // Unset is the previous behaviour: the shell then reads the system locale, which is what
+        // every formatter saw before the desktop had a language setting at all (#236).
+        assertNull(DesktopWorkspaceStore(dir).state.value.language)
+
+        DesktopWorkspaceStore(dir).setLanguage(DesktopLanguage.GERMAN)
+
+        assertEquals("de", DesktopWorkspaceStore(dir).state.value.language)
     }
 
     @Test

@@ -64,7 +64,8 @@ class DesktopNavigator {
     var detail: Route? by mutableStateOf(null)
         private set
 
-    val canGoBack: Boolean get() = detail != null || backStack.size > 1
+    val canGoBack: Boolean
+        get() = detail != null || backStack.size > 1 || current != Route.Today
 
     val canGoForward: Boolean get() = forwardStack.isNotEmpty()
 
@@ -88,12 +89,26 @@ class DesktopNavigator {
         }
     }
 
+    /**
+     * Undoes the last step: closes what the pane holds, pops a destination, or — when [switchTo]
+     * replaced the stack and there is nothing to pop — goes home.
+     *
+     * That last case is what gives a screen's own back arrow meaning. The sidebar reaches its
+     * screens with [switchTo], which deliberately forgets where you were; with a single entry
+     * left, back used to fall through both branches and do nothing, so the arrow on Settings (and
+     * on the Search and Tags screens) was dead. [Route.Today] is where "back" from the root of a
+     * replaced stack ends, and the route it left is remembered forward, like every other back.
+     */
     fun back() {
         when {
             detail != null -> detail = null
             backStack.size > 1 -> {
                 forwardStack = forwardStack + backStack.last()
                 backStack = backStack.dropLast(1)
+            }
+            current != Route.Today -> {
+                forwardStack = forwardStack + current
+                backStack = listOf(Route.Today)
             }
         }
     }

@@ -27,7 +27,10 @@ class DesktopNavigatorTest {
         navigator.switchTo(Route.Inbox)
 
         assertEquals(Route.Inbox, navigator.current)
-        assertFalse(navigator.canGoBack)
+        // `canGoBack` is true even here — home is somewhere to go — so the thing that proves the
+        // stack was replaced and not grown is where one step back lands, not whether it may.
+        navigator.back()
+        assertEquals(Route.Today, navigator.current)
     }
 
     @Test
@@ -111,6 +114,22 @@ class DesktopNavigatorTest {
         navigator.back()
 
         assertEquals(Route.Today, navigator.current)
+    }
+
+    @Test
+    fun `back from a rail destination leaves it for home`() {
+        val navigator = navigator()
+        // The sidebar reaches its screens with `switchTo`, which replaces the stack instead of
+        // growing it; back used to need two entries and so did nothing at all on Settings.
+        navigator.switchTo(Route.Settings)
+
+        navigator.back()
+
+        assertEquals(Route.Today, navigator.current)
+        assertTrue(navigator.canGoForward)
+
+        navigator.forward()
+        assertEquals(Route.Settings, navigator.current)
     }
 
     @Test

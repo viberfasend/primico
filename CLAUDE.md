@@ -906,7 +906,10 @@ split Diátaxis-style into `tutorials/`, `how-to/`, `concepts/`, `reference/`, p
 
 ### Issue tracker
 
-GitHub Issues, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues, via the `gh` CLI. See `docs/agents/issue-tracker.md`. **A pull request is labelled
+when it is opened**, not afterwards: one or more `area:*` labels plus `bug` / `enhancement` /
+`documentation` (`gh pr edit <n> --add-label …`). See step 5 of the pull request process in
+`CONTRIBUTING.md`.
 
 ### Triage labels
 

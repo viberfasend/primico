@@ -121,7 +121,12 @@ text; the module or feature name works well.
 3. Update documentation (`README.md`, `CLAUDE.md`, the relevant ADR) if behaviour or setup
    changes.
 4. Open a pull request against `main` and fill in the template. Link any related issue.
-5. Ensure CI passes. A maintainer will review and may request changes.
+5. **Label it before you ask for review.** Every pull request carries at least one `area:` label
+   (`area:desktop`, `area:ui`, `area:android`, `area:backup`, `area:i18n`, …) plus the type that
+   fits (`bug`, `enhancement`, `documentation`); `gh pr edit <number> --add-label area:ui`. Labels
+   are how the pull-request list, the release notes and the roadmap are filtered — an unlabelled
+   pull request falls out of all three and is found only by whoever remembers it.
+6. Ensure CI passes. A maintainer will review and may request changes.
 
 ## License of contributions
 

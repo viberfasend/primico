@@ -40,9 +40,12 @@ the line — this file is notes, not law.
 
 ## Git / PR flow in this repo
 
-- PR branches get **rebased remotely** (someone or a bot ran "Update branch" on #233). Before
-  pushing after time away: `git fetch origin <branch>`, compare, and rebase with
-  `git rebase --onto origin/<branch> <old-base> <branch>`.
+- A PR branch does **not** have to be up to date with `main` to merge — the `main` ruleset leaves
+  the required `Tests` check non-strict — so a stale branch stays mergeable and nobody rebases it
+  for you. That is a recent change: PR branches used to be "Update branch"d from outside (see
+  #233), and before that a stale branch was blocked outright. After time away, still
+  `git fetch origin` and compare; when `main` moved, rebase it in with
+  `git rebase --onto origin/main <old-base> <branch>`.
 - Trap: `git rebase --onto X <sha> HEAD` while on a branch leaves **detached HEAD** — the branch
   ref stays at the old commit and the next push is rejected non-fast-forward. After such a rebase,
   `git checkout <branch> && git reset --hard <rebased-commit>` before pushing.

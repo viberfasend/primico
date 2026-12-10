@@ -115,6 +115,11 @@ it as a destination when it is narrow; `back()` undoes whichever happened. Cross
 by resizing moves an open detail between the two rather than dropping it. That is what keeps `Esc`
 and `Alt`+`←` meaning one thing while a window is being dragged wider.
 
+The stack a rail item replaces is not a dead end. `switchTo()` leaves one entry behind, so `back()`
+had nothing to pop and did nothing at all — which is how Settings' own back arrow came to be dead.
+`back()` therefore also means "leave this for home": from a single-entry stack that is not Today it
+returns to Today, and remembers what it left in the forward stack like any other step back.
+
 The screens know none of this: `TaskDetailScreen` is the same composable in a pane and in a
 window.
 

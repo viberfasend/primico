@@ -107,8 +107,10 @@ Kept apart from the settings in `workspace.json`
 ([`DesktopWorkspaceStore`](../../app-desktop/src/main/kotlin/de/andi1984/cadence/desktop/data/DesktopWorkspaceStore.kt)),
 because none of it means anything on a phone. Keys and defaults: `sidebarWidth` (`268`, clamped
 200–420), `sidebarCollapsed` (`false`), `collapsedProjects` (`[]`), `windowWidth` (`1180`, at least
-640), `windowHeight` (`820`, at least 480), `windowX`/`windowY` (`null`), `maximized` (`false`).
-Window bounds are written a second after a move or resize, and again on close.
+640), `windowHeight` (`820`, at least 480), `windowX`/`windowY` (`null`), `maximized` (`false`),
+`exportDir` (`null`) and `importDir` (`null`) — the folders the backup pickers open in, kept apart
+from each other and remembered only from a folder actually picked. Window bounds are written a
+second after a move or resize, and again on close.
 
 ## Where files live
 

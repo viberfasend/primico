@@ -299,6 +299,8 @@ Consequences worth knowing:
 
 ## Related
 
+- [Back up to a cloud drive](../how-to/backup-to-a-cloud-drive.md) — keeping the file in Drive,
+  OneDrive or Dropbox by mounting the folder, and what that costs
 - [Data model](data-model.md)
 - [Sync wire format](sync-wire.md) — the other published shape, deliberately a separate set of DTOs
 - [ADR 0001](../adr/0001-desktop-app-and-multi-device-sync.md) — import as a merge

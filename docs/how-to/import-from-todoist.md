@@ -146,6 +146,8 @@ show it. Write to a path outside the repository instead, for example `-o ~/primi
 ## Related
 
 - [Backup format](../reference/backup-format.md): the `cadence.backup` file the script writes.
+- [Back up to a cloud drive](backup-to-a-cloud-drive.md): where to put the file so the desktop can
+  pick it — a mounted cloud folder — and the caveats of doing that.
 - [Local-first](../concepts/local-first.md): why importing merges instead of replacing.
 - [`tools/README.md`](../../tools/README.md): the complete row-by-row mapping and every repeat
   phrase it understands.

@@ -91,7 +91,7 @@ fun CadenceDesktopApp(
     onModalOpenChange: (Boolean) -> Unit,
     selection: RowSelectionState,
 ) {
-    val backupFilePicker = remember { DesktopBackupFilePicker() }
+    val backupFilePicker = remember { DesktopBackupFilePicker(workspaceStore) }
     val attachmentFilePicker = remember { DesktopAttachmentFilePicker() }
     val snackbarHostState = remember { SnackbarHostState() }
     val workspace by workspaceStore.state.collectAsState()

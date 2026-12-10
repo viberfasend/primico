@@ -492,22 +492,24 @@ private fun ExpandToggle(expanded: Boolean, onToggle: () -> Unit) {
     val label = stringResource(
         if (expanded) Res.string.subtasks_collapse else Res.string.subtasks_expand,
     )
-    Box(
-        modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onToggle)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = AppIcons.ExpandMore,
-            contentDescription = null,
-            tint = scheme.onSurfaceVariant,
+    LabelTooltip(label) {
+        Box(
             modifier = Modifier
-                .size(20.dp)
-                .graphicsLayer(rotationZ = rotation),
-        )
+                .size(44.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onToggle)
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = AppIcons.ExpandMore,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer(rotationZ = rotation),
+            )
+        }
     }
 }
 

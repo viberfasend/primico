@@ -62,6 +62,7 @@ import de.andi1984.cadence.domain.parse.QuickAddParser
 import de.andi1984.cadence.domain.parse.TokenKind
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.CadenceDatePickerDialog
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.PrioritySpine
 import de.andi1984.cadence.ui.components.ProjectPickerDialog
 import de.andi1984.cadence.ui.components.ProjectSwatch
@@ -310,31 +311,39 @@ private fun QuickAddBody(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            IconButton(onClick = onOpenDatePicker) {
-                Icon(
-                    AppIcons.Event,
-                    contentDescription = stringResource(Res.string.quick_add_set_due_date),
-                )
+            LabelTooltip(stringResource(Res.string.quick_add_set_due_date)) {
+                IconButton(onClick = onOpenDatePicker) {
+                    Icon(
+                        AppIcons.Event,
+                        contentDescription = stringResource(Res.string.quick_add_set_due_date),
+                    )
+                }
             }
-            IconButton(onClick = onOpenRecurrence) {
-                Icon(
-                    AppIcons.EventRepeat,
-                    contentDescription = stringResource(Res.string.quick_add_set_repeat),
-                )
+            LabelTooltip(stringResource(Res.string.quick_add_set_repeat)) {
+                IconButton(onClick = onOpenRecurrence) {
+                    Icon(
+                        AppIcons.EventRepeat,
+                        contentDescription = stringResource(Res.string.quick_add_set_repeat),
+                    )
+                }
             }
-            IconButton(
-                onClick = { onPriorityChange(nextPriority(effective.priority ?: Priority.P4)) },
-            ) {
-                Icon(
-                    AppIcons.Flag,
-                    contentDescription = stringResource(Res.string.quick_add_cycle_importance),
-                )
+            LabelTooltip(stringResource(Res.string.quick_add_cycle_importance)) {
+                IconButton(
+                    onClick = { onPriorityChange(nextPriority(effective.priority ?: Priority.P4)) },
+                ) {
+                    Icon(
+                        AppIcons.Flag,
+                        contentDescription = stringResource(Res.string.quick_add_cycle_importance),
+                    )
+                }
             }
-            IconButton(onClick = onOpenProjectPicker) {
-                Icon(
-                    AppIcons.Folder,
-                    contentDescription = stringResource(Res.string.quick_add_choose_project),
-                )
+            LabelTooltip(stringResource(Res.string.quick_add_choose_project)) {
+                IconButton(onClick = onOpenProjectPicker) {
+                    Icon(
+                        AppIcons.Folder,
+                        contentDescription = stringResource(Res.string.quick_add_choose_project),
+                    )
+                }
             }
             Spacer(modifier = Modifier.weight(1f))
             Box(

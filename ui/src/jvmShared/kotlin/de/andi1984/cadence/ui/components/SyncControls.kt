@@ -71,44 +71,48 @@ val SyncStatus.hasAccount: Boolean
 fun SyncActions(status: SyncStatus, controls: SyncControls) {
     if (!status.hasAccount) return
 
-    IconButton(onClick = controls.onOpenSettings) {
-        when (status) {
-            is SyncStatus.Syncing -> {
+    // The icon's description and the hover tooltip say the same thing, so it is chosen once.
+    val stale = status is SyncStatus.Idle && status.lastSyncedAt.isStale()
+    val statusLabel = stringResource(
+        when {
+            status is SyncStatus.Syncing -> Res.string.sync_status_syncing
+            status is SyncStatus.Failed -> Res.string.sync_status_failed
+            stale -> Res.string.sync_status_stale
+            else -> Res.string.sync_status_idle
+        },
+    )
+    LabelTooltip(statusLabel) {
+        IconButton(onClick = controls.onOpenSettings) {
+            when (status) {
                 // A progress indicator carries no description of its own, and this one is the
                 // whole content of the button, so the button says what it is instead.
-                val label = stringResource(Res.string.sync_status_syncing)
-                CircularProgressIndicator(
+                is SyncStatus.Syncing -> CircularProgressIndicator(
                     modifier = Modifier
                         .size(20.dp)
-                        .semantics { contentDescription = label },
+                        .semantics { contentDescription = statusLabel },
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+
+                is SyncStatus.Failed -> Icon(
+                    imageVector = AppIcons.SyncProblem,
+                    contentDescription = statusLabel,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+
+                is SyncStatus.Idle -> Icon(
+                    imageVector = if (stale) AppIcons.SyncProblem else AppIcons.SyncIdle,
+                    contentDescription = statusLabel,
+                    tint = if (stale) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+
+                // Both returned above; the compiler wants the branches.
+                is SyncStatus.SignedOut, is SyncStatus.Unconfigured -> Unit
             }
-
-            is SyncStatus.Failed -> Icon(
-                imageVector = AppIcons.SyncProblem,
-                contentDescription = stringResource(Res.string.sync_status_failed),
-                tint = MaterialTheme.colorScheme.error,
-            )
-
-            is SyncStatus.Idle ->
-                if (status.lastSyncedAt.isStale()) {
-                    Icon(
-                        imageVector = AppIcons.SyncProblem,
-                        contentDescription = stringResource(Res.string.sync_status_stale),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                } else {
-                    Icon(
-                        imageVector = AppIcons.SyncIdle,
-                        contentDescription = stringResource(Res.string.sync_status_idle),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-            // Both returned above; the compiler wants the branches.
-            is SyncStatus.SignedOut, is SyncStatus.Unconfigured -> Unit
         }
     }
 

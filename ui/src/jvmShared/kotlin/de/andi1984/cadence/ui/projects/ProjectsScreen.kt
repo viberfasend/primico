@@ -51,6 +51,7 @@ import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.GiftListMark
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.components.ScreenHeader
 import de.andi1984.cadence.ui.components.SyncActions
@@ -90,11 +91,13 @@ fun ProjectsScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(Res.string.projects_title)) {
             SyncActions(status = state.sync.status, controls = syncControls)
-            IconButton(onClick = { dialog = ProjectDialogState.Create(parentId = null) }) {
-                Icon(
-                    AppIcons.CreateNewFolder,
-                    contentDescription = stringResource(Res.string.projects_new),
-                )
+            LabelTooltip(stringResource(Res.string.projects_new)) {
+                IconButton(onClick = { dialog = ProjectDialogState.Create(parentId = null) }) {
+                    Icon(
+                        AppIcons.CreateNewFolder,
+                        contentDescription = stringResource(Res.string.projects_new),
+                    )
+                }
             }
             val settingsLabel = stringResource(Res.string.action_settings)
             ShortcutTooltip(settingsLabel, HintedAction.Settings) {
@@ -388,25 +391,27 @@ private fun ProjectRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .padding(start = 6.dp)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = expandable, onClick = onToggleExpand),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (expandable) {
-                    Icon(
-                        imageVector = if (collapsed) AppIcons.ChevronRight else AppIcons.ExpandMore,
-                        contentDescription = if (collapsed) {
-                            stringResource(Res.string.action_expand)
-                        } else {
-                            stringResource(Res.string.action_collapse)
-                        },
-                        tint = scheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp),
-                    )
+            val expandLabel = stringResource(
+                if (collapsed) Res.string.action_expand else Res.string.action_collapse,
+            )
+            // No chevron without subprojects, so no tooltip either: a blank label draws none.
+            LabelTooltip(if (expandable) expandLabel else "") {
+                Box(
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = expandable, onClick = onToggleExpand),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (expandable) {
+                        Icon(
+                            imageVector = if (collapsed) AppIcons.ChevronRight else AppIcons.ExpandMore,
+                            contentDescription = expandLabel,
+                            tint = scheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
             Row(

@@ -42,6 +42,7 @@ import de.andi1984.cadence.ui.components.LocalRowSelection
 import de.andi1984.cadence.ui.components.SelectionActionBar
 import de.andi1984.cadence.ui.components.CadenceDatePickerDialog
 import de.andi1984.cadence.ui.components.EmptyState
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.PrioritySpine
 import de.andi1984.cadence.ui.components.ProjectPickerDialog
 import de.andi1984.cadence.ui.components.priorityColor
@@ -79,8 +80,10 @@ fun TriageScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onClose) {
-                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.triage_close))
+            LabelTooltip(stringResource(Res.string.triage_close)) {
+                IconButton(onClick = onClose) {
+                    Icon(AppIcons.Close, contentDescription = stringResource(Res.string.triage_close))
+                }
             }
             Text(
                 text = stringResource(Res.string.triage_title),

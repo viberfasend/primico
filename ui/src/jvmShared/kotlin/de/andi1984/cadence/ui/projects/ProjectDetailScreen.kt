@@ -45,8 +45,11 @@ import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.LocalRowSelection
 import de.andi1984.cadence.ui.components.SelectionActionBar
 import de.andi1984.cadence.ui.components.EmptyState
+import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.components.SectionHeader
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.dnd.DropCaret
 import de.andi1984.cadence.ui.dnd.DropTarget
 import de.andi1984.cadence.ui.dnd.OrderedList
@@ -100,8 +103,10 @@ fun ProjectDetailScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                IconButton(onClick = onBack) {
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                }
             }
             Row(
                 modifier = Modifier.weight(1f),
@@ -144,11 +149,13 @@ fun ProjectDetailScreen(
                     )
                 }
             }
-            IconButton(onClick = onAddTask) {
-                Icon(
-                    AppIcons.Add,
-                    contentDescription = stringResource(Res.string.project_add_task),
-                )
+            LabelTooltip(stringResource(Res.string.project_add_task)) {
+                IconButton(onClick = onAddTask) {
+                    Icon(
+                        AppIcons.Add,
+                        contentDescription = stringResource(Res.string.project_add_task),
+                    )
+                }
             }
             ProjectMenu(
                 project = project,

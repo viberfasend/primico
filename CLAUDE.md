@@ -283,7 +283,11 @@ palette chips, menu-row keys and empty-state line that show a pointer user the k
 the verb (`HintedAction`), `:app-desktop`'s `DesktopShortcutHints` answers from the shortcut table
 through `keysFor`, and Android's default answers `null`, so nothing is drawn. Never write a key
 combination into a hint by hand: the table in `Shortcuts.kt` is the only place one is spelled, and
-`ShortcutsTest` checks every `HintedAction` resolves against it.
+`ShortcutsTest` checks every `HintedAction` resolves against it. The same local carries
+`labelsEveryControl` — `true` on the desktop, `false` by default — which is how an icon-only
+control **with no key** still gets a hover tooltip naming it on the desktop and none on Android:
+wrap every new icon button in `ShortcutTooltip` (bound) or `LabelTooltip` (not), with its content
+description as the label.
 
 **Storage is a port, not a layer, and it lives in `:core` entirely (ADR 0001, phase 2).**
 `CadenceRepository` reaches storage through the store interfaces in `data/Stores.kt` (`TaskStore`,

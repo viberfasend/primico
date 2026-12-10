@@ -20,6 +20,8 @@ import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.TaskView
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
+import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.TaskListHeader
 import de.andi1984.cadence.ui.components.TaskRow
 import de.andi1984.cadence.ui.resources.Res
@@ -68,8 +70,10 @@ fun TagDetailScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                IconButton(onClick = onBack) {
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                }
             }
             TaskListHeader(
                 title = "@${tag.handle}",
@@ -125,8 +129,10 @@ private fun BackRow(onBack: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+        ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+            IconButton(onClick = onBack) {
+                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            }
         }
     }
 }

@@ -115,13 +115,21 @@ decided once, by reading the OS. The full list is in
 [Keyboard shortcuts](../reference/keyboard-shortcuts.md).
 
 The hints are how a pointer user finds the keys without opening the sheet: a hover tooltip on every
-icon button that has a key ("Search  Ctrl+F"), the keys beside a command in the palette and beside
+icon button that has a key ("Search  Ctrl+F", "Back  Alt+←"), the keys beside a command in the palette and beside
 an item in a row's right-click menu, a "Press Ctrl+N to add a task." line under the empty Today and
 Inbox, and a keyboard button in the sidebar that opens the sheet. The screens drawing most of them
 live in `:ui`, which cannot see the table, so a third composition local bridges the two:
 **`LocalShortcutHints`** answers a `HintedAction` (the verbs `:ui` draws a control for) with the
 keys, or `null`. `:app-desktop` provides `DesktopShortcutHints`; Android leaves the default, which
 answers `null` to everything, and every hint is then simply not drawn.
+
+The same local decides **tooltips on icon-only controls with no key**. Every icon button in `:ui`
+and `:app-desktop` is wrapped in `ShortcutTooltip` (bound) or `LabelTooltip` (not), and
+`ShortcutHints.labelsEveryControl` says whether a control with no keys still gets a bubble naming
+it: `true` on the desktop, where hovering is the only way a pointer user learns what an icon does,
+and `false` by default, so Android draws no long-press tooltips. The bubble's text is the control's
+own content description, from the string resources; `tooltipFor` is the plain-Kotlin rule, tested
+in `ControlTooltipTest`.
 
 A shortcut that *is* a character — `?` — matches on the character typed, not on the physical key:
 `?` is `Shift`+`/` on a US layout but `Shift`+`ß` on a German one, and bound to the slash key the

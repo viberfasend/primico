@@ -7,6 +7,8 @@
     <string name="nav_inbox">Inbox</string>
     <string name="nav_projects">Projects</string>
     <string name="nav_calendar">Calendar</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
     <string name="nav_add_task">Task</string>
 
     <!-- ── Shared actions ──────────────────────────────────────────────────────────── -->
@@ -310,6 +312,7 @@
         <item quantity="other">%1$d reminders</item>
     </plurals>
     <string name="reminder_editor_title">Reminder</string>
+    <string name="reminder_remove">Remove reminder</string>
     <string name="reminder_editor_kind">Kind</string>
     <string name="reminder_kind_before_due_time">Before the due time</string>
     <string name="reminder_kind_days_before_due">Days before the due date</string>

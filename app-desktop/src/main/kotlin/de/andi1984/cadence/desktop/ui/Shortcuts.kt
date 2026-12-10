@@ -299,9 +299,12 @@ fun keysFor(action: ShortcutAction): String? =
  * What the shell answers `:ui`'s [HintedAction]s with — provided around the window's content, so a
  * screen in `:ui` can say "Search  Ctrl+F" without the table moving out of this module.
  */
-val DesktopShortcutHints = ShortcutHints { hinted ->
-    keysFor(
-        when (hinted) {
+object DesktopShortcutHints : ShortcutHints {
+    /** A pointer has no other way to learn what an icon-only button does, so every one says. */
+    override val labelsEveryControl: Boolean get() = true
+
+    override fun keysFor(action: HintedAction): String? = keysFor(
+        when (action) {
             HintedAction.QuickAdd -> ShortcutAction.QuickAdd
             HintedAction.Search -> ShortcutAction.Search
             HintedAction.Settings -> ShortcutAction.Settings
@@ -315,6 +318,7 @@ val DesktopShortcutHints = ShortcutHints { hinted ->
             HintedAction.NoDueDate -> ShortcutAction.SelectedNoDueDate
             HintedAction.Calendar -> ShortcutAction.GoCalendar
             HintedAction.Statistics -> ShortcutAction.GoStatistics
+            HintedAction.Back -> ShortcutAction.Back
         },
     )
 }

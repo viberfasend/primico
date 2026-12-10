@@ -93,8 +93,10 @@ fun SelectionActionBar(modifier: Modifier = Modifier) {
         )
     }
     val clearButton: @Composable () -> Unit = {
-        IconButton(onClick = { selection.clearSelection() }) {
-            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.action_clear_selection))
+        LabelTooltip(stringResource(Res.string.action_clear_selection)) {
+            IconButton(onClick = { selection.clearSelection() }) {
+                Icon(AppIcons.Close, contentDescription = stringResource(Res.string.action_clear_selection))
+            }
         }
     }
 
@@ -168,13 +170,17 @@ private fun SelectionActions(
     val completeLabel = stringResource(
         if (allDone) Res.string.task_mark_not_done else Res.string.task_mark_done,
     )
-    IconButton(onClick = { run(if (allDone) TaskBatchAction.Reopen else TaskBatchAction.Complete) }) {
-        Icon(AppIcons.Check, contentDescription = completeLabel)
+    LabelTooltip(completeLabel) {
+        IconButton(onClick = { run(if (allDone) TaskBatchAction.Reopen else TaskBatchAction.Complete) }) {
+            Icon(AppIcons.Check, contentDescription = completeLabel)
+        }
     }
 
     Box {
-        IconButton(onClick = { priorityMenu = true }) {
-            Icon(AppIcons.Flag, contentDescription = stringResource(Res.string.task_importance))
+        LabelTooltip(stringResource(Res.string.task_importance)) {
+            IconButton(onClick = { priorityMenu = true }) {
+                Icon(AppIcons.Flag, contentDescription = stringResource(Res.string.task_importance))
+            }
         }
         DropdownMenu(expanded = priorityMenu, onDismissRequest = { priorityMenu = false }) {
             Priority.entries.forEach { priority ->
@@ -188,8 +194,10 @@ private fun SelectionActions(
     }
 
     Box {
-        IconButton(onClick = { dueMenu = true }) {
-            Icon(AppIcons.EditCalendar, contentDescription = stringResource(Res.string.menu_due_date))
+        LabelTooltip(stringResource(Res.string.menu_due_date)) {
+            IconButton(onClick = { dueMenu = true }) {
+                Icon(AppIcons.EditCalendar, contentDescription = stringResource(Res.string.menu_due_date))
+            }
         }
         DropdownMenu(expanded = dueMenu, onDismissRequest = { dueMenu = false }) {
             val today = interactions.today
@@ -219,8 +227,10 @@ private fun SelectionActions(
     }
 
     Box {
-        IconButton(onClick = { projectMenu = true }) {
-            Icon(AppIcons.Folder, contentDescription = stringResource(Res.string.task_move_to_project))
+        LabelTooltip(stringResource(Res.string.task_move_to_project)) {
+            IconButton(onClick = { projectMenu = true }) {
+                Icon(AppIcons.Folder, contentDescription = stringResource(Res.string.task_move_to_project))
+            }
         }
         DropdownMenu(expanded = projectMenu, onDismissRequest = { projectMenu = false }) {
             DropdownMenuItem(
@@ -239,8 +249,10 @@ private fun SelectionActions(
     }
 
     Box {
-        IconButton(onClick = { tagMenu = true }) {
-            Icon(AppIcons.Tag, contentDescription = stringResource(Res.string.tags_add_to_task))
+        LabelTooltip(stringResource(Res.string.tags_add_to_task)) {
+            IconButton(onClick = { tagMenu = true }) {
+                Icon(AppIcons.Tag, contentDescription = stringResource(Res.string.tags_add_to_task))
+            }
         }
         DropdownMenu(expanded = tagMenu, onDismissRequest = { tagMenu = false }) {
             state.tags.forEach { tag ->
@@ -262,7 +274,9 @@ private fun SelectionActions(
     }
 
     val deleteLabel = stringResource(Res.string.action_delete)
-    IconButton(onClick = { run(TaskBatchAction.Delete) }) {
-        Icon(AppIcons.Delete, contentDescription = deleteLabel)
+    LabelTooltip(deleteLabel) {
+        IconButton(onClick = { run(TaskBatchAction.Delete) }) {
+            Icon(AppIcons.Delete, contentDescription = deleteLabel)
+        }
     }
 }

@@ -111,7 +111,10 @@ fun TagsScreen(
             // Hand-ordered, like the project tree and a project's bands: `sortOrder` is a column
             // the user writes, and this screen is the only place they can write it.
             itemsIndexed(state.tags, key = { _, tag -> tag.id }) { index, tag ->
-                Column {
+                // See the same line in `ProjectDetailScreen`: a reorder settles. On the item's own
+                // chain rather than the row's, so the drop caret a reorderable tag creates travels
+                // with it; the drag source sits inside, on the row.
+                Column(modifier = Modifier.animateItem()) {
                     if (reorderable) {
                         DropCaret(
                             key = "tags:$index",

@@ -239,7 +239,7 @@ fun ProjectsScreen(
                         }
                     }
                     item(key = "gap-${node.project.id}") {
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.animateItem().height(8.dp))
                     }
                 }
             }

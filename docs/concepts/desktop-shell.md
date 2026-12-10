@@ -105,6 +105,18 @@ position in an ordered list). Two rules worth knowing:
 `DragAndDropHost` wraps the desktop window and nothing on Android, where a drag source would
 swallow the list's scroll and then do nothing.
 
+## Hover and focus come from the theme
+
+Every plain `clickable` and `selectable` in `:ui` and `:app-desktop` — task rows, sidebar rows,
+palette rows, project, tag and section rows, settings choices — draws a hover tint for the pointer
+and a two-tone focus ring for the keyboard, without the call site asking: `CadenceTheme` provides
+[`CadenceIndication`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/components/RowIndication.kt)
+as `LocalIndication`. The press is still Material's ripple, so a tap on Android looks as it did, and
+neither state can occur on a touchscreen. A row that clips itself to a known shape passes it through
+`rowIndication(shape)` so the ring follows its corners. Material's own controls never read
+`LocalIndication`; their focus is the ripple's state layer, which the theme raises from 10% to 24%
+through `LocalRippleConfiguration` so it can be seen on the dark theme too.
+
 ## One shortcut table, three readers
 
 [`Shortcuts.kt`](../../app-desktop/src/main/kotlin/de/andi1984/cadence/desktop/ui/Shortcuts.kt) is

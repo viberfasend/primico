@@ -45,6 +45,7 @@ import de.andi1984.cadence.domain.model.Tag
 import de.andi1984.cadence.domain.model.toTree
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
+import de.andi1984.cadence.ui.components.rowIndication
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.CadenceContextMenu
 import de.andi1984.cadence.ui.components.ProjectContextMenuItems
@@ -431,9 +432,13 @@ private fun RailIcon(
         Box(
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RailIconShape)
                 .background(if (selected) scheme.secondaryContainer else Color.Transparent)
-                .clickable(onClick = onClick),
+                .clickable(
+                    interactionSource = null,
+                    indication = rowIndication(RailIconShape),
+                    onClick = onClick,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -444,6 +449,9 @@ private fun RailIcon(
         }
     }
 }
+
+private val RailIconShape = RoundedCornerShape(14.dp)
+private val SidebarRowShape = RoundedCornerShape(10.dp)
 
 @Composable
 private fun SidebarLabel(text: String, modifier: Modifier = Modifier) {
@@ -482,10 +490,14 @@ private fun SidebarRow(
             .fillMaxWidth()
             .padding(start = (indent * 16).dp)
             .height(38.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(SidebarRowShape)
             .background(if (selected) scheme.secondaryContainer else Color.Transparent)
             .then(droppable)
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = null,
+                indication = rowIndication(SidebarRowShape),
+                onClick = onClick,
+            )
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

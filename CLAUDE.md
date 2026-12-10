@@ -821,6 +821,13 @@ than reaching for `!!`.
 - **Priority is never colour alone.** `PrioritySpine` is always paired with its `P1`…`P4` label
   and announces itself as e.g. "P2 · High". Touch targets stay ≥44–48dp even where the design
   draws a 24dp circle. Type scale carries 1.3× line-height headroom for 200% font scaling.
+- **Hover and focus are the theme's, not the row's** (#133). `CadenceTheme` provides
+  `CadenceIndication` (`ui/components/RowIndication.kt`) as `LocalIndication`, so a plain
+  `clickable`/`selectable` gets a hover tint and a two-tone focus ring (2dp `primary`, 1dp
+  `surface` inside) with Material's ripple still answering the press. Don't pass `indication =
+  null` or a bare `ripple()` to a row; pass `rowIndication(shape)` when it clips to a known shape,
+  so the ring follows its corners. M3 controls keep their ripple, with the focus layer raised to
+  24% through `LocalRippleConfiguration`.
 - All icons go through `ui/components/AppIcons.kt` — don't import `Icons.Rounded.*` in screens.
 - Labels in fixed-width slots (the bottom bar) use `FittedLabel`, which measures the slot and
   shrinks the type rather than wrapping — "Demnächst" is twice the width of "Today".

@@ -11,6 +11,38 @@ updates:
     groups:
       gradle-dependencies:
         patterns: ["*"]
+    # Held behind the AGP 9 migration (#258). One of these in the group fails the whole PR, and
+    # since the group is all-or-nothing, the safe bumps beside it never land either (#246).
+    # Each entry mirrors a "held back" comment in gradle/libs.versions.toml; remove it when that
+    # comment goes.
+    ignore:
+      # AGP 9 drops kotlin.android and refuses com.android.library on a KMP module.
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.library"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]
+      # AGP 8 pins Gradle to 8.x.
+      - dependency-name: "gradle-wrapper"
+        update-types: ["version-update:semver-major"]
+      # Compose 1.12 AARs need AGP 9.1+ and compileSdk 37.
+      - dependency-name: "androidx.compose:compose-bom"
+        versions: [">= 2026.08.00"]
+      - dependency-name: "org.jetbrains.compose"
+        versions: [">= 1.12.0"]
+      - dependency-name: "org.jetbrains.compose:*"
+        versions: [">= 1.12.0"]
+      # Declare "requires Android Gradle plugin 9.1.0 or higher" in their AAR metadata.
+      - dependency-name: "androidx.core:core-ktx"
+        versions: [">= 1.18.0"]
+      - dependency-name: "androidx.lifecycle:*"
+        versions: [">= 2.11.0"]
+      - dependency-name: "androidx.navigation:navigation-compose"
+        versions: [">= 2.10.0"]
+      # 3.6 brings OkHttp 5.5, which needs compileSdk 37.
+      - dependency-name: "io.ktor:*"
+        versions: [">= 3.6.0"]
     commit-message:
       prefix: "chore(deps)"
     labels: ["dependencies"]

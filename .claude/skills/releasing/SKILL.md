@@ -8,8 +8,8 @@ description: How Primico is built, tested in CI and released — build.sh, the f
 
 **Only the cheap workflows run on their own.** `ci.yml` runs the test command at
 the top of Commands on Linux for every pull request and every push to `main` — the repository
-is public, so Linux minutes are free and unlimited, and `main`'s branch protection requires
-that check. Everything that spends money stays `workflow_dispatch`: `android.yml`,
+is public, so Linux minutes are free and unlimited, and the `main` ruleset requires that check
+(non-strict: a pull request does not have to be up to date with `main` first). Everything that spends money stays `workflow_dispatch`: `android.yml`,
 `desktop.yml` and `release.yml` have no `push`, no `pull_request`, no `schedule`. They used to
 run on every push to **any** branch back when the repository was private and minutes were
 billed; a single push started four runners, two of them at macOS's 10x and Windows's 2x

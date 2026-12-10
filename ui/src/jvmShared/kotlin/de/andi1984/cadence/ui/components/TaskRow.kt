@@ -189,6 +189,8 @@ fun TaskRow(
  */
 private const val MAX_TAG_CHIPS_ON_ROW = 3
 
+private val TaskRowShape = RoundedCornerShape(16.dp)
+
 /** What follows the cursor: the row's title — or, for a dragged selection (#40), how many rows. */
 @Composable
 fun TaskDragGhost(tasks: List<Task>) {
@@ -253,6 +255,8 @@ private fun TaskRowContent(
     // read them when the tap lands: `clickable` itself does not see the keyboard.
     var shiftHeld by remember { mutableStateOf(false) }
     var ctrlHeld by remember { mutableStateOf(false) }
+    // Hover and focus follow the row's own corners rather than the indication's guess (#133).
+    val indication = rowIndication(TaskRowShape)
     val clickModifier = when {
         onModifiedClick != null -> Modifier
             .pointerInput(Unit) {
@@ -264,9 +268,16 @@ private fun TaskRowContent(
                     }
                 }
             }
-            .clickable { onModifiedClick(shiftHeld, ctrlHeld) }
-        onLongClick != null -> Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
-        else -> Modifier.clickable(onClick = onClick)
+            .clickable(interactionSource = null, indication = indication) {
+                onModifiedClick(shiftHeld, ctrlHeld)
+            }
+        onLongClick != null -> Modifier.combinedClickable(
+            interactionSource = null,
+            indication = indication,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+        else -> Modifier.clickable(interactionSource = null, indication = indication, onClick = onClick)
     }
 
     val accent = when {
@@ -292,7 +303,7 @@ private fun TaskRowContent(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(TaskRowShape)
             .background(container)
             .then(clickModifier)
             .defaultMinSize(minHeight = density.rowMinHeight)

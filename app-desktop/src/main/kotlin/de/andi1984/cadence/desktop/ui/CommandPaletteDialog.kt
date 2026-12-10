@@ -44,6 +44,7 @@ import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.CadenceViewModel
 import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.ui.components.AppIcons
+import de.andi1984.cadence.ui.components.rowIndication
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.palette.CommandPalette
@@ -247,15 +248,21 @@ private fun PaletteGroupHeader(kind: PaletteKind) {
     }
 }
 
+private val PaletteRowShape = RoundedCornerShape(10.dp)
+
 @Composable
 private fun PaletteRow(entry: PaletteEntry, keys: String?, selected: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(PaletteRowShape)
             .background(if (selected) scheme.secondaryContainer else Color.Transparent)
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = null,
+                indication = rowIndication(PaletteRowShape),
+                onClick = onClick,
+            )
             .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

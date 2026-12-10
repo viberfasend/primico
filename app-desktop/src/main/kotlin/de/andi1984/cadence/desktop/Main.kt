@@ -21,8 +21,8 @@ import de.andi1984.cadence.desktop.data.DesktopLanguage
 import de.andi1984.cadence.desktop.data.DesktopWorkspaceStore
 import de.andi1984.cadence.desktop.platform.PlatformDirs
 import de.andi1984.cadence.desktop.ui.CadenceDesktopApp
-import de.andi1984.cadence.desktop.ui.DesktopNavigator
-import de.andi1984.cadence.desktop.ui.Route
+import de.andi1984.cadence.ui.nav.CadenceNavigator
+import de.andi1984.cadence.ui.nav.Route
 import de.andi1984.cadence.desktop.ui.ShortcutAction
 import de.andi1984.cadence.desktop.ui.TrayLabels
 import de.andi1984.cadence.desktop.ui.installMenu
@@ -61,7 +61,7 @@ fun main() = application {
     }
     val state by viewModel.state.collectAsState()
     val workspace by workspaceStore.state.collectAsState()
-    val navigator = remember { DesktopNavigator() }
+    val navigator = remember { CadenceNavigator() }
     // Which row the keyboard is on. It lives out here rather than inside the app composable
     // because the window is where key events arrive, and the two have to agree.
     val selection = remember { RowSelectionState() }

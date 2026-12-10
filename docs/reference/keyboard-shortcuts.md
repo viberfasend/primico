@@ -71,7 +71,7 @@ desktop still gets a hover tooltip with its name alone.
 | Primary + `Shift` + `C` | Calendar |
 | Primary + `Shift` + `S` | Statistics — what you have finished, see [Statistics](statistics.md) |
 
-Primary + `1`…`4`, Primary + `Shift` + `C` and Primary + `Shift` + `S` switch views (`DesktopNavigator.switchTo`); Search and Settings push onto the
+Primary + `1`…`4`, Primary + `Shift` + `C` and Primary + `Shift` + `S` switch views (`CadenceNavigator.switchTo`); Search and Settings push onto the
 back stack (`go`).
 
 ### Selected row

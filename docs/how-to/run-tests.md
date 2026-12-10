@@ -74,8 +74,8 @@ module also has a small `jvmTest` source set that only the JVM target compiles.
 | `:core:jvmTest` | `core/src/jvmSharedTest` + `core/src/jvmTest` (`CadenceCoreTest`, `DatabaseDriverFactoryTest`) | the desktop JVM target; the desktop migration path via `PRAGMA user_version` |
 | `:core:testDebugUnitTest` | `core/src/jvmSharedTest`, compiled for Android | the Android compilation of the domain and storage code |
 | `:ui:jvmTest` | `ui/src/jvmSharedTest` + `ui/src/jvmTest` (`CadenceViewModelCrudTest`, `CadenceViewModelUndoTest`) | the ViewModel tests, which run **only** here |
-| `:ui:testDebugUnitTest` | `ui/src/jvmSharedTest`, compiled for Android | the Android compilation of `CadenceUiState`, `sortedFor`, `UndoSlot` and the drag model |
-| `:app-desktop:test` | `app-desktop/src/test` | `DesktopSettingsStore`, `DesktopWorkspaceStore`, `DesktopReminderScheduler`, `DesktopNavigator` |
+| `:ui:testDebugUnitTest` | `ui/src/jvmSharedTest`, compiled for Android | the Android compilation of `CadenceUiState`, `sortedFor`, `UndoSlot`, the drag model and `CadenceNavigator` |
+| `:app-desktop:test` | `app-desktop/src/test` | `DesktopSettingsStore`, `DesktopWorkspaceStore`, `DesktopReminderScheduler` |
 | `:ui:compileKotlinJvm` | no tests | that every screen still compiles for the JVM. `assembleDebug` only compiles `:ui`'s Android target, so without this a desktop-only break could stay green |
 
 No composable is tested: that would need the Compose test runtime, and none of the rules worth

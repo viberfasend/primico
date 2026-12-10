@@ -22,6 +22,7 @@ The code tells you *what*; an ADR tells you *why not the obvious alternative*.
 | [0008](0008-planning-surfaces.md) | Planning surfaces: month grid, recurrence renders as existing rows never projected, first day of week from locale, day cell as drop target | Accepted | 2026-11-22 |
 | [0009](0009-statistics.md) | Statistics are derived from the completed tasks you still have, never stored; subtasks excluded; points are weights, not a score | Accepted | 2026-12-06 |
 | [0010](0010-gift-lists.md) | A gift list is a project kind stored as a column; the recipient is a section; Find online is deep links only, no APIs or affiliate tags | Accepted | 2026-12-07 |
+| [0011](0011-adaptive-shell.md) | One navigator in `:ui` for both shells: navigation intent and the two-pane threshold are shared, route storage stays per shell | Accepted | 2026-12-10 |
 
 ```mermaid
 flowchart LR
@@ -36,6 +37,7 @@ flowchart LR
   A7 --> A8["0008<br/>planning surfaces"]
   A8 --> A9["0009<br/>statistics"]
   A2 --> A10["0010<br/>gift lists"]
+  A3 --> A11["0011<br/>adaptive shell"]
 ```
 
 ## Numbers that are already spoken for
@@ -44,7 +46,6 @@ Planning notes and issues refer to ADRs that are not written yet. Since 0005 wen
 move, these take the next free numbers **when the work starts**, in the order it starts — the
 number is not reserved by the plan:
 
-- the adaptive shell, one navigator on every platform ([#48](https://github.com/viberfasend/primico/issues/48));
 - the `TaskQuery` grammar and where saved views are stored ([#149](https://github.com/viberfasend/primico/issues/149));
 - end-to-end encrypted sync ([#152](https://github.com/viberfasend/primico/issues/152));
 - one desktop process, and launcher actions from the dock, the app menu and the jump list

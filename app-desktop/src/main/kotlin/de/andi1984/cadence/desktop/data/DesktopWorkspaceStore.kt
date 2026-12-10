@@ -34,6 +34,13 @@ data class DesktopWorkspace(
     val windowX: Float? = null,
     val windowY: Float? = null,
     val maximized: Boolean = false,
+    /** The folder the last backup export went to, or null while none has been picked (#65). A
+     *  path, not a [File]: this is a JSON file, and a drive that was mounted last week is allowed
+     *  to be gone today. */
+    val exportDir: String? = null,
+    /** The folder the last backup import came from. Kept apart from [exportDir] on purpose — an
+     *  export folder is a bad default for an import. */
+    val importDir: String? = null,
 ) {
     companion object {
         const val MIN_SIDEBAR_WIDTH = 200f
@@ -94,6 +101,13 @@ class DesktopWorkspaceStore(dataDir: File = PlatformDirs.dataDir()) {
                 maximized = maximized,
             )
         }
+
+    /** Where the next export chooser opens. Only a folder the user actually picked is written
+     *  here — a cancelled chooser leaves the previous one standing. */
+    fun setExportDir(path: String?) = update { it.copy(exportDir = path) }
+
+    /** The import counterpart of [setExportDir], and a separate field for the same reason. */
+    fun setImportDir(path: String?) = update { it.copy(importDir = path) }
 
     private fun clamp(workspace: DesktopWorkspace): DesktopWorkspace = workspace.copy(
         sidebarWidth = workspace.sidebarWidth.coerceIn(

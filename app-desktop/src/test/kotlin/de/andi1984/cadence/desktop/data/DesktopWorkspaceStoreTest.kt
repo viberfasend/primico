@@ -32,6 +32,8 @@ class DesktopWorkspaceStoreTest {
         assertFalse(workspace.sidebarCollapsed)
         assertTrue(workspace.collapsedProjects.isEmpty())
         assertNull(workspace.windowX)
+        assertNull(workspace.exportDir)
+        assertNull(workspace.importDir)
         assertFalse(workspaceFile(dir).exists())
     }
 
@@ -53,6 +55,29 @@ class DesktopWorkspaceStoreTest {
         assertEquals(1400f, reopened.windowWidth, 0.01f)
         assertEquals(40f, reopened.windowX!!, 0.01f)
         assertTrue(reopened.maximized)
+    }
+
+    @Test
+    fun `the last backup folders round-trip, export and import kept apart`() {
+        val dir = tempDir()
+        val exportFolder = File(dir, "Drive/backups").absolutePath
+        val importFolder = File(dir, "Downloads").absolutePath
+
+        DesktopWorkspaceStore(dir).apply {
+            setExportDir(exportFolder)
+            setImportDir(importFolder)
+        }
+
+        val reopened = DesktopWorkspaceStore(dir).state.value
+        assertEquals(exportFolder, reopened.exportDir)
+        assertEquals(importFolder, reopened.importDir)
+
+        // Writing one leaves the other alone, and null is how a folder is forgotten again.
+        DesktopWorkspaceStore(dir).setExportDir(null)
+
+        val forgotten = DesktopWorkspaceStore(dir).state.value
+        assertNull(forgotten.exportDir)
+        assertEquals(importFolder, forgotten.importDir)
     }
 
     @Test

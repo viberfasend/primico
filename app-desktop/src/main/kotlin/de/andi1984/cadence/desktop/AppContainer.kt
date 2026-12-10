@@ -4,7 +4,6 @@ import de.andi1984.cadence.data.CadenceCore
 import de.andi1984.cadence.data.db.DatabaseDriverFactory
 import de.andi1984.cadence.data.sync.CadenceSyncEngine
 import de.andi1984.cadence.desktop.data.DesktopAttachmentOpener
-import de.andi1984.cadence.desktop.data.DesktopBackupFilePicker
 import de.andi1984.cadence.desktop.data.DesktopBackupIo
 import de.andi1984.cadence.desktop.data.DesktopIcsGateway
 import de.andi1984.cadence.desktop.data.DesktopReminderScheduler
@@ -49,8 +48,6 @@ class AppContainer {
     val backupIo = DesktopBackupIo(repository, settingsStore)
 
     val icsGateway = DesktopIcsGateway(repository)
-
-    val backupFilePicker = DesktopBackupFilePicker()
 
     /** `java.awt.Desktop` where Android has an intent — the picker half lives in the composition,
      *  so only this one is a container singleton. */

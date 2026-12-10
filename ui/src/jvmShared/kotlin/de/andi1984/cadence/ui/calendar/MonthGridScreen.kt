@@ -36,6 +36,7 @@ import de.andi1984.cadence.domain.model.Task
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.SyncControls
 import de.andi1984.cadence.ui.components.TaskListHeader
@@ -45,10 +46,10 @@ import de.andi1984.cadence.ui.dnd.cadenceDropTarget
 import de.andi1984.cadence.ui.dnd.dropHighlight
 import de.andi1984.cadence.ui.format.pluralTasks
 import de.andi1984.cadence.ui.resources.Res
-import de.andi1984.cadence.ui.resources.action_back
 import de.andi1984.cadence.ui.resources.action_search
 import de.andi1984.cadence.ui.resources.action_settings
-import de.andi1984.cadence.ui.resources.shortcut_forward
+import de.andi1984.cadence.ui.resources.calendar_next_month
+import de.andi1984.cadence.ui.resources.calendar_previous_month
 import de.andi1984.cadence.ui.settings.SortMode
 import de.andi1984.cadence.ui.theme.CadenceColors
 import de.andi1984.cadence.ui.theme.CadenceDensity
@@ -127,21 +128,25 @@ fun MonthGridScreen(
                 }),
             ) {
                 // Previous month button
-                val backLabel = stringResource(Res.string.action_back)
-                IconButton(onClick = {
-                    currentMonth = currentMonth.minusMonths(1)
-                    onPreviousMonth()
-                }) {
-                    Icon(AppIcons.ArrowBack, contentDescription = backLabel)
+                val backLabel = stringResource(Res.string.calendar_previous_month)
+                LabelTooltip(backLabel) {
+                    IconButton(onClick = {
+                        currentMonth = currentMonth.minusMonths(1)
+                        onPreviousMonth()
+                    }) {
+                        Icon(AppIcons.ArrowBack, contentDescription = backLabel)
+                    }
                 }
             
                 // Next month button
-                val forwardLabel = stringResource(Res.string.shortcut_forward)
-                IconButton(onClick = {
-                    currentMonth = currentMonth.plusMonths(1)
-                    onNextMonth()
-                }) {
-                    Icon(AppIcons.ChevronRight, contentDescription = forwardLabel)
+                val forwardLabel = stringResource(Res.string.calendar_next_month)
+                LabelTooltip(forwardLabel) {
+                    IconButton(onClick = {
+                        currentMonth = currentMonth.plusMonths(1)
+                        onNextMonth()
+                    }) {
+                        Icon(AppIcons.ChevronRight, contentDescription = forwardLabel)
+                    }
                 }
             
                 // Search button
@@ -154,8 +159,10 @@ fun MonthGridScreen(
             
             // Settings button
             val settingsLabel = stringResource(Res.string.action_settings)
-            IconButton(onClick = onSettings) {
-                Icon(AppIcons.Settings, contentDescription = settingsLabel)
+            ShortcutTooltip(settingsLabel, HintedAction.Settings) {
+                IconButton(onClick = onSettings) {
+                    Icon(AppIcons.Settings, contentDescription = settingsLabel)
+                }
             }
         }
 

@@ -38,20 +38,50 @@ enum class HintedAction {
     NoDueDate,
     Calendar,
     Statistics,
+    Back,
 }
 
 /**
- * "Ctrl+F" for an action the shell bound, `null` for one it did not.
+ * "Ctrl+F" for an action the shell bound, `null` for one it did not — and whether the shell wants
+ * a hover tooltip on every icon-only control, bound or not.
  *
- * The default answers `null` for everything, which is Android: a phone has no keyboard to hint
- * at, so every tooltip and key chip below simply is not drawn there — the same "Android leaves it
- * at its default" arrangement [RowInteractions] and [LocalRowSelection] use (ADR 0003, decision 3).
+ * The default answers `null` for everything and draws no label tooltips, which is Android: a phone
+ * has no keyboard to hint at and no pointer to hover with, so every tooltip and key chip below
+ * simply is not drawn there — the same "Android leaves it at its default" arrangement
+ * [RowInteractions] and [LocalRowSelection] use (ADR 0003, decision 3).
  */
-fun interface ShortcutHints {
+interface ShortcutHints {
     fun keysFor(action: HintedAction): String?
+
+    /**
+     * Whether a control with no keys still gets a tooltip naming it. A pointer user has no other
+     * way to learn what an icon-only button does; a touch user would have to long-press for it,
+     * which the phone build has never asked of anyone.
+     */
+    val labelsEveryControl: Boolean get() = false
 }
 
-val LocalShortcutHints = staticCompositionLocalOf { ShortcutHints { null } }
+/** The Android default: no keys, no tooltips. */
+private object NoShortcutHints : ShortcutHints {
+    override fun keysFor(action: HintedAction): String? = null
+}
+
+val LocalShortcutHints = staticCompositionLocalOf<ShortcutHints> { NoShortcutHints }
+
+/** What a hover tooltip over a control says: its name, and the keys that reach it if any. */
+data class ControlTooltip(val label: String, val keys: String?)
+
+/**
+ * The tooltip [ShortcutTooltip] draws for a control named [label] reachable by [keys], or `null`
+ * for none. Keys always earn one; a bare label only where the shell [labels every
+ * control][ShortcutHints.labelsEveryControl], and never a blank one — an icon with nothing to say
+ * would hover an empty bubble.
+ */
+fun ShortcutHints.tooltipFor(label: String, keys: String?): ControlTooltip? = when {
+    keys != null -> ControlTooltip(label, keys)
+    labelsEveryControl && label.isNotBlank() -> ControlTooltip(label, null)
+    else -> null
+}
 
 /** The keys bound to [action] in this shell, or `null`. */
 @Composable
@@ -63,17 +93,28 @@ fun ShortcutTooltip(label: String, action: HintedAction, content: @Composable ()
     ShortcutTooltip(label = label, keys = shortcutKeys(action), content = content)
 
 /**
+ * A hover tooltip naming an icon-only control that no key reaches — the same bubble
+ * [ShortcutTooltip] draws, without the keys. On Android it draws [content] and nothing else.
+ */
+@Composable
+fun LabelTooltip(label: String, content: @Composable () -> Unit) =
+    ShortcutTooltip(label = label, keys = null, content = content)
+
+/**
  * A hover tooltip naming a control and the keys that do the same thing — "Search  Ctrl+F".
  *
- * Where [keys] is `null` this draws [content] and nothing else, so a screen can wrap every button
- * unconditionally and Android, which binds nothing, is left exactly as it was. Icon-only header
- * buttons are where this matters most: they carry no visible label at all, and hovering is how a
- * pointer user finds out both what one does and that a key does it faster.
+ * Which bubble is drawn is [tooltipFor]'s answer: with [keys], the name and the keys; without, the
+ * name alone where the shell labels every control (the desktop) and nothing at all where it does
+ * not (Android), so a screen can wrap every button unconditionally and Android is left exactly as
+ * it was. Icon-only header buttons are where this matters most: they carry no visible label at
+ * all, and hovering is how a pointer user finds out both what one does and that a key does it
+ * faster.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutTooltip(label: String, keys: String?, content: @Composable () -> Unit) {
-    if (keys == null) {
+    val tooltip = LocalShortcutHints.current.tooltipFor(label, keys)
+    if (tooltip == null) {
         content()
         return
     }
@@ -85,12 +126,14 @@ fun ShortcutTooltip(label: String, keys: String?, content: @Composable () -> Uni
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label)
-                    Text(
-                        text = keys,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = LocalContentColor.current.copy(alpha = 0.7f),
-                    )
+                    Text(tooltip.label)
+                    tooltip.keys?.let { keys ->
+                        Text(
+                            text = keys,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LocalContentColor.current.copy(alpha = 0.7f),
+                        )
+                    }
                 }
             }
         },

@@ -32,7 +32,10 @@ import de.andi1984.cadence.domain.model.Tag
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
+import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ScreenHeader
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.TagChip
 import de.andi1984.cadence.ui.dnd.DragPayload
 import de.andi1984.cadence.ui.dnd.DropCaret
@@ -81,16 +84,20 @@ fun TagsScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                IconButton(onClick = onBack) {
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                }
             }
             ScreenHeader(
                 title = stringResource(Res.string.tags_title),
                 subtitle = stringResource(Res.string.tags_subtitle),
                 modifier = Modifier.weight(1f),
             ) {
-                IconButton(onClick = { editing = TagDialogState.Create }) {
-                    Icon(AppIcons.Add, contentDescription = stringResource(Res.string.tags_new))
+                LabelTooltip(stringResource(Res.string.tags_new)) {
+                    IconButton(onClick = { editing = TagDialogState.Create }) {
+                        Icon(AppIcons.Add, contentDescription = stringResource(Res.string.tags_new))
+                    }
                 }
             }
         }
@@ -218,11 +225,13 @@ private fun TagRow(
             modifier = Modifier.weight(1f),
         )
         Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(
-                    AppIcons.MoreVert,
-                    contentDescription = stringResource(Res.string.tags_actions, tag.name),
-                )
+            LabelTooltip(stringResource(Res.string.tags_actions, tag.name)) {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        AppIcons.MoreVert,
+                        contentDescription = stringResource(Res.string.tags_actions, tag.name),
+                    )
+                }
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(

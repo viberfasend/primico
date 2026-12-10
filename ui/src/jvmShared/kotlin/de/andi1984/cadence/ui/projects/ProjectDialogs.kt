@@ -51,6 +51,7 @@ import de.andi1984.cadence.domain.model.Section
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.CadenceChip
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.parseColor
 
 /** Which project dialog is on screen, if any. */
@@ -298,11 +299,13 @@ fun SectionMenu(
     var open by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        IconButton(onClick = { open = true }) {
-            Icon(
-                imageVector = AppIcons.MoreVert,
-                contentDescription = stringResource(Res.string.sections_actions, section.name),
-            )
+        LabelTooltip(stringResource(Res.string.sections_actions, section.name)) {
+            IconButton(onClick = { open = true }) {
+                Icon(
+                    imageVector = AppIcons.MoreVert,
+                    contentDescription = stringResource(Res.string.sections_actions, section.name),
+                )
+            }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -350,11 +353,13 @@ fun ProjectMenu(
     var open by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        IconButton(onClick = { open = true }) {
-            Icon(
-                imageVector = AppIcons.MoreVert,
-                contentDescription = stringResource(Res.string.projects_actions, project.name),
-            )
+        LabelTooltip(stringResource(Res.string.projects_actions, project.name)) {
+            IconButton(onClick = { open = true }) {
+                Icon(
+                    imageVector = AppIcons.MoreVert,
+                    contentDescription = stringResource(Res.string.projects_actions, project.name),
+                )
+            }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -598,6 +603,16 @@ private fun ProjectKindPicker(kind: ProjectKind, onKindChange: (ProjectKind) -> 
 /** A 28dp dot in a 48dp target, named so the choice never rests on colour alone. */
 @Composable
 private fun ColorSwatchButton(
+    colorHex: String,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    LabelTooltip(label) { ColorSwatchTarget(colorHex, label, selected, onClick) }
+}
+
+@Composable
+private fun ColorSwatchTarget(
     colorHex: String,
     label: String,
     selected: Boolean,

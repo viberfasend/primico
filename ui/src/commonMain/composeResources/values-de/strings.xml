@@ -7,6 +7,8 @@
     <string name="nav_inbox">Eingang</string>
     <string name="nav_projects">Projekte</string>
     <string name="nav_calendar">Kalender</string>
+    <string name="calendar_previous_month">Vorheriger Monat</string>
+    <string name="calendar_next_month">Nächster Monat</string>
     <string name="nav_add_task">Aufgabe</string>
 
     <!-- ── Gemeinsame Aktionen ─────────────────────────────────────────────────────── -->
@@ -296,6 +298,7 @@
         <item quantity="other">%1$d Erinnerungen</item>
     </plurals>
     <string name="reminder_editor_title">Erinnerung</string>
+    <string name="reminder_remove">Erinnerung entfernen</string>
     <string name="reminder_editor_kind">Art</string>
     <string name="reminder_kind_before_due_time">Vor der Fälligkeitszeit</string>
     <string name="reminder_kind_days_before_due">Tage vor dem Fälligkeitsdatum</string>

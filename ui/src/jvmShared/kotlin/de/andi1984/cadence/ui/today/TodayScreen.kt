@@ -43,6 +43,7 @@ import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.quickAddHint
 import de.andi1984.cadence.ui.components.TaskListHeader
@@ -95,11 +96,13 @@ fun TodayScreen(
                 }
             }
             Column {
-                IconButton(onClick = { sortMenuOpen = true }) {
-                    Icon(
-                        AppIcons.Sort,
-                        contentDescription = stringResource(Res.string.action_sort_and_settings),
-                    )
+                LabelTooltip(stringResource(Res.string.action_sort_and_settings)) {
+                    IconButton(onClick = { sortMenuOpen = true }) {
+                        Icon(
+                            AppIcons.Sort,
+                            contentDescription = stringResource(Res.string.action_sort_and_settings),
+                        )
+                    }
                 }
                 DropdownMenu(
                     expanded = sortMenuOpen,

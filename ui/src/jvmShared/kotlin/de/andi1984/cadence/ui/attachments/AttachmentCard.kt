@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind
 import de.andi1984.cadence.ui.components.AppIcons
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.format.formatFileSize
 import de.andi1984.cadence.ui.platform.AttachmentFilePicker
 import de.andi1984.cadence.ui.platform.PickedFile
@@ -214,13 +215,15 @@ private fun AttachmentRow(
                 Text(stringResource(Res.string.attachments_locate))
             }
         }
-        IconButton(onClick = onRemove) {
-            Icon(
-                imageVector = AppIcons.Close,
-                contentDescription = stringResource(Res.string.attachments_remove),
-                tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
+        LabelTooltip(stringResource(Res.string.attachments_remove)) {
+            IconButton(onClick = onRemove) {
+                Icon(
+                    imageVector = AppIcons.Close,
+                    contentDescription = stringResource(Res.string.attachments_remove),
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }

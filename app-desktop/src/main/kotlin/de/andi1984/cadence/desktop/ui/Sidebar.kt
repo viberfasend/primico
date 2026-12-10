@@ -49,6 +49,7 @@ import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.CadenceContextMenu
 import de.andi1984.cadence.ui.components.ProjectContextMenuItems
 import de.andi1984.cadence.ui.components.GiftListMark
+import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.dnd.DragPayload
 import de.andi1984.cadence.ui.dnd.DropCaret
@@ -197,12 +198,14 @@ fun CadenceSidebar(
                                 text = stringResource(Res.string.projects_section),
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(onClick = { onNewProject(null) }, modifier = Modifier.size(28.dp)) {
-                                Icon(
-                                    AppIcons.Add,
-                                    contentDescription = stringResource(Res.string.projects_new),
-                                    modifier = Modifier.size(18.dp),
-                                )
+                            LabelTooltip(stringResource(Res.string.projects_new)) {
+                                IconButton(onClick = { onNewProject(null) }, modifier = Modifier.size(28.dp)) {
+                                    Icon(
+                                        AppIcons.Add,
+                                        contentDescription = stringResource(Res.string.projects_new),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -576,22 +579,26 @@ private fun ProjectSidebarRow(
                 .dragSourceAlpha(project.id),
             leading = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .clickable(enabled = foldable, onClick = onFold),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (foldable) {
-                            Icon(
-                                imageVector = if (folded) AppIcons.ChevronRight else AppIcons.ExpandMore,
-                                contentDescription = stringResource(
-                                    if (folded) Res.string.action_expand else Res.string.action_collapse,
-                                ),
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                    val foldLabel = stringResource(
+                        if (folded) Res.string.action_expand else Res.string.action_collapse,
+                    )
+                    // A project with no subprojects draws no chevron, so it gets no tooltip either.
+                    LabelTooltip(if (foldable) foldLabel else "") {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = foldable, onClick = onFold),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (foldable) {
+                                Icon(
+                                    imageVector = if (folded) AppIcons.ChevronRight else AppIcons.ExpandMore,
+                                    contentDescription = foldLabel,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.width(4.dp))

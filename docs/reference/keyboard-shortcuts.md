@@ -33,7 +33,7 @@ Besides the cheat sheet, every place below reads its keys from the same table th
 
 | Where | What |
 |---|---|
-| Icon buttons — sidebar header and rail, Search on Today, Settings on Projects, the refresh button | Hover tooltip: the button's name and its keys |
+| Icon buttons — sidebar header and rail, Search on Today and Calendar, Settings on Projects and Calendar, every Back button, the refresh button | Hover tooltip: the button's name and its keys |
 | Command palette | The keys beside each command that has them |
 | Task row right-click menu | The selected-row key beside Open, Mark done, Delete and the four due-date items |
 | Empty Today and Inbox | "Press Ctrl+N to add a task." |
@@ -41,7 +41,8 @@ Besides the cheat sheet, every place below reads its keys from the same table th
 
 The controls in `:ui` ask through `LocalShortcutHints`
 ([`ShortcutHints.kt`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/components/ShortcutHints.kt));
-Android provides none, so none of these are drawn there.
+Android provides none, so none of these are drawn there. Every other icon-only control on the
+desktop still gets a hover tooltip with its name alone.
 
 ### Global
 

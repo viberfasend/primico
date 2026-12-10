@@ -31,7 +31,9 @@ import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.statistics
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
+import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.ScreenHeader
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
@@ -88,8 +90,10 @@ fun StatsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                    IconButton(onClick = onBack) {
+                        Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                    }
                 }
             }
             ScreenHeader(

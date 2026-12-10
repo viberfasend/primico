@@ -95,6 +95,16 @@ class ShortcutsTest {
     }
 
     @Test
+    fun `the desktop labels every icon-only control, bound to a key or not`() {
+        assertTrue(DesktopShortcutHints.labelsEveryControl)
+    }
+
+    @Test
+    fun `a back button is hinted with the keys the navigator goes back on`() {
+        assertEquals(keysFor(ShortcutAction.Back), DesktopShortcutHints.keysFor(HintedAction.Back))
+    }
+
+    @Test
     fun `a hint is written exactly as the cheat sheet writes it`() {
         val quickAdd = CADENCE_SHORTCUTS.first { it.action == ShortcutAction.QuickAdd }
         assertEquals(quickAdd.combination(), DesktopShortcutHints.keysFor(HintedAction.QuickAdd))

@@ -45,6 +45,9 @@ import de.andi1984.cadence.data.sync.SyncStatus
 import de.andi1984.cadence.ui.CadenceUiState
 import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.CadenceChip
+import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.defaultGiftSites
@@ -108,8 +111,10 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                IconButton(onClick = onBack) {
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                }
             }
             Text(
                 text = stringResource(Res.string.settings_title),
@@ -814,11 +819,13 @@ private fun WeeklyGoalSettings(
             color = MaterialTheme.colorScheme.surface,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = { onPointsChange(stepWeeklyGoal(points, up = false)) },
-                    enabled = points > range.first,
-                ) {
-                    Icon(AppIcons.Remove, contentDescription = stringResource(Res.string.settings_weekly_goal_decrease))
+                LabelTooltip(stringResource(Res.string.settings_weekly_goal_decrease)) {
+                    IconButton(
+                        onClick = { onPointsChange(stepWeeklyGoal(points, up = false)) },
+                        enabled = points > range.first,
+                    ) {
+                        Icon(AppIcons.Remove, contentDescription = stringResource(Res.string.settings_weekly_goal_decrease))
+                    }
                 }
                 Text(
                     text = points.toString(),
@@ -829,11 +836,13 @@ private fun WeeklyGoalSettings(
                         .widthIn(min = 32.dp)
                         .semantics { contentDescription = valueDescription },
                 )
-                IconButton(
-                    onClick = { onPointsChange(stepWeeklyGoal(points, up = true)) },
-                    enabled = points < range.last,
-                ) {
-                    Icon(AppIcons.Add, contentDescription = stringResource(Res.string.settings_weekly_goal_increase))
+                LabelTooltip(stringResource(Res.string.settings_weekly_goal_increase)) {
+                    IconButton(
+                        onClick = { onPointsChange(stepWeeklyGoal(points, up = true)) },
+                        enabled = points < range.last,
+                    ) {
+                        Icon(AppIcons.Add, contentDescription = stringResource(Res.string.settings_weekly_goal_increase))
+                    }
                 }
             }
         }

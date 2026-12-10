@@ -88,6 +88,9 @@ import de.andi1984.cadence.ui.platform.PickedFile
 import de.andi1984.cadence.ui.recurrence.RecurrenceSheet
 import de.andi1984.cadence.ui.theme.LocalCadenceColors
 import de.andi1984.cadence.domain.parse.QuickAddLexicon
+import de.andi1984.cadence.ui.components.HintedAction
+import de.andi1984.cadence.ui.components.LabelTooltip
+import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchCard
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
@@ -168,16 +171,22 @@ fun TaskDetailScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) {
-                Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+            ShortcutTooltip(stringResource(Res.string.action_back), HintedAction.Back) {
+                IconButton(onClick = onBack) {
+                    Icon(AppIcons.ArrowBack, contentDescription = stringResource(Res.string.action_back))
+                }
             }
             Spacer(modifier = Modifier.weight(1f))
-            IconButton(onClick = { onDelete(task) }) {
-                Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.task_delete))
+            LabelTooltip(stringResource(Res.string.task_delete)) {
+                IconButton(onClick = { onDelete(task) }) {
+                    Icon(AppIcons.Delete, contentDescription = stringResource(Res.string.task_delete))
+                }
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(AppIcons.MoreVert, contentDescription = stringResource(Res.string.action_more))
+                LabelTooltip(stringResource(Res.string.action_more)) {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(AppIcons.MoreVert, contentDescription = stringResource(Res.string.action_more))
+                    }
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
@@ -511,13 +520,15 @@ fun TaskDetailScreen(
                             color = scheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = { onRemoveReminder(task, reminder) }) {
-                            Icon(
-                                imageVector = AppIcons.Close,
-                                contentDescription = stringResource(Res.string.subtasks_remove),
-                                tint = scheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
-                            )
+                        LabelTooltip(stringResource(Res.string.reminder_remove)) {
+                            IconButton(onClick = { onRemoveReminder(task, reminder) }) {
+                                Icon(
+                                    imageVector = AppIcons.Close,
+                                    contentDescription = stringResource(Res.string.reminder_remove),
+                                    tint = scheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -616,19 +627,22 @@ fun TaskDetailScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .border(1.dp, scheme.outline, RoundedCornerShape(18.dp))
-                    .clickable { onSnooze(task) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = AppIcons.Snooze,
-                    contentDescription = stringResource(Res.string.task_snooze),
-                    tint = scheme.onSurfaceVariant,
-                )
+            val snoozeLabel = stringResource(Res.string.task_snooze)
+            LabelTooltip(snoozeLabel) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .border(1.dp, scheme.outline, RoundedCornerShape(18.dp))
+                        .clickable { onSnooze(task) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Snooze,
+                        contentDescription = snoozeLabel,
+                        tint = scheme.onSurfaceVariant,
+                    )
+                }
             }
             Row(
                 modifier = Modifier
@@ -859,13 +873,15 @@ private fun SubtaskCard(
                         attachmentCount = attachmentCount(subtask.id),
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = { onDelete(subtask) }) {
-                        Icon(
-                            imageVector = AppIcons.Close,
-                            contentDescription = stringResource(Res.string.subtasks_remove),
-                            tint = scheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
+                    LabelTooltip(stringResource(Res.string.subtasks_remove)) {
+                        IconButton(onClick = { onDelete(subtask) }) {
+                            Icon(
+                                imageVector = AppIcons.Close,
+                                contentDescription = stringResource(Res.string.subtasks_remove),
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }

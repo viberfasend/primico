@@ -166,6 +166,10 @@ fun UpcomingScreen(
                             parentTitle = state.parentOf(item.task)?.title,
                             subtaskProgress = state.subtaskProgress(item.task.id),
                             attachmentCount = state.attachmentCount(item.task.id),
+                            // See the same line in `ProjectDetailScreen`: a row settles rather
+                            // than jumping, so a task re-dated to another day slides out of its
+                            // band instead of vanishing from it.
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }

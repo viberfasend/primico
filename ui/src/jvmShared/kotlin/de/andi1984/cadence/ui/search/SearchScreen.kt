@@ -116,6 +116,9 @@ fun SearchScreen(
                     attachmentCount = state.attachmentCount(task.id),
                     // For subtasks in search, show the parent context more prominently
                     showProject = parentTask != null, // Always show project for subtasks
+                    // See the same line in `ProjectDetailScreen`: a result settles rather than
+                    // jumping when the query narrows the list under it.
+                    modifier = Modifier.animateItem(),
                 )
             }
         }

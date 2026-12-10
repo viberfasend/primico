@@ -200,6 +200,8 @@ fun ProjectsScreen(
                             collapsed = isCollapsed,
                             onToggleExpand = { collapsed[node.project.id] = !isCollapsed },
                             onClick = { onProjectClick(node.project) },
+                            // See the same line in `ProjectDetailScreen`: a reorder settles.
+                            modifier = Modifier.animateItem(),
                             menu = {
                                 ProjectMenu(
                                     project = node.project,
@@ -223,6 +225,7 @@ fun ProjectsScreen(
                                 count = childTasks.count { !it.isDone },
                                 overdue = childTasks.count { it.isOverdue(today) },
                                 onClick = { onProjectClick(child) },
+                                modifier = Modifier.animateItem(),
                                 menu = {
                                     ProjectMenu(
                                         project = child,
@@ -370,10 +373,11 @@ private fun ProjectRow(
     collapsed: Boolean,
     onToggleExpand: () -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     menu: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val compact = maxWidth < COMPACT_ROW_WIDTH
         Row(
             modifier = Modifier
@@ -465,10 +469,11 @@ private fun SubprojectRow(
     count: Int,
     overdue: Int,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     menu: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val compact = maxWidth < COMPACT_ROW_WIDTH
         Row(
             modifier = Modifier

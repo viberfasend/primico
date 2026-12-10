@@ -96,6 +96,7 @@ All under [`ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/`](../../ui/src/jvmSh
 | `ui.dnd` | `DragModel.kt` (what a drop means, pure) and `DragAndDrop.kt` (gesture, ghost, highlight) |
 | `ui.format` | Every formatter that produces prose: `DateLabels`, `PriorityLabels`, `RecurrenceLabels`, `SyncLabels`, `BackupLabels`, `DiagnosticLabels` |
 | `ui.inbox` | `InboxScreen`, `TriageScreen` |
+| `ui.nav` | `CadenceNavigator.kt` (`Route`, `CadenceNavigator`, `PaneHandover`) and `WindowWidthClass` — the back/forward stacks, the detail pane and the one two-pane threshold, shared by both shells ([ADR 0011](../adr/0011-adaptive-shell.md)) |
 | `ui.palette` | `CommandPaletteModel.kt` — the palette's scoring, pure |
 | `ui.platform` | `Ports.kt` — `ReminderScheduler`, `BackupGateway`, `BackupFilePicker`, `AttachmentFilePicker`, `AttachmentOpener`, `BackupTarget`, `AppInfo`, `PickedFile` |
 | `ui.projects` | `ProjectsScreen`, `ProjectDetailScreen`, `ProjectDialogs` |
@@ -124,13 +125,13 @@ and `values-de/strings.xml`. See [Localise the app](../how-to/localise.md).
 | | `.data.settings` | `SharedPrefsSettingsStore` |
 | | `.reminders` | `AlarmReminderScheduler`, `ReminderReceiver`, `BootReceiver`, `ReminderRequestCodes` |
 | | `.sync` | `SyncWorker` (WorkManager) |
-| | `.ui` | `CadenceApp` (NavHost, bottom bar), `CadenceViewModelHost` |
+| | `.ui` | `CadenceApp` (NavHost, bottom bar, the detail pane on an expanded window), `CadenceViewModelHost` |
 | | `.ui.attachments`, `.ui.backup` | SAF file pickers |
 | | `.widget` | Glance home-screen widgets — rules in [`app-android/CLAUDE.md`](../../app-android/CLAUDE.md) |
 | `:app-desktop` | `de.andi1984.cadence.desktop` | `Main.kt` (`main()`, window, key dispatch), `AppContainer` |
 | | `.desktop.data` | `DesktopSettingsStore`, `DesktopWorkspaceStore`, `DesktopReminderScheduler`, `DesktopBackupIo`, `DesktopBackupFilePicker`, `DesktopAttachments.kt` |
 | | `.desktop.platform` | `PlatformDirs` |
-| | `.desktop.ui` | `CadenceDesktopApp`, `Navigation.kt` (`Route`, `DesktopNavigator`), `Sidebar`, `CommandPaletteDialog`, `Shortcuts.kt`, `ShortcutSheet`, `TrayMenu` |
+| | `.desktop.ui` | `CadenceDesktopApp`, `Navigation.kt` (`TrackPaneWidth`, the binding to `:ui`'s `CadenceNavigator`), `Sidebar`, `CommandPaletteDialog`, `Shortcuts.kt`, `ShortcutSheet`, `TrayMenu` |
 
 ## Related
 

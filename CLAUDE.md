@@ -111,8 +111,7 @@ would need the Compose test runtime, and none of the rules worth pinning live in
 write leaves the caller's thread and still lands the newest value),
 `DesktopWorkspaceStore` (the same, plus the clamps: a sidebar width outside its range, a window
 position from a monitor that is gone), `DesktopReminderScheduler` (fires once per due task, and
-forgets what the reconcile stops listing), `DesktopNavigator` (the back/forward stacks, and
-what happens to an open detail pane when the window is resized across the two-pane threshold) and
+forgets what the reconcile stops listing) and
 `resolveAppVersion` (the version Settings shows: the one compiled in by `generateDesktopBuildConfig`
 from `CADENCE_VERSION_NAME`, or `0.0.0-dev` for a `:app-desktop:run` from source) —
 the classes there with no Compose in them.
@@ -231,19 +230,30 @@ JSON settings file, a tray icon) goes in the shell's `AppContainer`. `:ui`'s
 over a `CadenceCore` plus a `ViewModelAdapters` of the four platform ports, so the
 seven-argument `CadenceViewModel` constructor is written once rather than once per shell.
 
-**Navigation** lives entirely in each shell — the part of the UI that does *not* move.
-`:app-android`'s `ui/CadenceApp.kt` uses `androidx.navigation.compose`: route constants in
-`Routes`, one `NavHost`, bottom bar + FAB shown only on the four top-level destinations.
-`:app-desktop`'s `ui/Navigation.kt` does not depend on that Android-only artifact: a
-`DesktopNavigator` holds a back stack, a **forward** stack (`Alt`+`←`/`→`, which `NavHost` never
-gave us) and the detail pane's occupant. Both shells call the same screen composables with the
-same callbacks; only the chrome around them and how a route is stored differ. Quick-add is a sheet
-driven by composable state on both, not a route.
+**Navigation intent is shared; route storage stays in each shell** (ADR 0011). `:ui`'s
+`nav/CadenceNavigator` holds a back stack, a **forward** stack (`Alt`+`←`/`→`, which `NavHost`
+never gave us), the detail pane's occupant and the resize rule; `Route` is the shared vocabulary,
+and `nav/WindowWidthClass` holds the **one** two-pane threshold — the expanded width class,
+840dp, measured against the width the panes would share. `CadenceNavigatorTest` (in
+`jvmSharedTest`) pins all of it. `:app-desktop` drives the navigator *whole* — it has no
+navigation library — and its `ui/Navigation.kt` is only the binding that reports the width beside
+the sidebar. `:app-android`'s `ui/CadenceApp.kt` keeps `androidx.navigation.compose` — route
+constants in `Routes`, one `NavHost`, bottom bar + FAB shown only on the top-level destinations,
+at every width — and drives the navigator **pane-only**: the `NavHost` owns every destination and
+the system back gesture, the navigator owns the detail pane and nothing else. On an expanded
+window a detail (`openDetail`) opens beside the list; any other navigation (`push`, a bottom-bar
+tap) closes the pane; a `BackHandler` composed after the `NavHost` is enabled exactly while the
+pane holds something (`paneOwnsBack`). Never let the navigator grow a stack of its own on Android —
+the two would disagree about what "back" means. Crossing the threshold on a rotated tablet or an
+unfolded foldable goes through `onHostedWidthChanged`, which hands the open detail to the
+`NavHost` (push) or takes one off it (pop), and the navigator is `rememberSaveable` so a rotation
+does not drop the pane. Both shells call the same screen composables with the same callbacks.
+Quick-add is a sheet driven by composable state on both, not a route.
 
 The desktop chrome is a **sidebar** (`ui/Sidebar.kt`) rather than a rail: the views plus the whole
 project tree and the tag list, resizable, foldable, and a drop target on every row — a task
-dropped on a tag row is labelled with it. At 1000dp and up the window
-draws **two panes** and a detail route fills the second one instead of pushing; below that it
+dropped on a tag row is labelled with it. When the area beside the sidebar is expanded
+(840dp and up) the window draws **two panes** and a detail route fills the second one instead of pushing; below that it
 pushes as before, and resizing across the threshold moves an open detail between the two rather
 than dropping it (ADR 0003, decision 7). Everything ADR 0001 §8 left for later — the detail pane,
 the command palette (`Ctrl`/`Cmd`+`K`) — landed with ADR 0003, and so did the desktop *language*

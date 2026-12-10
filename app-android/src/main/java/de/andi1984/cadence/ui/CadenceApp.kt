@@ -1,8 +1,13 @@
 package de.andi1984.cadence.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -14,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.runtime.Composable
@@ -22,9 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -46,7 +54,12 @@ import de.andi1984.cadence.ui.components.UndoSnackbar
 import de.andi1984.cadence.ui.calendar.MonthGridScreen
 import de.andi1984.cadence.ui.stats.StatsScreen
 import de.andi1984.cadence.ui.detail.TaskDetailScreen
+import de.andi1984.cadence.ui.nav.CadenceNavigator
+import de.andi1984.cadence.ui.nav.PaneHandover
+import de.andi1984.cadence.ui.nav.Route
+import de.andi1984.cadence.ui.nav.WindowWidthClass
 import de.andi1984.cadence.ui.platform.AppInfo
+import de.andi1984.cadence.ui.platform.AttachmentFilePicker
 import de.andi1984.cadence.ui.inbox.InboxScreen
 import de.andi1984.cadence.ui.inbox.TriageScreen
 import de.andi1984.cadence.ui.projects.ProjectDetailScreen
@@ -99,6 +112,31 @@ private fun NavHostController.popOrHome() {
     if (!popBackStack()) navigate(Routes.TODAY)
 }
 
+/** The `NavHost` spelling of a shared [Route] — the one translation between the two vocabularies. */
+private fun Route.navRoute(): String = when (this) {
+    Route.Today -> Routes.TODAY
+    Route.Upcoming -> Routes.UPCOMING
+    Route.Inbox -> Routes.INBOX
+    Route.Projects -> Routes.PROJECTS
+    Route.Calendar -> Routes.CALENDAR
+    Route.Stats -> Routes.STATS
+    Route.Search -> Routes.SEARCH
+    Route.Settings -> Routes.SETTINGS
+    Route.Triage -> Routes.TRIAGE
+    Route.Tags -> Routes.TAGS
+    is Route.TaskDetail -> Routes.task(taskId)
+    is Route.ProjectDetail -> Routes.project(projectId)
+    is Route.TagDetail -> Routes.tag(tagId)
+}
+
+/** The detail route a back-stack entry shows, or null — only details can move into the pane. */
+private fun NavBackStackEntry.detailRoute(): Route? = when (destination.route) {
+    Routes.TASK -> arguments?.getString("taskId")?.let(Route::TaskDetail)
+    Routes.PROJECT -> arguments?.getString("projectId")?.let(Route::ProjectDetail)
+    Routes.TAG -> arguments?.getString("tagId")?.let(Route::TagDetail)
+    else -> null
+}
+
 private data class BottomDestination(
     val route: String,
     val label: StringResource,
@@ -131,6 +169,29 @@ fun CadenceApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // `:ui`'s navigator, driven pane-only (ADR 0011): the `NavHost` keeps every destination and
+    // the system back gesture; the navigator is the source of truth for the detail pane alone.
+    // Saveable, because rotating a tablet is the very resize the pane rule exists for.
+    val navigator = rememberSaveable(saver = CadenceNavigator.Saver) { CadenceNavigator() }
+    // A detail opens beside the list on an expanded window and over it otherwise.
+    val openDetail: (Route) -> Unit = { route ->
+        if (!navigator.openInPane(route)) navController.navigate(route.navRoute())
+    }
+    // Every other destination replaces what the list side shows, and the pane beside it closes —
+    // a task left open next to Settings would belong to neither.
+    val push: (String) -> Unit = { route ->
+        navigator.closePane()
+        navController.navigate(route)
+    }
+    // A list-side screen's own back arrow means what the system gesture means: the pane first,
+    // then the NavHost — the same order the desktop's `back()` keeps.
+    fun listBack(orHome: Boolean) {
+        when {
+            navigator.paneOwnsBack -> navigator.closePane()
+            orHome -> navController.popOrHome()
+            else -> navController.popBackStack()
+        }
+    }
     // Recomputed at midnight rather than captured once (#115): this was `remember { LocalDate.now() }`
     // and never changed again, so an app left open (or merely backgrounded with the process
     // alive — no Activity recreation) past midnight kept drawing yesterday.
@@ -166,7 +227,7 @@ fun CadenceApp(
     val syncControls = remember(viewModel, navController) {
         SyncControls(
             onRefresh = { viewModel.syncNow() },
-            onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+            onOpenSettings = { push(Routes.SETTINGS) },
             pullToRefresh = true,
         )
     }
@@ -214,6 +275,7 @@ fun CadenceApp(
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
+                                navigator.closePane()
                                 navController.navigate(destination.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -256,18 +318,47 @@ fun CadenceApp(
             }
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        // The whole window is what the two panes would share here — there is no sidebar — so it
+        // is what `:ui` classifies, against the same constant the desktop reads. The bottom bar
+        // and the FAB stay at every width (#48): a rail would be a second layout to keep.
+        val contentWidth = maxWidth
+        val twoPane = WindowWidthClass.of(contentWidth).showsTwoPanes
+        LaunchedEffect(twoPane) {
+            // ADR 0003 decision 7 on a rotated tablet or an unfolded foldable: an open detail
+            // moves between the pane and the NavHost rather than vanishing. The controller is read
+            // directly — the state-backed entry above may not have caught up on the first frame.
+            val handover = navigator.onHostedWidthChanged(
+                enabled = twoPane,
+                hostTop = navController.currentBackStackEntry?.detailRoute(),
+                hostCanPop = navController.previousBackStackEntry != null,
+            )
+            when (handover) {
+                PaneHandover.None -> Unit
+                is PaneHandover.PushToHost -> navController.navigate(handover.route.navRoute())
+                is PaneHandover.PopFromHost -> navController.popBackStack()
+            }
+        }
+        val paneRoute = navigator.detail
+        Row(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = if (paneRoute != null) {
+                Modifier.width(contentWidth * WindowWidthClass.LIST_PANE_FRACTION).fillMaxHeight()
+            } else {
+                Modifier.fillMaxSize()
+            },
+        ) {
             NavHost(navController = navController, startDestination = startDestination) {
                 composable(Routes.TODAY) {
                     TodayScreen(
                         state = state,
                         today = today,
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
+                        onTaskClick = { openDetail(Route.TaskDetail(it.id)) },
                         onToggle = viewModel::toggleTask,
                         onRescheduleAll = viewModel::rescheduleOverdue,
                         onSortChange = viewModel::setSortMode,
-                        onSearch = { navController.navigate(Routes.SEARCH) },
-                        onSettings = { navController.navigate(Routes.SETTINGS) },
+                        onSearch = { push(Routes.SEARCH) },
+                        onSettings = { push(Routes.SETTINGS) },
                         syncControls = syncControls,
                     )
                 }
@@ -275,7 +366,7 @@ fun CadenceApp(
                     UpcomingScreen(
                         state = state,
                         today = today,
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
+                        onTaskClick = { openDetail(Route.TaskDetail(it.id)) },
                         onToggle = viewModel::toggleTask,
                         syncControls = syncControls,
                     )
@@ -284,11 +375,11 @@ fun CadenceApp(
                     MonthGridScreen(
                         state = state,
                         today = today,
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
+                        onTaskClick = { openDetail(Route.TaskDetail(it.id)) },
                         onDayClick = { date ->
                             // Open the day's list - for now, navigate to Upcoming with the date
                             // In the future, we could have a dedicated day list screen
-                            navController.navigate(Routes.UPCOMING)
+                            push(Routes.UPCOMING)
                         },
                         onToggle = viewModel::toggleTask,
                         onReschedule = { taskIds, date ->
@@ -299,8 +390,8 @@ fun CadenceApp(
                             }
                         },
                         onSortChange = viewModel::setSortMode,
-                        onSearch = { navController.navigate(Routes.SEARCH) },
-                        onSettings = { navController.navigate(Routes.SETTINGS) },
+                        onSearch = { push(Routes.SEARCH) },
+                        onSettings = { push(Routes.SETTINGS) },
                         onPreviousMonth = {},
                         onNextMonth = {},
                         syncControls = syncControls,
@@ -310,9 +401,9 @@ fun CadenceApp(
                     InboxScreen(
                         state = state,
                         today = today,
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
+                        onTaskClick = { openDetail(Route.TaskDetail(it.id)) },
                         onToggle = viewModel::toggleTask,
-                        onTriage = { navController.navigate(Routes.TRIAGE) },
+                        onTriage = { push(Routes.TRIAGE) },
                         onDeleteCompleted = viewModel::deleteCompletedInboxTasks,
                         syncControls = syncControls,
                     )
@@ -321,15 +412,15 @@ fun CadenceApp(
                     ProjectsScreen(
                         state = state,
                         today = today,
-                        onProjectClick = { navController.navigate(Routes.project(it.id)) },
-                        onInbox = { navController.navigate(Routes.INBOX) },
-                        onToday = { navController.navigate(Routes.TODAY) },
+                        onProjectClick = { openDetail(Route.ProjectDetail(it.id)) },
+                        onInbox = { push(Routes.INBOX) },
+                        onToday = { push(Routes.TODAY) },
                         onCreateProject = viewModel::addProject,
                         onEditProject = viewModel::editProject,
                         onDeleteProject = viewModel::deleteProject,
-                        onTags = { navController.navigate(Routes.TAGS) },
-                        onStatistics = { navController.navigate(Routes.STATS) },
-                        onSettings = { navController.navigate(Routes.SETTINGS) },
+                        onTags = { push(Routes.TAGS) },
+                        onStatistics = { push(Routes.STATS) },
+                        onSettings = { push(Routes.SETTINGS) },
                         syncControls = syncControls,
                     )
                 }
@@ -337,14 +428,14 @@ fun CadenceApp(
                     StatsScreen(
                         state = state,
                         today = today,
-                        onBack = { navController.popBackStack() },
+                        onBack = { listBack(orHome = false) },
                     )
                 }
                 composable(Routes.TAGS) {
                     TagsScreen(
                         state = state,
-                        onBack = { navController.popBackStack() },
-                        onTagClick = { navController.navigate(Routes.tag(it.id)) },
+                        onBack = { listBack(orHome = false) },
+                        onTagClick = { openDetail(Route.TagDetail(it.id)) },
                         onCreateTag = viewModel::addTag,
                         onEditTag = viewModel::editTag,
                         onDeleteTag = viewModel::deleteTag,
@@ -352,21 +443,21 @@ fun CadenceApp(
                     )
                 }
                 composable(Routes.TAG) { entry ->
-                    TagDetailScreen(
+                    TagDetailDestination(
                         tagId = entry.arguments?.getString("tagId"),
+                        viewModel = viewModel,
                         state = state,
                         today = today,
-                        onBack = { navController.popOrHome() },
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
-                        onToggle = viewModel::toggleTask,
+                        onBack = { listBack(orHome = true) },
+                        onOpen = openDetail,
                     )
                 }
                 composable(Routes.SEARCH) {
                     SearchScreen(
                         state = state,
                         today = today,
-                        onBack = { navController.popBackStack() },
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
+                        onBack = { listBack(orHome = false) },
+                        onTaskClick = { openDetail(Route.TaskDetail(it.id)) },
                         onToggle = viewModel::toggleTask,
                     )
                 }
@@ -375,7 +466,7 @@ fun CadenceApp(
                         state = state,
                         appInfo = appInfo,
                         filePicker = backupFilePicker,
-                        onBack = { navController.popBackStack() },
+                        onBack = { listBack(orHome = false) },
                         onThemeChange = viewModel::setTheme,
                         onDensityChange = viewModel::setDensity,
                         onShowCompletedChange = viewModel::setShowCompleted,
@@ -401,70 +492,83 @@ fun CadenceApp(
                     TriageScreen(
                         state = state,
                         today = today,
-                        onClose = { navController.popBackStack() },
+                        onClose = { listBack(orHome = false) },
                         onSetPriority = viewModel::setPriority,
                         onSetDueDate = viewModel::setDueDate,
                         onSetProject = viewModel::setProject,
                     )
                 }
                 composable(Routes.TASK) { entry ->
-                    val taskId = entry.arguments?.getString("taskId")
-                    val task = state.tasks.firstOrNull { it.id == taskId }
-                    TaskDetailScreen(
-                        task = task,
+                    TaskDetailDestination(
+                        taskId = entry.arguments?.getString("taskId"),
+                        viewModel = viewModel,
                         state = state,
                         today = today,
-                        onBack = { navController.popOrHome() },
-                        onSave = viewModel::saveTask,
-                        onToggle = viewModel::toggleTask,
-                        onDelete = {
-                            viewModel.deleteTask(it)
-                            // Removing a subtask keeps you on the task you were looking at.
-                            if (it.id == task?.id) navController.popOrHome()
-                        },
-                        onSnooze = { viewModel.snooze(it) },
-                        onOpenTask = { navController.navigate(Routes.task(it.id)) },
-                        onAddSubtask = viewModel::addSubtask,
-                        onMoveToProject = viewModel::setProject,
-                        onMoveToSection = viewModel::setSection,
-                        onToggleTag = viewModel::toggleTag,
-                        onCreateTag = viewModel::addTag,
-                        onAddReminder = viewModel::addReminder,
-                        onUpdateReminder = viewModel::updateReminder,
-                        onRemoveReminder = viewModel::removeReminder,
-                        attachmentPicker = attachmentFilePicker,
-                        onAddFileAttachment = viewModel::addFileAttachment,
-                        onAddLinkAttachment = viewModel::addLinkAttachment,
-                        onOpenAttachment = viewModel::openAttachment,
-                        onRelocateAttachment = viewModel::relocateAttachment,
-                        onRemoveAttachment = viewModel::deleteAttachment,
-                        attachmentBlobFile = viewModel::blobFile,
-                        onFindOnline = viewModel::findOnline,
+                        attachmentFilePicker = attachmentFilePicker,
+                        onBack = { listBack(orHome = true) },
+                        onOpen = openDetail,
                     )
                 }
                 composable(Routes.PROJECT) { entry ->
                     val projectId = entry.arguments?.getString("projectId")
-                    ProjectDetailScreen(
+                    ProjectDetailDestination(
                         projectId = projectId,
+                        viewModel = viewModel,
                         state = state,
                         today = today,
-                        onBack = { navController.popOrHome() },
-                        onTaskClick = { navController.navigate(Routes.task(it.id)) },
-                        onProjectClick = { navController.navigate(Routes.project(it.id)) },
-                        onToggle = viewModel::toggleTask,
+                        onBack = { listBack(orHome = true) },
+                        onOpen = openDetail,
                         onAddTask = {
                             quickAddProjectId = projectId
                             quickAddOpen = true
                         },
-                        onCreateProject = viewModel::addProject,
-                        onEditProject = viewModel::editProject,
-                        onDeleteProject = viewModel::deleteProject,
-                        onCreateSection = viewModel::addSection,
-                        onRenameSection = viewModel::renameSection,
-                        onDeleteSection = viewModel::deleteSection,
                     )
                 }
             }
+        }
+        if (paneRoute != null) {
+            VerticalDivider(modifier = Modifier.fillMaxHeight())
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Composed after the NavHost, so registered after its handler and asked first:
+                // while the pane holds something, back closes it; otherwise this is disabled and
+                // the NavHost pops as it always has. `CadenceNavigatorTest` pins the rule.
+                BackHandler(enabled = navigator.paneOwnsBack) { navigator.closePane() }
+                when (paneRoute) {
+                    is Route.TaskDetail -> TaskDetailDestination(
+                        taskId = paneRoute.taskId,
+                        viewModel = viewModel,
+                        state = state,
+                        today = today,
+                        attachmentFilePicker = attachmentFilePicker,
+                        onBack = navigator::closePane,
+                        onOpen = openDetail,
+                    )
+                    is Route.ProjectDetail -> ProjectDetailDestination(
+                        projectId = paneRoute.projectId,
+                        viewModel = viewModel,
+                        state = state,
+                        today = today,
+                        onBack = navigator::closePane,
+                        onOpen = openDetail,
+                        onAddTask = {
+                            quickAddProjectId = paneRoute.projectId
+                            quickAddOpen = true
+                        },
+                    )
+                    is Route.TagDetail -> TagDetailDestination(
+                        tagId = paneRoute.tagId,
+                        viewModel = viewModel,
+                        state = state,
+                        today = today,
+                        onBack = navigator::closePane,
+                        onOpen = openDetail,
+                    )
+                    // Only detail routes ever reach the pane (`Route.isDetail`).
+                    else -> Unit
+                }
+            }
+        }
+        }
         }
     }
     }
@@ -487,4 +591,101 @@ fun CadenceApp(
             initialText = pendingVoiceQuickAddText ?: "",
         )
     }
+}
+
+/*
+ * The three detail screens, written once for both places they are drawn: as a NavHost
+ * destination, and in the pane beside the list. Only `onBack` differs — pop the NavHost, or close
+ * the pane — and `onOpen`, which decides for itself which of the two a further detail goes to.
+ */
+
+@Composable
+private fun TaskDetailDestination(
+    taskId: String?,
+    viewModel: CadenceViewModel,
+    state: CadenceUiState,
+    today: LocalDate,
+    attachmentFilePicker: AttachmentFilePicker,
+    onBack: () -> Unit,
+    onOpen: (Route) -> Unit,
+) {
+    val task = state.tasks.firstOrNull { it.id == taskId }
+    TaskDetailScreen(
+        task = task,
+        state = state,
+        today = today,
+        onBack = onBack,
+        onSave = viewModel::saveTask,
+        onToggle = viewModel::toggleTask,
+        onDelete = {
+            viewModel.deleteTask(it)
+            // Removing a subtask keeps you on the task you were looking at.
+            if (it.id == task?.id) onBack()
+        },
+        onSnooze = { viewModel.snooze(it) },
+        onOpenTask = { onOpen(Route.TaskDetail(it.id)) },
+        onAddSubtask = viewModel::addSubtask,
+        onMoveToProject = viewModel::setProject,
+        onMoveToSection = viewModel::setSection,
+        onToggleTag = viewModel::toggleTag,
+        onCreateTag = viewModel::addTag,
+        onAddReminder = viewModel::addReminder,
+        onUpdateReminder = viewModel::updateReminder,
+        onRemoveReminder = viewModel::removeReminder,
+        attachmentPicker = attachmentFilePicker,
+        onAddFileAttachment = viewModel::addFileAttachment,
+        onAddLinkAttachment = viewModel::addLinkAttachment,
+        onOpenAttachment = viewModel::openAttachment,
+        onRelocateAttachment = viewModel::relocateAttachment,
+        onRemoveAttachment = viewModel::deleteAttachment,
+        attachmentBlobFile = viewModel::blobFile,
+        onFindOnline = viewModel::findOnline,
+    )
+}
+
+@Composable
+private fun ProjectDetailDestination(
+    projectId: String?,
+    viewModel: CadenceViewModel,
+    state: CadenceUiState,
+    today: LocalDate,
+    onBack: () -> Unit,
+    onOpen: (Route) -> Unit,
+    onAddTask: () -> Unit,
+) {
+    ProjectDetailScreen(
+        projectId = projectId,
+        state = state,
+        today = today,
+        onBack = onBack,
+        onTaskClick = { onOpen(Route.TaskDetail(it.id)) },
+        onProjectClick = { onOpen(Route.ProjectDetail(it.id)) },
+        onToggle = viewModel::toggleTask,
+        onAddTask = onAddTask,
+        onCreateProject = viewModel::addProject,
+        onEditProject = viewModel::editProject,
+        onDeleteProject = viewModel::deleteProject,
+        onCreateSection = viewModel::addSection,
+        onRenameSection = viewModel::renameSection,
+        onDeleteSection = viewModel::deleteSection,
+    )
+}
+
+@Composable
+private fun TagDetailDestination(
+    tagId: String?,
+    viewModel: CadenceViewModel,
+    state: CadenceUiState,
+    today: LocalDate,
+    onBack: () -> Unit,
+    onOpen: (Route) -> Unit,
+) {
+    TagDetailScreen(
+        tagId = tagId,
+        state = state,
+        today = today,
+        onBack = onBack,
+        onTaskClick = { onOpen(Route.TaskDetail(it.id)) },
+        onToggle = viewModel::toggleTask,
+    )
 }

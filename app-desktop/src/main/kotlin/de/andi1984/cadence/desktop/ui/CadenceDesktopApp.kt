@@ -1,5 +1,8 @@
 package de.andi1984.cadence.desktop.ui
 
+import de.andi1984.cadence.ui.nav.CadenceNavigator
+import de.andi1984.cadence.ui.nav.Route
+import de.andi1984.cadence.ui.nav.WindowWidthClass
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -15,7 +18,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import de.andi1984.cadence.desktop.data.DesktopAttachmentFilePicker
 import de.andi1984.cadence.desktop.data.DesktopBackupFilePicker
 import de.andi1984.cadence.desktop.data.DesktopLanguage
@@ -69,7 +70,7 @@ import java.time.LocalDate
  *
  * What is *not* here is any screen: every one of them is the composable `:app-android` renders,
  * called with the same callbacks. The shell is the part that differs — where you are (a
- * [DesktopNavigator] with a real forward stack instead of `NavHost`), what the chrome around it
+ * [CadenceNavigator] with a real forward stack instead of `NavHost`), what the chrome around it
  * looks like ([CadenceSidebar] instead of a bottom bar), and the two interactions a pointer
  * expects: [DragAndDropHost] wraps everything so a row can be picked up, and [RowInteractions]
  * gives every row its right-click menu without a single screen signature changing.
@@ -82,7 +83,7 @@ fun CadenceDesktopApp(
     appInfo: AppInfo,
     today: LocalDate,
     workspaceStore: DesktopWorkspaceStore,
-    navigator: DesktopNavigator,
+    navigator: CadenceNavigator,
     quickAddRequested: Boolean,
     onQuickAddHandled: () -> Unit,
     shortcutsRequested: Boolean,
@@ -209,18 +210,16 @@ fun CadenceDesktopApp(
                     VerticalDivider(modifier = Modifier.fillMaxHeight())
 
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        // Wide enough for two panes: the list keeps a workable width and the
-                        // detail still has room for the notes field, which is what decides it.
-                        val twoPane = maxWidth >= TWO_PANE_THRESHOLD
                         // Bound here, not read below: inside the `Row` the receiver is
                         // `RowScope` and `maxWidth` is no longer in scope.
                         val contentWidth = maxWidth
-                        LaunchedEffect(twoPane) { navigator.onWidthChanged(twoPane) }
+                        // Two panes or one is `:ui`'s threshold, the same one Android reads.
+                        TrackPaneWidth(navigator, contentWidth)
 
                         Row(modifier = Modifier.fillMaxSize()) {
                             Box(
                                 modifier = if (navigator.detail != null) {
-                                    Modifier.width(contentWidth * LIST_PANE_FRACTION).fillMaxHeight()
+                                    Modifier.width(contentWidth * WindowWidthClass.LIST_PANE_FRACTION).fillMaxHeight()
                                 } else {
                                     Modifier.fillMaxSize()
                                 },
@@ -319,12 +318,6 @@ fun CadenceDesktopApp(
     }
 }
 
-/** Below this the window shows one pane at a time, as a phone does. */
-private val TWO_PANE_THRESHOLD = 1000.dp
-
-/** How much of the content area the list keeps once a detail pane opens beside it. */
-private const val LIST_PANE_FRACTION = 0.42f
-
 /**
  * One route, drawn wherever it was asked for.
  *
@@ -339,7 +332,7 @@ private fun RouteContent(
     state: CadenceUiState,
     today: LocalDate,
     appInfo: AppInfo,
-    navigator: DesktopNavigator,
+    navigator: CadenceNavigator,
     syncControls: SyncControls,
     backupFilePicker: DesktopBackupFilePicker,
     attachmentFilePicker: DesktopAttachmentFilePicker,

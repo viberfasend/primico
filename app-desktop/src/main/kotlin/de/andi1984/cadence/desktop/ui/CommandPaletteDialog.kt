@@ -1,5 +1,7 @@
 package de.andi1984.cadence.desktop.ui
 
+import de.andi1984.cadence.ui.nav.CadenceNavigator
+import de.andi1984.cadence.ui.nav.Route
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +70,7 @@ import java.util.Locale
 fun CommandPaletteDialog(
     state: CadenceUiState,
     viewModel: CadenceViewModel,
-    navigator: DesktopNavigator,
+    navigator: CadenceNavigator,
     onDismiss: () -> Unit,
     onNewTask: () -> Unit,
     onNewProject: () -> Unit,

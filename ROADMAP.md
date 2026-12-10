@@ -23,9 +23,9 @@ read every title).
 - [ ] **Multi-select and bulk actions, on every list** — [#40](../../issues/40). Finishes ADR
       0003's interaction model: the selection state, the row menus and the drag kernel all exist
       and all act on one row.
-- [ ] **Adaptive shell: one navigator, two panes on tablets and foldables** — [#48](../../issues/48).
-      `DesktopNavigator` and the 1000dp rule move into `:ui`, so Android stops running a phone
-      layout on a 1200dp screen. Needs a new ADR (0005 went to the Neon move).
+- [x] **Adaptive shell: one navigator, two panes on tablets and foldables** — [#48](../../issues/48).
+      `CadenceNavigator` and the two-pane threshold live in `:ui`, so Android stops running a
+      phone layout on a 1200dp screen ([ADR 0011](docs/adr/0011-adaptive-shell.md)).
 - [ ] **BlobStore: a race in `reclaim()` can delete bytes a new attachment just claimed** —
       [#112](../../issues/112). The last item left of the defect backlog
       ([#153](../../issues/153), closed); the sync engine has its tests now.

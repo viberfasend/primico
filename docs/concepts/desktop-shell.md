@@ -37,12 +37,14 @@ behind them rather than a 268 dp column.
 
 ## Two panes are one navigator at two widths
 
-At **1000 dp** and wider, the window draws two panes, and a detail route — a task, a project, a
+When the area beside the sidebar is **840 dp** or wider — the expanded window width class,
+`WindowWidthClass` in `:ui` — the window draws two panes, and a detail route — a task, a project, a
 tag — fills the second pane instead of replacing the list. Below that it pushes as a destination,
-the way Android does.
+the way a phone does. Android tablets and foldables use the same constant
+([ADR 0011](../adr/0011-adaptive-shell.md)).
 
-[`DesktopNavigator`](../../app-desktop/src/main/kotlin/de/andi1984/cadence/desktop/ui/Navigation.kt)
-holds three things: a back stack, a **forward** stack (`Alt`+`→`, which `NavHost` never offered),
+[`CadenceNavigator`](../../ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/nav/CadenceNavigator.kt),
+in `:ui` since ADR 0011, holds three things: a back stack, a **forward** stack (`Alt`+`→`, which `NavHost` never offered),
 and the detail pane's occupant. `go()` decides pane-or-push from the current width; `back()`
 undoes whichever happened. Resizing across the threshold calls `onWidthChanged`, which *moves* an
 open detail between the pane and the stack rather than dropping it — so `Esc` and `Alt`+`←` keep
@@ -50,10 +52,12 @@ meaning one thing while a window is being dragged wider
 ([ADR 0003, decision 7](../adr/0003-desktop-interaction-model.md#7-two-panes-are-one-navigator-at-two-widths)).
 
 The screens know none of this: `TaskDetailScreen` is the same composable in a pane and in a
-window. `DesktopNavigatorTest` pins the stacks and the resize behaviour.
+window. `CadenceNavigatorTest` pins the stacks and the resize behaviour. The desktop drives the
+navigator whole; its `Navigation.kt` is only the binding that reports the width.
 
 **Why not `androidx.navigation`?** It is an Android-only artifact, and it has no forward stack and
-no notion of a second pane. Navigation is the one part of the UI that stays per shell anyway.
+no notion of a second pane. Route *storage* stays per shell — Android keeps its `NavHost` and
+drives the navigator for the detail pane only — while the rule is shared.
 
 ## Row behaviour through composition locals
 

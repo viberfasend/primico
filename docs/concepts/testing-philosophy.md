@@ -97,8 +97,8 @@ Two related habits in the ViewModel tests:
 Either alone runs every test today, but only `jvmTest` exercises the desktop's compilation, so CI
 names both. `:app-desktop` is a plain JVM module with its own `:app-desktop:test`, covering the
 classes there with no Compose in them: `DesktopSettingsStore`, `DesktopWorkspaceStore`,
-`DesktopReminderScheduler` and `DesktopNavigator`. `:app-android` has no unit tests left since
-storage moved to `:core`.
+`DesktopReminderScheduler`. The navigator both shells drive, `CadenceNavigator`, is in `:ui`'s
+`jvmSharedTest`. `:app-android` has no unit tests left since storage moved to `:core`.
 
 A few tests live in `jvmTest` rather than `jvmSharedTest` — the two ViewModel tests among them, a
 placement an old sync client's Android-runtime requirement forced and nothing forces any more.

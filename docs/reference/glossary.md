@@ -85,7 +85,8 @@ upserts and sweeps rows through it with a Bearer JWT. See
 
 ### Detail pane
 
-On the desktop at 1000 dp and wider, the right-hand pane a task, project or tag
+When the width the panes share is 840 dp or more (the expanded size class) — a wide desktop
+window, a tablet, an unfolded foldable — the right-hand pane a task, project or tag
 detail opens in instead of replacing the list. See [two-pane](#two-pane).
 
 ### Drop target
@@ -260,8 +261,8 @@ devices. Every ordinary read hides it. See [Database](database.md#gotchas-checkl
 
 ### Two-pane
 
-The desktop layout at 1000 dp and wider: list on the left, [detail pane](#detail-pane)
-on the right. Resizing across the threshold moves an open detail between pane and stack.
+The layout at 840 dp and wider, on the desktop and on Android alike: list on the left,
+[detail pane](#detail-pane) on the right. Resizing across the threshold moves an open detail between pane and stack.
 
 ### Undo window
 

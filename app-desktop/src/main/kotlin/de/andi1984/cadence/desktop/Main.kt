@@ -101,6 +101,7 @@ fun main() = application {
     var quickAddRequested by remember { mutableStateOf(false) }
     var shortcutsRequested by remember { mutableStateOf(false) }
     var paletteRequested by remember { mutableStateOf(false) }
+    var newProjectRequested by remember { mutableStateOf(false) }
     // Reported back by the shell, which owns the quick-add sheet, the palette, the cheat sheet
     // and the project dialogs — the window's shortcut handler has no other way to know one is up.
     var modalOpen by remember { mutableStateOf(false) }
@@ -152,6 +153,7 @@ fun main() = application {
             if (modalOpen) return@onKeyEvent false
             when (shortcutFor(event)) {
                 ShortcutAction.QuickAdd -> { quickAddRequested = true; true }
+                ShortcutAction.NewProject -> { newProjectRequested = true; true }
                 ShortcutAction.CommandPalette -> { paletteRequested = true; true }
                 ShortcutAction.ShowShortcuts -> { shortcutsRequested = true; true }
                 ShortcutAction.Search -> { navigator.go(Route.Search); true }
@@ -188,9 +190,10 @@ fun main() = application {
                 ShortcutAction.GoProjects -> { navigator.switchTo(Route.Projects); true }
                 ShortcutAction.GoCalendar -> { navigator.switchTo(Route.Calendar); true }
                 ShortcutAction.GoStatistics -> { navigator.switchTo(Route.Stats); true }
+                ShortcutAction.GoTags -> { navigator.switchTo(Route.Tags); true }
 
-                // The selected row's own keys. Each resolves the id to a live task first: the
-                // selection is a row that was on screen, and a pull may have deleted it since.
+                // The selected rows' own keys. Each resolves every id to a live task first: the
+                // selection holds rows that were on screen, and a pull may have deleted one since.
                 ShortcutAction.SelectNext -> { selection.moveBy(1); true }
                 ShortcutAction.SelectPrevious -> { selection.moveBy(-1); true }
                 ShortcutAction.SelectAll -> { selection.selectAllVisible(); true }
@@ -198,34 +201,37 @@ fun main() = application {
                     navigator.go(Route.TaskDetail(it.id))
                 }
 
-                // `x` keeps its long-standing meaning — mark the cursor's row done — and
-                // `Space` is the key that builds the multi-select set (#237).
-                ShortcutAction.ToggleDone -> selection.withTask(state, viewModel::toggleTask)
+                // `x` keeps its long-standing meaning — mark done — and `Space` is the key that
+                // builds the multi-select set (#237). While the set is non-empty these act on
+                // every row in it, the way the selection bar's buttons do (#40); only with an
+                // empty set do they fall back to the cursor's row. Opening is the exception: one
+                // detail pane, so it stays the cursor's row alone.
+                ShortcutAction.ToggleDone -> selection.withTasks(state, viewModel::toggleTask)
                 ShortcutAction.ToggleSelection -> selection.toggleCursorSelected()
-                ShortcutAction.DeleteSelected -> selection.withTask(state, viewModel::deleteTask)
+                ShortcutAction.DeleteSelected -> selection.withTasks(state, viewModel::deleteTask)
                 ShortcutAction.SelectedPriority1 ->
-                    selection.withTask(state) { viewModel.setPriority(it, Priority.P1) }
+                    selection.withTasks(state) { viewModel.setPriority(it, Priority.P1) }
 
                 ShortcutAction.SelectedPriority2 ->
-                    selection.withTask(state) { viewModel.setPriority(it, Priority.P2) }
+                    selection.withTasks(state) { viewModel.setPriority(it, Priority.P2) }
 
                 ShortcutAction.SelectedPriority3 ->
-                    selection.withTask(state) { viewModel.setPriority(it, Priority.P3) }
+                    selection.withTasks(state) { viewModel.setPriority(it, Priority.P3) }
 
                 ShortcutAction.SelectedPriority4 ->
-                    selection.withTask(state) { viewModel.setPriority(it, Priority.P4) }
+                    selection.withTasks(state) { viewModel.setPriority(it, Priority.P4) }
 
                 ShortcutAction.SelectedDueToday ->
-                    selection.withTask(state) { viewModel.setDueDate(it, today) }
+                    selection.withTasks(state) { viewModel.setDueDate(it, today) }
 
                 ShortcutAction.SelectedDueTomorrow ->
-                    selection.withTask(state) { viewModel.setDueDate(it, today.plusDays(1)) }
+                    selection.withTasks(state) { viewModel.setDueDate(it, today.plusDays(1)) }
 
                 ShortcutAction.SelectedDueNextWeek ->
-                    selection.withTask(state) { viewModel.setDueDate(it, today.plusWeeks(1)) }
+                    selection.withTasks(state) { viewModel.setDueDate(it, today.plusWeeks(1)) }
 
                 ShortcutAction.SelectedNoDueDate ->
-                    selection.withTask(state) { viewModel.setDueDate(it, null) }
+                    selection.withTasks(state) { viewModel.setDueDate(it, null) }
 
                 null -> false
             }
@@ -316,6 +322,8 @@ fun main() = application {
                 onShortcutsHandled = { shortcutsRequested = false },
                 paletteRequested = paletteRequested,
                 onPaletteHandled = { paletteRequested = false },
+                newProjectRequested = newProjectRequested,
+                onNewProjectHandled = { newProjectRequested = false },
                 onModalOpenChange = { modalOpen = it },
                 selection = selection,
             )
@@ -332,5 +340,23 @@ fun main() = application {
 private fun RowSelectionState.withTask(state: CadenceUiState, action: (Task) -> Unit): Boolean {
     val task = selectedId?.let { id -> state.tasks.firstOrNull { it.id == id } } ?: return false
     action(task)
+    return true
+}
+
+/**
+ * Runs [action] on every row of the multi-select set, or on the cursor's row alone when the set
+ * is empty (#40) — `x`, `Del`, `1`–`4` and `t`/`m`/`w`/`0` act on the whole set while one is
+ * active, the way the selection bar's buttons do, and on the cursor row otherwise. Each id is
+ * resolved to a live task first, as [withTask] does: the set holds rows that were on screen, and
+ * a pull may have deleted one since.
+ *
+ * Reporting matters, as with [withTask]: a key that acted is consumed, and a key that found
+ * nothing to act on falls through.
+ */
+private fun RowSelectionState.withTasks(state: CadenceUiState, action: (Task) -> Unit): Boolean {
+    val ids: List<String> = if (selectedIds.isNotEmpty()) selectedIds.toList() else listOfNotNull(selectedId)
+    val tasks = ids.mapNotNull { id -> state.tasks.firstOrNull { it.id == id } }
+    if (tasks.isEmpty()) return false
+    tasks.forEach(action)
     return true
 }

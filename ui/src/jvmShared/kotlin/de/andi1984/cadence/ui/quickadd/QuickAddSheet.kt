@@ -40,6 +40,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -139,6 +144,7 @@ fun QuickAddSheet(
             chosenTags = chosenTags,
             cadenceColors = cadenceColors,
             focusRequester = focusRequester,
+            onDismiss = onDismiss,
             onOpenDatePicker = { datePickerOpen = true },
             onOpenProjectPicker = { projectPickerOpen = true },
             onOpenRecurrence = { recurrenceOpen = true },
@@ -193,6 +199,7 @@ private fun QuickAddBody(
     chosenTags: List<Tag>,
     cadenceColors: CadenceColors,
     focusRequester: FocusRequester,
+    onDismiss: () -> Unit,
     onOpenDatePicker: () -> Unit,
     onOpenProjectPicker: () -> Unit,
     onOpenRecurrence: () -> Unit,
@@ -220,7 +227,22 @@ private fun QuickAddBody(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    // Preview, so Esc dismisses the sheet rather than reaching the field — the
+                    // same recipe the command palette's field uses. The window-level shortcut
+                    // table stands down while the sheet is up (modalOpen), so nothing else
+                    // answers Esc here today.
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when (event.key) {
+                            Key.Escape -> {
+                                onDismiss()
+                                true
+                            }
+
+                            else -> false
+                        }
+                    },
                 decorationBox = { inner ->
                     if (text.isEmpty()) {
                         Text(

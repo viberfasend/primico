@@ -58,6 +58,7 @@ import de.andi1984.cadence.ui.components.SyncActions
 import de.andi1984.cadence.ui.components.SyncControls
 import de.andi1984.cadence.ui.components.SyncRefreshBox
 import de.andi1984.cadence.ui.components.SectionHeader
+import de.andi1984.cadence.ui.components.quickAddHint
 import de.andi1984.cadence.ui.format.pluralTasks
 import java.time.LocalDate
 
@@ -179,6 +180,7 @@ fun ProjectsScreen(
                             EmptyState(
                                 title = stringResource(Res.string.projects_empty_title),
                                 supporting = stringResource(Res.string.projects_empty_supporting),
+                                hint = quickAddHint(),
                             )
                             TextButton(
                                 onClick = { dialog = ProjectDialogState.Create(parentId = null) },

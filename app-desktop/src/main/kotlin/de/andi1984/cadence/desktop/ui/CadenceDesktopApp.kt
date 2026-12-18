@@ -90,6 +90,8 @@ fun CadenceDesktopApp(
     onShortcutsHandled: () -> Unit,
     paletteRequested: Boolean,
     onPaletteHandled: () -> Unit,
+    newProjectRequested: Boolean,
+    onNewProjectHandled: () -> Unit,
     onModalOpenChange: (Boolean) -> Unit,
     selection: RowSelectionState,
 ) {
@@ -126,6 +128,11 @@ fun CadenceDesktopApp(
     if (paletteRequested) {
         paletteOpen = true
         onPaletteHandled()
+    }
+    if (newProjectRequested) {
+        // The same dialog the palette's "New project" command and the sidebar's + button open.
+        projectDialog = ProjectDialogState.Create(null)
+        onNewProjectHandled()
     }
 
     // The window's shortcuts stand down while any of these is up (`main()`'s `onKeyEvent`).

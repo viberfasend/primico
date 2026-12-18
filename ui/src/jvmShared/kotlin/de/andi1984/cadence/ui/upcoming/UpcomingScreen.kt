@@ -43,6 +43,7 @@ import de.andi1984.cadence.ui.components.SyncActions
 import de.andi1984.cadence.ui.components.SyncControls
 import de.andi1984.cadence.ui.components.SyncRefreshBox
 import de.andi1984.cadence.ui.components.TaskRow
+import de.andi1984.cadence.ui.components.quickAddHint
 import de.andi1984.cadence.ui.dnd.DropTarget
 import de.andi1984.cadence.ui.dnd.cadenceDropTarget
 import de.andi1984.cadence.ui.dnd.dropHighlight
@@ -120,6 +121,7 @@ fun UpcomingScreen(
             EmptyState(
                 title = stringResource(Res.string.upcoming_empty_title),
                 supporting = stringResource(Res.string.upcoming_empty_supporting),
+                hint = quickAddHint(),
             )
             return@Column
         }

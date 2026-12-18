@@ -100,6 +100,8 @@ enum class ShortcutAction {
     GoProjects,
     GoCalendar,
     GoStatistics,
+    GoTags,
+    NewProject,
 }
 
 data class Shortcut(
@@ -171,6 +173,12 @@ private val SELECTION_SHORTCUTS: List<Shortcut> = listOf(
         ShortcutAction.OpenSelected, Key.Enter, Modifiers(), ShortcutGroup.Selection,
         Res.string.menu_open, "Enter",
     ),
+    // The numpad's Enter, for a keyboard that has one. Listed after the main Enter row so the
+    // hint still names "Enter".
+    Shortcut(
+        ShortcutAction.OpenSelected, Key.NumPadEnter, Modifiers(), ShortcutGroup.Selection,
+        Res.string.menu_open, "NumEnter",
+    ),
     Shortcut(
         ShortcutAction.ToggleSelection, Key.Spacebar, Modifiers(), ShortcutGroup.Selection,
         Res.string.shortcut_toggle_selection, "Space",
@@ -182,6 +190,12 @@ private val SELECTION_SHORTCUTS: List<Shortcut> = listOf(
     Shortcut(
         ShortcutAction.DeleteSelected, Key.Delete, Modifiers(), ShortcutGroup.Selection,
         Res.string.task_delete, "Del",
+    ),
+    // macOS's main delete key sends VK_BACK_SPACE; Key.Delete is forward-delete only. Listed
+    // after the Del row so the hint still names "Del".
+    Shortcut(
+        ShortcutAction.DeleteSelected, Key.Backspace, Modifiers(), ShortcutGroup.Selection,
+        Res.string.task_delete, "Backspace",
     ),
     Shortcut(
         ShortcutAction.SelectedPriority1, Key.One, Modifiers(), ShortcutGroup.Selection,
@@ -219,6 +233,11 @@ private val SELECTION_SHORTCUTS: List<Shortcut> = listOf(
 
 val CADENCE_SHORTCUTS: List<Shortcut> = listOf(
     Shortcut(ShortcutAction.QuickAdd, Key.N, primary, ShortcutGroup.Global, Res.string.command_new_task, "N"),
+    // With Shift, so the plain Ctrl+N quick-add reflex keeps its meaning.
+    Shortcut(
+        ShortcutAction.NewProject, Key.N, Modifiers(primary = true, shift = true), ShortcutGroup.Global,
+        Res.string.command_new_project, "N",
+    ),
     Shortcut(
         ShortcutAction.CommandPalette, Key.K, primary, ShortcutGroup.Global,
         Res.string.palette_title, "K",
@@ -279,6 +298,13 @@ val CADENCE_SHORTCUTS: List<Shortcut> = listOf(
         ShortcutAction.GoStatistics, Key.S, Modifiers(primary = true, shift = true), ShortcutGroup.Navigation,
         Res.string.nav_statistics, "S",
     ),
+    // With Shift, like Calendar's and Statistics': a bare Ctrl+T would collide with the
+    // selection row's own `t` only in modifier, which the table tells apart — but a shifted
+    // letter keeps the navigation chords visibly one family.
+    Shortcut(
+        ShortcutAction.GoTags, Key.T, Modifiers(primary = true, shift = true), ShortcutGroup.Navigation,
+        Res.string.tags_title, "T",
+    ),
 ) + SELECTION_SHORTCUTS
 
 /** The action [event] asks for, or null if the table has nothing for it. */
@@ -319,6 +345,20 @@ object DesktopShortcutHints : ShortcutHints {
             HintedAction.Calendar -> ShortcutAction.GoCalendar
             HintedAction.Statistics -> ShortcutAction.GoStatistics
             HintedAction.Back -> ShortcutAction.Back
+            HintedAction.Forward -> ShortcutAction.Forward
+            HintedAction.ToggleSidebar -> ShortcutAction.ToggleSidebar
+            HintedAction.Undo -> ShortcutAction.Undo
+            HintedAction.ShowShortcuts -> ShortcutAction.ShowShortcuts
+            HintedAction.GoToday -> ShortcutAction.GoToday
+            HintedAction.GoUpcoming -> ShortcutAction.GoUpcoming
+            HintedAction.GoInbox -> ShortcutAction.GoInbox
+            HintedAction.GoProjects -> ShortcutAction.GoProjects
+            HintedAction.GoTags -> ShortcutAction.GoTags
+            HintedAction.NewProject -> ShortcutAction.NewProject
+            HintedAction.Priority1 -> ShortcutAction.SelectedPriority1
+            HintedAction.Priority2 -> ShortcutAction.SelectedPriority2
+            HintedAction.Priority3 -> ShortcutAction.SelectedPriority3
+            HintedAction.Priority4 -> ShortcutAction.SelectedPriority4
         },
     )
 }

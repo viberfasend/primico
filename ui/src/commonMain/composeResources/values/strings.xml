@@ -620,6 +620,9 @@
     <string name="shortcut_close">Close the detail, or go back</string>
     <!-- Only drawn where a shell bound a key to quick add; %1$s is the keys, e.g. "Ctrl+N". -->
     <string name="empty_quick_add_hint">Press %1$s to add a task.</string>
+    <!-- A control's label with its keys appended; %1$s is the label, %2$s the keys, e.g. "Sync now (Ctrl+R)".
+         Only used where the shell answered keys at all — elsewhere the bare label is drawn. -->
+    <string name="label_with_keys">%1$s (%2$s)</string>
     <string name="selection_none">No task selected</string>
     <string name="tray_show">Show Primico</string>
     <string name="tray_quit">Quit</string>

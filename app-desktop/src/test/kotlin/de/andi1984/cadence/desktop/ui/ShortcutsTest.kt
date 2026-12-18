@@ -130,4 +130,57 @@ class ShortcutsTest {
         assertNull(shortcutFor(press(Key.Spacebar, ' ', primary = true)))
         assertNull(shortcutFor(press(Key.Spacebar, ' ', shift = true)))
     }
+
+    @Test
+    fun `backspace deletes too, and the hint still names the Del row`() {
+        // macOS's main delete key sends VK_BACK_SPACE; Key.Delete is forward-delete only. The
+        // Backspace row sits after the Del row, so keysFor still hints "Del".
+        assertEquals(ShortcutAction.DeleteSelected, shortcutFor(press(Key.Backspace, '\u0008')))
+        assertEquals("Del", keysFor(ShortcutAction.DeleteSelected))
+    }
+
+    @Test
+    fun `the numpad enter opens too, and the hint still names the Enter row`() {
+        assertEquals(ShortcutAction.OpenSelected, shortcutFor(press(Key.NumPadEnter, '\n')))
+        assertEquals("Enter", keysFor(ShortcutAction.OpenSelected))
+    }
+
+    @Test
+    fun `ctrl+shift+T goes to Tags and ctrl+shift+N starts a new project`() {
+        assertEquals(
+            ShortcutAction.GoTags,
+            shortcutFor(press(Key.T, 'T', shift = true, primary = true)),
+        )
+        assertEquals(
+            ShortcutAction.NewProject,
+            shortcutFor(press(Key.N, 'N', shift = true, primary = true)),
+        )
+        // The plainer bindings are untouched: a bare T still dates the cursor's row and
+        // Ctrl+N still quick-adds.
+        assertEquals(ShortcutAction.SelectedDueToday, shortcutFor(press(Key.T, 't')))
+        assertEquals(ShortcutAction.QuickAdd, shortcutFor(press(Key.N, 'n', primary = true)))
+    }
+
+    @Test
+    fun `every new hinted action resolves to its shortcut row`() {
+        val expected = mapOf(
+            HintedAction.Forward to ShortcutAction.Forward,
+            HintedAction.ToggleSidebar to ShortcutAction.ToggleSidebar,
+            HintedAction.Undo to ShortcutAction.Undo,
+            HintedAction.ShowShortcuts to ShortcutAction.ShowShortcuts,
+            HintedAction.GoToday to ShortcutAction.GoToday,
+            HintedAction.GoUpcoming to ShortcutAction.GoUpcoming,
+            HintedAction.GoInbox to ShortcutAction.GoInbox,
+            HintedAction.GoProjects to ShortcutAction.GoProjects,
+            HintedAction.GoTags to ShortcutAction.GoTags,
+            HintedAction.NewProject to ShortcutAction.NewProject,
+            HintedAction.Priority1 to ShortcutAction.SelectedPriority1,
+            HintedAction.Priority2 to ShortcutAction.SelectedPriority2,
+            HintedAction.Priority3 to ShortcutAction.SelectedPriority3,
+            HintedAction.Priority4 to ShortcutAction.SelectedPriority4,
+        )
+        expected.forEach { (hinted, action) ->
+            assertEquals("wrong keys for $hinted", keysFor(action), DesktopShortcutHints.keysFor(hinted))
+        }
+    }
 }

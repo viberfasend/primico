@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import de.andi1984.cadence.ui.resources.Res
+import de.andi1984.cadence.ui.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The controls `:ui` draws that a shell may also have bound to a key.
@@ -39,6 +42,20 @@ enum class HintedAction {
     Calendar,
     Statistics,
     Back,
+    Forward,
+    ToggleSidebar,
+    Undo,
+    ShowShortcuts,
+    GoToday,
+    GoUpcoming,
+    GoInbox,
+    GoProjects,
+    GoTags,
+    NewProject,
+    Priority1,
+    Priority2,
+    Priority3,
+    Priority4,
 }
 
 /**
@@ -86,6 +103,18 @@ fun ShortcutHints.tooltipFor(label: String, keys: String?): ControlTooltip? = wh
 /** The keys bound to [action] in this shell, or `null`. */
 @Composable
 fun shortcutKeys(action: HintedAction): String? = LocalShortcutHints.current.keysFor(action)
+
+/**
+ * [label] with the keys that reach [action] appended — "Search (Ctrl+F)" — or the bare label
+ * where the shell bound no key, which is Android, so a visible button label can carry the hint
+ * unconditionally and a phone is left exactly as it was. The on-label suffix for the controls
+ * that already say their name; icon-only controls get [ShortcutTooltip] instead.
+ */
+@Composable
+fun shortcutLabel(label: String, action: HintedAction): String {
+    val keys = shortcutKeys(action) ?: return label
+    return stringResource(Res.string.label_with_keys, label, keys)
+}
 
 /** [ShortcutTooltip] for a control `:ui` draws, its keys looked up from the shell. */
 @Composable

@@ -141,6 +141,7 @@ fun CadenceSidebar(
                             dropKey = "view:today",
                             dropTarget = DropTarget.OntoDate(today),
                             onClick = { onSwitchTo(Route.Today) },
+                            trailing = { SidebarKeyHint(ShortcutAction.GoToday) },
                         )
                     }
                     item {
@@ -150,6 +151,7 @@ fun CadenceSidebar(
                             count = upcomingCount,
                             selected = current == Route.Upcoming,
                             onClick = { onSwitchTo(Route.Upcoming) },
+                            trailing = { SidebarKeyHint(ShortcutAction.GoUpcoming) },
                         )
                     }
                     item {
@@ -159,6 +161,7 @@ fun CadenceSidebar(
                             count = null,
                             selected = current == Route.Calendar,
                             onClick = { onSwitchTo(Route.Calendar) },
+                            trailing = { SidebarKeyHint(ShortcutAction.GoCalendar) },
                         )
                     }
                     item {
@@ -168,6 +171,7 @@ fun CadenceSidebar(
                             count = null,
                             selected = current == Route.Stats,
                             onClick = { onSwitchTo(Route.Stats) },
+                            trailing = { SidebarKeyHint(ShortcutAction.GoStatistics) },
                         )
                     }
                     item {
@@ -181,6 +185,7 @@ fun CadenceSidebar(
                             dropKey = "view:inbox",
                             dropTarget = DropTarget.IntoProject(null),
                             onClick = { onSwitchTo(Route.Inbox) },
+                            trailing = { SidebarKeyHint(ShortcutAction.GoInbox) },
                         )
                     }
                     item {
@@ -190,6 +195,7 @@ fun CadenceSidebar(
                             count = null,
                             selected = current == Route.Search,
                             onClick = { onSwitchTo(Route.Search) },
+                            trailing = { SidebarKeyHint(ShortcutAction.Search) },
                         )
                     }
 
@@ -319,6 +325,7 @@ fun CadenceSidebar(
                     count = null,
                     selected = current == Route.Settings,
                     onClick = { onSwitchTo(Route.Settings) },
+                    trailing = { SidebarKeyHint(ShortcutAction.Settings) },
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                 )
             }
@@ -467,6 +474,21 @@ private fun SidebarLabel(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * The keys a nav row answers to, drawn dimmed like the count badge beside it. Nothing is drawn
+ * when the table has no row for the action — a hint may never name keys the window ignores, and
+ * [keysFor] is the same table the dispatcher reads.
+ */
+@Composable
+private fun SidebarKeyHint(action: ShortcutAction) {
+    val keys = keysFor(action) ?: return
+    Text(
+        text = keys,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

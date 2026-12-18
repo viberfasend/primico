@@ -170,7 +170,7 @@ private fun SelectionActions(
     val completeLabel = stringResource(
         if (allDone) Res.string.task_mark_not_done else Res.string.task_mark_done,
     )
-    LabelTooltip(completeLabel) {
+    ShortcutTooltip(completeLabel, HintedAction.ToggleTask) {
         IconButton(onClick = { run(if (allDone) TaskBatchAction.Reopen else TaskBatchAction.Complete) }) {
             Icon(AppIcons.Check, contentDescription = completeLabel)
         }
@@ -186,7 +186,15 @@ private fun SelectionActions(
             Priority.entries.forEach { priority ->
                 DropdownMenuItem(
                     text = { Text(priority.title()) },
-                    trailingIcon = { Text(priority.shortLabel) },
+                    trailingIcon = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(priority.shortLabel)
+                            shortcutKeys(priority.hintedAction())?.let { keys -> KeyHintText(keys) }
+                        }
+                    },
                     onClick = { priorityMenu = false; run(TaskBatchAction.SetPriority(priority)) },
                 )
             }
@@ -194,6 +202,8 @@ private fun SelectionActions(
     }
 
     Box {
+        // No key opens this menu — T/M/W/0 set a date directly — so the button gets a name-only
+        // tooltip; the menu rows below carry the keys.
         LabelTooltip(stringResource(Res.string.menu_due_date)) {
             IconButton(onClick = { dueMenu = true }) {
                 Icon(AppIcons.EditCalendar, contentDescription = stringResource(Res.string.menu_due_date))
@@ -203,14 +213,17 @@ private fun SelectionActions(
             val today = interactions.today
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.date_today)) },
+                trailingIcon = shortcutKeys(HintedAction.DueToday)?.let { keys -> { KeyHintText(keys) } },
                 onClick = { dueMenu = false; run(TaskBatchAction.SetDueDate(today)) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.date_tomorrow)) },
+                trailingIcon = shortcutKeys(HintedAction.DueTomorrow)?.let { keys -> { KeyHintText(keys) } },
                 onClick = { dueMenu = false; run(TaskBatchAction.SetDueDate(today.plusDays(1))) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.menu_next_week)) },
+                trailingIcon = shortcutKeys(HintedAction.DueNextWeek)?.let { keys -> { KeyHintText(keys) } },
                 onClick = { dueMenu = false; run(TaskBatchAction.SetDueDate(today.plusWeeks(1))) },
             )
             DropdownMenuItem(
@@ -221,6 +234,7 @@ private fun SelectionActions(
             HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.task_no_due_date)) },
+                trailingIcon = shortcutKeys(HintedAction.NoDueDate)?.let { keys -> { KeyHintText(keys) } },
                 onClick = { dueMenu = false; run(TaskBatchAction.SetDueDate(null)) },
             )
         }
@@ -274,9 +288,32 @@ private fun SelectionActions(
     }
 
     val deleteLabel = stringResource(Res.string.action_delete)
-    LabelTooltip(deleteLabel) {
+    ShortcutTooltip(deleteLabel, HintedAction.DeleteTask) {
         IconButton(onClick = { run(TaskBatchAction.Delete) }) {
             Icon(AppIcons.Delete, contentDescription = deleteLabel)
         }
     }
+}
+
+/**
+ * The dimmed key text at a menu row's end — the same rendering [CadenceMenuItem] gives its
+ * `trailing` (labelMedium on onSurfaceVariant), so this bar's raw [DropdownMenuItem]s hint their
+ * keys exactly the way `RowMenus`' rows do. Called only where the shell answered keys, so the
+ * slot stays absent on Android rather than left empty.
+ */
+@Composable
+private fun KeyHintText(keys: String) {
+    Text(
+        text = keys,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The hint action a priority row answers to — the bare 1..4 keys on the desktop. */
+private fun Priority.hintedAction(): HintedAction = when (this) {
+    Priority.P1 -> HintedAction.Priority1
+    Priority.P2 -> HintedAction.Priority2
+    Priority.P3 -> HintedAction.Priority3
+    Priority.P4 -> HintedAction.Priority4
 }

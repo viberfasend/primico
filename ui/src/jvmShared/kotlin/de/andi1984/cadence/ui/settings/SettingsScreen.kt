@@ -48,6 +48,7 @@ import de.andi1984.cadence.ui.components.CadenceChip
 import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ShortcutTooltip
+import de.andi1984.cadence.ui.components.shortcutLabel
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.defaultGiftSites
@@ -667,7 +668,7 @@ private fun SignedIn(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Button(onClick = onSyncNow, enabled = !busy) {
-            Text(stringResource(Res.string.settings_sync_now))
+            Text(shortcutLabel(stringResource(Res.string.settings_sync_now), HintedAction.SyncNow))
         }
         if (busy) {
             CircularProgressIndicator(modifier = Modifier.padding(start = 4.dp))

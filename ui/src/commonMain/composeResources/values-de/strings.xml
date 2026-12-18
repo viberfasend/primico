@@ -599,6 +599,9 @@
     <string name="shortcut_forward">Vorwärts</string>
     <string name="shortcut_close">Detail schließen oder zurück</string>
     <string name="empty_quick_add_hint">%1$s drücken, um eine Aufgabe hinzuzufügen.</string>
+    <!-- Das Label eines Bedienelements mit seinen Tasten in Klammern; %1$s ist das Label, %2$s die Tasten,
+         z. B. „Jetzt abgleichen (Strg+R)". Nur wo die Shell Tasten nennt — sonst steht das nackte Label. -->
+    <string name="label_with_keys">%1$s (%2$s)</string>
     <string name="selection_none">Keine Aufgabe ausgewählt</string>
     <string name="tray_show">Primico anzeigen</string>
     <string name="tray_quit">Beenden</string>

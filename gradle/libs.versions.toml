@@ -36,7 +36,7 @@ junit = "4.13.2"
 # The HTTP client under sync (ADR 0005) — OkHttp is the one engine that covers Android *and*
 # the desktop JVM. No longer pinned to anything: supabase-kt, which used to dictate this
 # version, is gone. 3.6 brings OkHttp 5.5, which requires compileSdk 37 — held until AGP 9.
-ktor = "3.5.3"
+ktor = "3.5.4"
 lifecycle = "2.10.0"
 # 2.10 requires AGP 9.1+ (it pulls lifecycle 2.11 with it).
 navigation-compose = "2.9.8"

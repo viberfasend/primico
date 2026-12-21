@@ -115,13 +115,15 @@ fun ProjectDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 12)
-                ProjectKindMark(project, size = 20)
+                // Decorative here: the subtitle below names the kind in words.
+                ProjectKindMark(project, size = 20, decorative = true)
                 Column {
                     Text(
                         text = project.name,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                    // A gift or shopping list counts what is bought rather than what is open.
                     val gifts = state.giftProgress(project.id)
                     val shopping = state.shoppingProgress(project.id)
                     val tally = when {

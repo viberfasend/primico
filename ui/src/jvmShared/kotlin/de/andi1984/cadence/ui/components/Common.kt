@@ -285,13 +285,24 @@ fun ProjectSwatch(colorHex: String, size: Int = 12, modifier: Modifier = Modifie
     )
 }
 
-/** The icon a non-standard project wears beside its swatch, announced with the kind's name. */
+/**
+ * The icon a gift list (ADR 0010) or shopping list (ADR 0012) wears beside its swatch, on the
+ * Projects screen, the desktop sidebar and the project header; nothing for a standard project.
+ * On the first two it is the only place the kind shows, so it is announced with the kind's name;
+ * the header passes [decorative], because its subtitle already says the kind in words and a
+ * screen reader would otherwise read it twice.
+ */
 @Composable
-fun ProjectKindMark(project: Project, size: Int = 16, modifier: Modifier = Modifier) {
+fun ProjectKindMark(
+    project: Project,
+    size: Int = 16,
+    modifier: Modifier = Modifier,
+    decorative: Boolean = false,
+) {
     val icon = when (project.kind) {
         ProjectKind.STANDARD -> return
         ProjectKind.GIFTS -> AppIcons.Gift
-        ProjectKind.SHOPPING -> AppIcons.Storefront
+        ProjectKind.SHOPPING -> AppIcons.ShoppingCart
     }
     val label = when (project.kind) {
         ProjectKind.STANDARD -> return
@@ -300,7 +311,7 @@ fun ProjectKindMark(project: Project, size: Int = 16, modifier: Modifier = Modif
     }
     Icon(
         imageVector = icon,
-        contentDescription = stringResource(label),
+        contentDescription = if (decorative) null else stringResource(label),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.size(size.dp),
     )

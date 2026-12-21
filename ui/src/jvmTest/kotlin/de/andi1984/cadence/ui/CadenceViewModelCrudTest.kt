@@ -440,7 +440,7 @@ class CadenceViewModelCrudTest {
         val viewModel = viewModel()
         runCurrent()
 
-        assertEquals(GiftProgress(bought = 1, total = 2), viewModel.state.value.giftProgress("gifts"))
+        assertEquals(PurchaseProgress(bought = 1, total = 2), viewModel.state.value.giftProgress("gifts"))
         assertNull(viewModel.state.value.giftProgress("work"))
     }
 
@@ -976,16 +976,16 @@ class CadenceViewModelCrudTest {
     }
 
     @Test
-    fun `find shopping online opens shop queries and normalized kaufda paths`() = runTest {
+    fun `find shopping online opens the site's search for the item without its quantity`() = runTest {
         val viewModel = viewModel()
 
         viewModel.findShoppingOnline(task("t1", title = "Kaffee & Tee"), "rewe")
-        viewModel.findShoppingOnline(task("t2", title = "Müsli"), "kaufda")
+        viewModel.findShoppingOnline(task("t2", title = "2x Müsli"), "kaufda")
 
         assertEquals(
             listOf(
                 "https://shop.rewe.de/productList?search=Kaffee%20%26%20Tee",
-                "https://www.kaufda.de/Angebote/Muesli",
+                "https://www.kaufda.de/search?query=M%C3%BCsli",
             ),
             attachmentOpener.openedLinks,
         )

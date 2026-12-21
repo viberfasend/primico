@@ -218,7 +218,7 @@ fun SectionEditorDialog(
                 },
                 leadingIcon = when {
                     forGiftList -> { { Icon(AppIcons.Person, contentDescription = null) } }
-                    forShoppingList -> { { Icon(AppIcons.Storefront, contentDescription = null) } }
+                    forShoppingList -> { { Icon(AppIcons.Section, contentDescription = null) } }
                     else -> null
                 },
                 supportingText = when {
@@ -404,7 +404,7 @@ fun ProjectMenu(
                         Icon(
                             when {
                                 project.isGiftList -> AppIcons.Person
-                                project.isShoppingList -> AppIcons.Storefront
+                                project.isShoppingList -> AppIcons.Section
                                 else -> AppIcons.Section
                             },
                             contentDescription = null,
@@ -586,7 +586,7 @@ private fun ProjectKindPicker(kind: ProjectKind, onKindChange: (ProjectKind) -> 
                     onClick = { onKindChange(option) },
                     leadingIcon = when (option) {
                         ProjectKind.GIFTS -> AppIcons.Gift
-                        ProjectKind.SHOPPING -> AppIcons.Storefront
+                        ProjectKind.SHOPPING -> AppIcons.ShoppingCart
                         ProjectKind.STANDARD -> null
                     },
                 )

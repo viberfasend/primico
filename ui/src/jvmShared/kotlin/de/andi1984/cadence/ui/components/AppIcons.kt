@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Tune
@@ -122,6 +123,10 @@ object AppIcons {
 
     /** A gift list (ADR 0010): beside the swatch wherever a GIFTS project is drawn. */
     val Gift: ImageVector = Icons.Rounded.CardGiftcard
+
+    /** A shopping list (ADR 0012): beside the swatch wherever a SHOPPING project is drawn. Not
+     *  [Storefront], which already means "Find online" on the same screen. */
+    val ShoppingCart: ImageVector = Icons.Rounded.ShoppingCart
 
     /** Who a gift is for — a gift list's sections stand for people. */
     val Person: ImageVector = Icons.Rounded.Person

@@ -44,8 +44,9 @@ and accept drops. A stored mode would add a column and still would not give both
 
 ### 3. Article search opens plain deep links and fetches nothing
 
-The first catalog contains kaufda, REWE, Kaufland, Lidl, dm and Rossmann. The task title, trimmed,
-is the query. A tap opens the site's public search page in the browser; Primico never fetches a
+The first catalog contains kaufda, REWE, Kaufland, Lidl, dm and Rossmann. The query is the task
+title without a leading quantity (`shoppingSearchQuery`: *2x Milch* and *500 g Mehl* search for
+*Milch* and *Mehl*; *Vollmilch 1,5 %* stays whole), and the card shows it before the tap. A tap opens the site's public search page in the browser; Primico never fetches a
 result, price or product record and adds no affiliate or tracking parameter. The initial catalog
 is fixed rather than a new per-device setting.
 
@@ -55,19 +56,17 @@ without improving the local-first list itself.
 
 | Site | Public URL shape | Scope and limitation found in research |
 |---|---|---|
-| kaufda | `https://www.kaufda.de/Angebote/{slug}` | Current brochure offers, regionalised by the site. Path pages work best for common article/category terms; an exact long product title may have no page. Store assortment paths such as `/REWE/Sortiment/{slug}` also exist. |
+| kaufda | `https://www.kaufda.de/search?query={q}` | Current brochure offers, regionalised by the site. A query with no matching offer can land on kaufda's assistant page instead of a result list. The `/Angebote/{slug}` pages were rejected: they are a fixed, case-sensitive set of category pages, and most titles (`milch`, `Käse`, `Haferflocken-zart`) 404 there. |
 | REWE | `https://shop.rewe.de/productList?search={q}` | Online delivery/pickup assortment; postcode, market and delivery area affect results. |
 | Kaufland | `https://www.kaufland.de/suche.html?q={q}` | Online marketplace search, not a complete local-store grocery catalogue. |
 | Lidl | `https://www.lidl.de/de/search?query={q}` | Lidl online-shop search, not the full local grocery assortment. |
 | dm | `https://www.dm.de/search?query={q}&searchType=product` | Product search; the site lets the user choose a market for availability. |
 | Rossmann | `https://www.rossmann.de/de/suche?text={q}` | Online assortment; market availability is chosen on the site. |
 
-kaufda uses path slugs rather than a query parameter. `kaufdaPathQuery` transliterates German
-umlauts and `ß`, removes diacritics, turns runs of other characters into `-`, and percent-encodes
-the result: *Müsli* becomes `Muesli`, *Kaffee Gemahlen* becomes `Kaffee-Gemahlen`. Other shops use
-UTF-8 query encoding with `%20` for spaces. Tests pin both forms and reject tracking parameters.
+Every site takes the query as a UTF-8, percent-encoded parameter with `%20` for spaces. Tests pin
+the encoding and the quantity rule, and reject tracking parameters.
 
-REWE and Rossmann refused automated page reading during research; their public URL shapes were
+REWE, Kaufland and Rossmann refused automated page reading during research; their public URL shapes were
 confirmed from indexed public search URLs. Actual results always belong to the user's browser
 session and selected market.
 
@@ -79,8 +78,8 @@ session and selected market.
   tags for the complementary view. The app does not enforce either vocabulary.
 - Search links can change or disappear when shops redesign their sites. The catalog is isolated in
   `ShoppingSearchSites.kt` so a template can be updated without touching the UI.
-- kaufda cannot guarantee a page for every exact product title. The card shows the title before
-  the tap; the how-to recommends a shorter generic term when a path does not exist.
+- kaufda cannot guarantee a result for every exact product title. The card shows the query before
+  the tap; the how-to recommends a shorter generic term when nothing is found.
 - No live price, availability, barcode or basket integration is implied. Those need a separate
   decision about official APIs, credentials, network privacy and terms of use.
 

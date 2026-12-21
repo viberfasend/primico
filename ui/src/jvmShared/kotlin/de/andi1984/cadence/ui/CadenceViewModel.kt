@@ -29,6 +29,7 @@ import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.giftSearchQuery
 import de.andi1984.cadence.ui.gifts.urlFor
 import de.andi1984.cadence.ui.shopping.ShoppingSearchSites
+import de.andi1984.cadence.ui.shopping.shoppingSearchQuery
 import de.andi1984.cadence.domain.reminder.Reminder
 import de.andi1984.cadence.ui.dnd.DropIntent
 import de.andi1984.cadence.ui.platform.BackupGateway
@@ -262,7 +263,14 @@ data class CadenceUiState(
 
     fun isShoppingList(projectId: String?): Boolean = project(projectId)?.isShoppingList == true
 
+    /**
+     * "3 of 7 bought" for a gift list's header (#262), or null for any other project. Counts the
+     * project's own ideas only, not its subprojects' — a subproject has a kind of its own — and
+     * goes through [rootTasks], so a step under an idea is not an idea of its own.
+     */
     fun giftProgress(projectId: String): PurchaseProgress? = purchaseProgress(projectId, ProjectKind.GIFTS)
+
+    /** "3 of 7 purchased" for a shopping list's header (ADR 0012) — the same count as [giftProgress]. */
 
     fun shoppingProgress(projectId: String): PurchaseProgress? =
         purchaseProgress(projectId, ProjectKind.SHOPPING)
@@ -1163,7 +1171,7 @@ class CadenceViewModel(
 
     fun findShoppingOnline(task: Task, siteId: String) {
         val site = ShoppingSearchSites.byId(siteId) ?: return
-        if (!attachmentOpener.openLink(site.urlFor(task.title))) {
+        if (!attachmentOpener.openLink(site.urlFor(shoppingSearchQuery(task.title)))) {
             showSnackbar(Res.string.snackbar_no_browser)
         }
     }
@@ -1487,6 +1495,5 @@ class CadenceViewModel(
     }
 }
 
+/** A gift or shopping list's tally — see [CadenceUiState.giftProgress]. */
 data class PurchaseProgress(val bought: Int, val total: Int)
-
-typealias GiftProgress = PurchaseProgress

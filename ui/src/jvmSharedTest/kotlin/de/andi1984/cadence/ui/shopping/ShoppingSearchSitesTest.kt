@@ -30,6 +30,14 @@ class ShoppingSearchSitesTest {
     }
 
     @Test
+    fun `kaufland searches the filiale search page with the same query encoding`() {
+        assertEquals(
+            "https://filiale.kaufland.de/suche.html?q=K%C3%A4se%20gerieben",
+            site("kaufland").urlFor("Käse gerieben"),
+        )
+    }
+
+    @Test
     fun `a leading quantity is left out of the query`() {
         assertEquals("Milch", shoppingSearchQuery("2x Milch"))
         assertEquals("Milch", shoppingSearchQuery("2 x Milch"))

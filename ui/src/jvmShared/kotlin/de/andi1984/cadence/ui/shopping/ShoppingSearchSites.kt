@@ -47,7 +47,7 @@ object ShoppingSearchSites {
             id = "kaufland",
             name = "Kaufland",
             group = ShoppingSearchGroup.SHOPS,
-            urlTemplate = "https://www.kaufland.de/suche.html?q={q}",
+            urlTemplate = "https://filiale.kaufland.de/suche.html?q={q}",
         ),
         ShoppingSearchSite(
             id = "lidl",

@@ -58,7 +58,7 @@ without improving the local-first list itself.
 |---|---|---|
 | kaufda | `https://www.kaufda.de/search?query={q}` | Current brochure offers, regionalised by the site. A query with no matching offer can land on kaufda's assistant page instead of a result list. The `/Angebote/{slug}` pages were rejected: they are a fixed, case-sensitive set of category pages, and most titles (`milch`, `Käse`, `Haferflocken-zart`) 404 there. |
 | REWE | `https://shop.rewe.de/productList?search={q}` | Online delivery/pickup assortment; postcode, market and delivery area affect results. |
-| Kaufland | `https://www.kaufland.de/suche.html?q={q}` | Online marketplace search, not a complete local-store grocery catalogue. |
+| Kaufland | `https://filiale.kaufland.de/suche.html?q={q}` | Online marketplace search, not a complete local-store grocery catalogue. |
 | Lidl | `https://www.lidl.de/de/search?query={q}` | Lidl online-shop search, not the full local grocery assortment. |
 | dm | `https://www.dm.de/search?query={q}&searchType=product` | Product search; the site lets the user choose a market for availability. |
 | Rossmann | `https://www.rossmann.de/de/suche?text={q}` | Online assortment; market availability is chosen on the site. |

@@ -49,6 +49,7 @@ import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.rowIndication
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
+import de.andi1984.cadence.ui.shopping.ShoppingSearchSites
 import de.andi1984.cadence.ui.palette.CommandPalette
 import de.andi1984.cadence.ui.palette.PaletteEntry
 import de.andi1984.cadence.ui.palette.PaletteKind
@@ -103,7 +104,7 @@ fun CommandPaletteDialog(
         onGoTo = navigator::switchTo,
     ) + findOnlineCommands(state, targetTask) { task, siteId, locale ->
         viewModel.findOnline(task, siteId, locale)
-    }
+    } + findShoppingOnlineCommands(state, targetTask, viewModel::findShoppingOnline)
 
     val entries = remember(state.tasks, state.projects, state.tags, commands) {
         commands.map { it.entry } +
@@ -325,6 +326,30 @@ private fun findOnlineCommands(
                 subtitle = task.title,
             ),
             run = { onFindOnline(task, site.id, locale) },
+        )
+    }
+}
+
+/**
+ * The shopping-list counterpart of [findOnlineCommands] (ADR 0012): one command per site in the
+ * fixed catalog, offered only while a shopping-list task is open or under the cursor.
+ */
+@Composable
+private fun findShoppingOnlineCommands(
+    state: CadenceUiState,
+    task: Task?,
+    onFindShoppingOnline: (Task, String) -> Unit,
+): List<PaletteCommand> {
+    if (task == null || !state.isShoppingList(task.projectId)) return emptyList()
+    return ShoppingSearchSites.all.map { site ->
+        PaletteCommand(
+            PaletteEntry(
+                id = "cmd:find-shopping-online:${site.id}",
+                title = stringResource(Res.string.command_find_online, site.name),
+                kind = PaletteKind.Command,
+                subtitle = task.title,
+            ),
+            run = { onFindShoppingOnline(task, site.id) },
         )
     }
 }

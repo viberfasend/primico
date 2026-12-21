@@ -121,7 +121,7 @@ fun ColumnScope.TaskContextMenuItems(
                     ),
                     icon = when {
                         gifts -> AppIcons.Person
-                        shopping -> AppIcons.Storefront
+                        shopping -> AppIcons.Section
                         else -> AppIcons.Section
                     },
                     onClick = { page = TaskMenuPage.Section },
@@ -296,7 +296,7 @@ fun ColumnScope.TaskContextMenuItems(
                         text = section.name,
                         icon = when {
                             gifts -> AppIcons.Person
-                            shopping -> AppIcons.Storefront
+                            shopping -> AppIcons.Section
                             else -> AppIcons.Section
                         },
                         enabled = section.id != task.sectionId,

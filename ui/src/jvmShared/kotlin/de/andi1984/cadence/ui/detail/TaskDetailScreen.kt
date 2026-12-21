@@ -96,6 +96,7 @@ import de.andi1984.cadence.ui.gifts.GiftSearchCard
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.giftSearchQuery
 import de.andi1984.cadence.ui.shopping.ShoppingSearchCard
+import de.andi1984.cadence.ui.shopping.shoppingSearchQuery
 import java.io.File
 import java.util.Locale
 import java.time.LocalDate
@@ -578,9 +579,11 @@ fun TaskDetailScreen(
                 )
             }
 
+            // Shopping lists only (ADR 0012): the same plain links, for the item without its
+            // quantity — the card shows exactly what will be searched for.
             if (state.isShoppingList(task.projectId)) {
                 ShoppingSearchCard(
-                    query = task.title.trim(),
+                    query = remember(task.title) { shoppingSearchQuery(task.title) },
                     onOpen = { site -> onFindShoppingOnline(task, site.id) },
                 )
             }

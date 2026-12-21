@@ -26,10 +26,13 @@ arrangement a list uses, and both arrangements use the existing sync and backup 
 ## Search for an item
 
 1. Open an item in a shopping list.
-2. Below **Attachments**, **Find items online** shows the title that will be searched for.
+2. Below **Attachments**, **Find items online** shows what will be searched for: the title without
+   a leading quantity, so *2x Milch* searches for *Milch*.
 3. Tap a site. Its search page opens in your browser.
 
-On the desktop, the same sites are in the item's right-click menu under **Find items online**.
+On the desktop, the same sites are in the item's right-click menu under **Find items online**, and
+in the command palette (`Ctrl`/`Cmd`+`K`) as **Find online: …** while a shopping item is open or
+selected.
 The first version always shows the same catalog; a per-device site picker is not part of this
 slice.
 
@@ -43,10 +46,9 @@ The catalog and its URL templates live in
 
 ## Understand the shop limits
 
-- **kaufda** opens current brochure offers. Its public pages use path slugs: *Müsli* becomes
-  `Muesli`, and *Kaffee Gemahlen* becomes `Kaffee-Gemahlen`. Short, common article or category
-  terms work best. An exact long product title can produce no page; edit the item title to a
-  shorter generic term and try again. Offers and validity are regional and set by kaufda.
+- **kaufda** searches current brochure offers, which are regional and set by kaufda. Short,
+  common terms work best; a query with no matching offer can open kaufda's assistant page instead
+  of a result list. Edit the item title to a shorter generic term and try again.
 - **REWE** searches its delivery/pickup shop. A postcode, selected market and delivery area can
   change the results.
 - **Kaufland** searches the online marketplace, not every product in a local store.
@@ -63,6 +65,6 @@ belong to the site and your browser session.
 ## Check it worked
 
 For an item called *Kaffee & Tee*, REWE opens a search whose address contains
-`search=Kaffee%20%26%20Tee`. For *Müsli*, kaufda opens
-`https://www.kaufda.de/Angebote/Muesli`. On a device with no browser, Primico shows **No browser
+`search=Kaffee%20%26%20Tee`. For *2x Müsli*, kaufda opens
+`https://www.kaufda.de/search?query=M%C3%BCsli`. On a device with no browser, Primico shows **No browser
 found** instead.

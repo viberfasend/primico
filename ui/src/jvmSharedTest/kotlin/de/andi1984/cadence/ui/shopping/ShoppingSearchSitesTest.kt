@@ -22,15 +22,32 @@ class ShoppingSearchSitesTest {
     }
 
     @Test
-    fun `kaufda queries become normalized path slugs`() {
+    fun `kaufda searches its offers with the same query encoding`() {
         assertEquals(
-            "https://www.kaufda.de/Angebote/Kaffee-Gemahlen",
-            site("kaufda").urlFor(" Kaffee   Gemahlen "),
+            "https://www.kaufda.de/search?query=K%C3%A4se%20gerieben",
+            site("kaufda").urlFor("Käse gerieben"),
         )
-        assertEquals("Muesli", kaufdaPathQuery("Müsli"))
-        assertEquals("Kaffee-Tee", kaufdaPathQuery("Kaffee & Tee"))
-        assertEquals("Suesses-Weiss", kaufdaPathQuery("Süßes Weiß"))
-        assertEquals("C-Buch", kaufdaPathQuery("C# Buch"))
+    }
+
+    @Test
+    fun `a leading quantity is left out of the query`() {
+        assertEquals("Milch", shoppingSearchQuery("2x Milch"))
+        assertEquals("Milch", shoppingSearchQuery("2 x Milch"))
+        assertEquals("Mehl", shoppingSearchQuery("500 g Mehl"))
+        assertEquals("Mehl", shoppingSearchQuery("500g Mehl"))
+        assertEquals("Vollmilch", shoppingSearchQuery("1,5 l Vollmilch"))
+        assertEquals("Butter", shoppingSearchQuery("2 Pck. Butter"))
+        assertEquals("Äpfel", shoppingSearchQuery("3 Äpfel"))
+        assertEquals("Lauch", shoppingSearchQuery("2 Lauch"))
+        assertEquals("Xylit", shoppingSearchQuery("1 Xylit"))
+        assertEquals("eggs", shoppingSearchQuery("6 eggs"))
+    }
+
+    @Test
+    fun `a number that names the product stays, and nothing is searched for empty`() {
+        assertEquals("Vollmilch 1,5 %", shoppingSearchQuery("Vollmilch 1,5 %"))
+        assertEquals("Kaffee Gemahlen", shoppingSearchQuery("  Kaffee   Gemahlen "))
+        assertEquals("3", shoppingSearchQuery("3"))
     }
 
     @Test

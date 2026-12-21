@@ -42,6 +42,7 @@ data class RowInteractions(
     val onDeleteTask: (Task) -> Unit = {},
     /** "Find online" on a gift-list task (#263): the site's id and the app language. */
     val onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
+    val onFindShoppingOnline: (Task, siteId: String) -> Unit = { _, _ -> },
     /**
      * Applies [action] to every row in [ids] — what the selection action bar calls (#40). One
      * repository write and one undo entry for the whole set, never a per-row loop in the shell.

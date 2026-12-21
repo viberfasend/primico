@@ -803,4 +803,22 @@
     <string name="settings_gift_search">Gift search</string>
     <string name="settings_gift_search_supporting">Which sites “Find online” offers in gift lists. Only this device.</string>
     <string name="settings_gift_search_reset">Use the defaults for my language</string>
+
+    <string name="projects_kind_shopping">Shopping list</string>
+    <string name="projects_kind_shopping_supporting">Tasks are items to buy. Sections can group by category or store, and every item gets article search.</string>
+    <plurals name="shopping_progress">
+        <item quantity="one">%1$d of %2$d purchased</item>
+        <item quantity="other">%1$d of %2$d purchased</item>
+    </plurals>
+    <string name="shopping_move_to_section">Move to section (category or store)</string>
+    <string name="shopping_sections_new">New section (category or store)</string>
+    <string name="shopping_sections_dialog_name">Section (category or store)</string>
+    <string name="shopping_sections_dialog_supporting">Use categories such as “Food” or stores such as “REWE”. Tags can provide the other view.</string>
+    <string name="shopping_project_empty_supporting">Add sections to %1$s for categories or stores, then the items to buy under them.</string>
+    <string name="shopping_find_online">Find items online</string>
+    <string name="shopping_find_online_query">Searches for “%1$s”</string>
+    <string name="shopping_group_offers">Offers &amp; brochures</string>
+    <string name="shopping_group_shops">Online shops</string>
+    <string name="shopping_privacy_note">Opens in your browser. Primico fetches no prices or product data and sends nothing until you tap. Prices and availability come from the site. No affiliate links.</string>
+    <string name="shopping_open_site">Search %1$s in the browser</string>
 </resources>

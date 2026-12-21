@@ -328,13 +328,15 @@ class BackupCodecTest {
     }
 
     @Test
-    fun `a gift list keeps its kind through a round trip`() {
-        val gifts = project.copy(kind = ProjectKind.GIFTS)
+    fun `a project keeps its kind through a round trip`() {
+        ProjectKind.entries.forEach { kind ->
+            val typed = project.copy(kind = kind)
 
-        val restored = roundTrip(BackupSnapshot(projects = listOf(gifts)))
+            val restored = roundTrip(BackupSnapshot(projects = listOf(typed)))
 
-        assertEquals(ProjectKind.GIFTS, restored.projects.single().kind)
-        assertTrue(BackupCodec.encode(BackupSnapshot(projects = listOf(gifts)), exportedAt).contains("\"kind\": \"GIFTS\""))
+            assertEquals(kind, restored.projects.single().kind)
+            assertTrue(BackupCodec.encode(BackupSnapshot(projects = listOf(typed)), exportedAt).contains("\"kind\": \"${kind.name}\""))
+        }
     }
 
     /** `kind` was added without a version bump (ADR 0010): a file written before it restores

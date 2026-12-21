@@ -229,8 +229,9 @@ internal data class BackupProject(
     val updatedAt: String? = null,
     /** ISO instant, e.g. `2026-08-05T07:12:00Z`, or null for active records. */
     val deletedAt: String? = null,
-    /** `STANDARD` or `GIFTS` (ADR 0010). Added without a [BackupCodec.VERSION] bump: an older
-     *  reader ignores the key, and a missing or unknown value reads as `STANDARD`. */
+    /** `STANDARD`, `GIFTS` or `SHOPPING` (ADRs 0010 and 0012). Added without a
+     *  [BackupCodec.VERSION] bump: an older reader ignores the key, and a missing or unknown value
+     *  reads as `STANDARD`. */
     val kind: String? = null,
 )
 

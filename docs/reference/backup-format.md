@@ -63,7 +63,7 @@ column is what a missing key decodes to. Timestamps are ISO instants such as
 | `sortOrder` | number | `0` | |
 | `updatedAt` | string \| null | `null` → epoch | |
 | `deletedAt` | string \| null | `null` | Non-null is a tombstone. |
-| `kind` | string \| null | `null` → `"STANDARD"` | `"STANDARD"` or `"GIFTS"` ([ADR 0010](../adr/0010-gift-lists.md)). Added without a `version` bump: older readers ignore it, and a missing or unknown value reads as `"STANDARD"`. Always written. |
+| `kind` | string \| null | `null` → `"STANDARD"` | `"STANDARD"`, `"GIFTS"` or `"SHOPPING"` ([ADR 0010](../adr/0010-gift-lists.md), [ADR 0012](../adr/0012-shopping-lists.md)). Added without a `version` bump: older readers ignore it, and a missing or unknown value reads as `"STANDARD"`. Always written. |
 
 ### Section
 

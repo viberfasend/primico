@@ -782,4 +782,22 @@
     <string name="settings_gift_search">Geschenksuche</string>
     <string name="settings_gift_search_supporting">Welche Seiten „Online suchen“ in Geschenklisten anbietet. Gilt nur für dieses Gerät.</string>
     <string name="settings_gift_search_reset">Standard für meine Sprache verwenden</string>
+
+    <string name="projects_kind_shopping">Einkaufsliste</string>
+    <string name="projects_kind_shopping_supporting">Aufgaben sind Artikel zum Kaufen. Abschnitte gruppieren nach Kategorie oder Geschäft, und jeder Artikel bekommt eine Online-Suche.</string>
+    <plurals name="shopping_progress">
+        <item quantity="one">%1$d von %2$d eingekauft</item>
+        <item quantity="other">%1$d von %2$d eingekauft</item>
+    </plurals>
+    <string name="shopping_move_to_section">In Abschnitt (Kategorie oder Geschäft) verschieben</string>
+    <string name="shopping_sections_new">Neuer Abschnitt (Kategorie oder Geschäft)</string>
+    <string name="shopping_sections_dialog_name">Abschnitt (Kategorie oder Geschäft)</string>
+    <string name="shopping_sections_dialog_supporting">Zum Beispiel „Lebensmittel“ oder „REWE“. Tags können die jeweils andere Sicht abbilden.</string>
+    <string name="shopping_project_empty_supporting">Lege in %1$s Abschnitte für Kategorien oder Geschäfte an, darunter die Artikel zum Kaufen.</string>
+    <string name="shopping_find_online">Artikel online suchen</string>
+    <string name="shopping_find_online_query">Sucht nach „%1$s“</string>
+    <string name="shopping_group_offers">Angebote &amp; Prospekte</string>
+    <string name="shopping_group_shops">Onlineshops</string>
+    <string name="shopping_privacy_note">Öffnet die Suche im Browser. Primico ruft keine Preise oder Produktdaten ab und sendet nichts, bevor du tippst. Preise und Verfügbarkeit kommen von der jeweiligen Seite. Keine Affiliate-Links.</string>
+    <string name="shopping_open_site">%1$s im Browser durchsuchen</string>
 </resources>

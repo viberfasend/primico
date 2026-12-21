@@ -160,7 +160,7 @@ are snake_case inside, as elsewhere on the wire. Unknown `kind` values are skipp
 
 | DTO | JSON keys |
 |---|---|
-| `RemoteProject` | `id`, `name`, `color_hex`, `parent_id`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at`, `kind` (`"STANDARD"` or `"GIFTS"`; always sent, so the migration has to be on the server before the client ships; missing or unknown reads as `STANDARD`) |
+| `RemoteProject` | `id`, `name`, `color_hex`, `parent_id`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at`, `kind` (`"STANDARD"`, `"GIFTS"` or `"SHOPPING"`; always sent, so the original kind migration has to be on the server before the client ships; missing or unknown reads as `STANDARD`) |
 | `RemoteSection` | `id`, `project_id`, `name`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at` |
 | `RemoteTag` | `id`, `name`, `color_hex`, `sort_order`, `updated_at`, `deleted_at`, `server_updated_at` |
 

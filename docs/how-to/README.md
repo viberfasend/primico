@@ -23,6 +23,8 @@ worked. If you are new to the code, the [tutorials](../tutorials/README.md) are 
   OneDrive or Dropbox by mounting the folder locally, and the caveats of keeping it there.
 - **[Keep a gift list and find gifts online](find-gifts-online.md)** — ideas by person, and
   price-comparison and deal searches opened in the browser.
+- **[Manage shopping lists and find items online](manage-shopping-lists.md)** — purchases grouped
+  by category or store, with kaufda and online-shop searches opened in the browser.
 
 ## Changing the structure
 

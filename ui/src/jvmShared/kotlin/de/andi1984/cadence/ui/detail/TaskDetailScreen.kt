@@ -95,6 +95,7 @@ import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchCard
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.giftSearchQuery
+import de.andi1984.cadence.ui.shopping.ShoppingSearchCard
 import java.io.File
 import java.util.Locale
 import java.time.LocalDate
@@ -130,6 +131,7 @@ fun TaskDetailScreen(
     attachmentBlobFile: (String) -> File? = { null },
     /** "Find online" on a gift-list task (#263): the site's id and the app language. */
     onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
+    onFindShoppingOnline: (Task, siteId: String) -> Unit = { _, _ -> },
 ) {
     if (task == null) {
         EmptyState(
@@ -576,6 +578,13 @@ fun TaskDetailScreen(
                 )
             }
 
+            if (state.isShoppingList(task.projectId)) {
+                ShoppingSearchCard(
+                    query = task.title.trim(),
+                    onOpen = { site -> onFindShoppingOnline(task, site.id) },
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -748,6 +757,7 @@ fun TaskDetailScreen(
             sections = sections,
             selectedId = task.sectionId,
             forGiftList = state.isGiftList(task.projectId),
+            forShoppingList = state.isShoppingList(task.projectId),
             onDismiss = { sectionPickerOpen = false },
             // Not onSave either, and for the same reason: a checklist drawn under a different
             // heading than the task it belongs to would read as two separate pieces of work.

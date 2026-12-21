@@ -380,7 +380,8 @@ than reaching for `!!`.
   adding an `N.sqm` beside it (`1.sqm` migrates 1→2 and adds `syncStateRow`; `2.sqm` migrates
   2→3, rebuilding both tables to drop foreign keys; `3.sqm` adds sections; `4.sqm` adds tags;
   `5.sqm` adds the packed `reminders` column and converts every legacy `reminderTime` into a
-  same-day reminder; `6.sqm` adds `projectRow.kind`, the gift-list flag of ADR 0010), the
+  same-day reminder; `6.sqm` adds `projectRow.kind`, the project kind of ADR 0010; later values
+  such as `SHOPPING` need no migration per ADR 0012), the
   way `MIGRATION_3_4`
   used to work under Room. **A column added from now on goes last in its `.sq` file**: `ALTER
   TABLE … ADD COLUMN` can only append, every read is a `SELECT *`, and the generated mapper takes

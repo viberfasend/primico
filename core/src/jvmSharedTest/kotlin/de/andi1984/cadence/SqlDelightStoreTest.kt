@@ -92,9 +92,9 @@ class SqlDelightStoreTest {
             projectStore.getAll().associate { it.id to it.kind },
         )
 
-        projectStore.update(projectStore.getAll().single { it.id == "p1" }.copy(kind = ProjectKind.STANDARD))
+        projectStore.update(projectStore.getAll().single { it.id == "p1" }.copy(kind = ProjectKind.SHOPPING))
 
-        assertEquals(ProjectKind.STANDARD, projectStore.getAll().single { it.id == "p1" }.kind)
+        assertEquals(ProjectKind.SHOPPING, projectStore.getAll().single { it.id == "p1" }.kind)
     }
 
     @Test

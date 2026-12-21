@@ -20,6 +20,7 @@ import de.andi1984.cadence.ui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import de.andi1984.cadence.ui.format.currentLocale
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
+import de.andi1984.cadence.ui.shopping.ShoppingSearchSites
 import java.time.LocalDate
 import java.util.Locale
 
@@ -53,6 +54,7 @@ fun ColumnScope.TaskContextMenuItems(
     onDuplicate: (Task) -> Unit,
     onDelete: (Task) -> Unit,
     onFindOnline: (Task, siteId: String, Locale) -> Unit = { _, _, _ -> },
+    onFindShoppingOnline: (Task, siteId: String) -> Unit = { _, _ -> },
 ) {
     var page by remember { mutableStateOf(TaskMenuPage.Root) }
     val clipboard = LocalClipboardManager.current
@@ -61,6 +63,11 @@ fun ColumnScope.TaskContextMenuItems(
     // would be a dead end.
     val giftSites = if (state.isGiftList(task.projectId)) {
         GiftSearchSites.enabled(state.settings.giftSearchSites, locale)
+    } else {
+        emptyList()
+    }
+    val shoppingSites = if (state.isShoppingList(task.projectId)) {
+        ShoppingSearchSites.all
     } else {
         emptyList()
     }
@@ -102,13 +109,21 @@ fun ColumnScope.TaskContextMenuItems(
             // (A local, because a smart cast does not cross the `:core` module boundary.)
             val bandedProject = task.projectId
             if (bandedProject != null && state.sectionsIn(bandedProject).isNotEmpty()) {
-                // In a gift list a section is the person the gift is for (ADR 0010).
                 val gifts = state.isGiftList(bandedProject)
+                val shopping = state.isShoppingList(bandedProject)
                 CadenceSubmenuItem(
                     text = stringResource(
-                        if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section,
+                        when {
+                            gifts -> Res.string.gift_move_to_section
+                            shopping -> Res.string.shopping_move_to_section
+                            else -> Res.string.task_move_to_section
+                        },
                     ),
-                    icon = if (gifts) AppIcons.Person else AppIcons.Section,
+                    icon = when {
+                        gifts -> AppIcons.Person
+                        shopping -> AppIcons.Storefront
+                        else -> AppIcons.Section
+                    },
                     onClick = { page = TaskMenuPage.Section },
                 )
             }
@@ -117,9 +132,15 @@ fun ColumnScope.TaskContextMenuItems(
                 icon = AppIcons.Tag,
                 onClick = { page = TaskMenuPage.Tags },
             )
-            if (giftSites.isNotEmpty()) {
+            if (giftSites.isNotEmpty() || shoppingSites.isNotEmpty()) {
                 CadenceSubmenuItem(
-                    text = stringResource(Res.string.gift_find_online),
+                    text = stringResource(
+                        if (shoppingSites.isNotEmpty()) {
+                            Res.string.shopping_find_online
+                        } else {
+                            Res.string.gift_find_online
+                        },
+                    ),
                     icon = AppIcons.Storefront,
                     onClick = { page = TaskMenuPage.FindOnline },
                 )
@@ -226,7 +247,15 @@ fun ColumnScope.TaskContextMenuItems(
         }
 
         TaskMenuPage.FindOnline -> {
-            CadenceMenuBack(stringResource(Res.string.gift_find_online)) { page = TaskMenuPage.Root }
+            CadenceMenuBack(
+                stringResource(
+                    if (shoppingSites.isNotEmpty()) {
+                        Res.string.shopping_find_online
+                    } else {
+                        Res.string.gift_find_online
+                    },
+                ),
+            ) { page = TaskMenuPage.Root }
             giftSites.forEach { site ->
                 CadenceMenuItem(
                     text = site.name,
@@ -234,13 +263,27 @@ fun ColumnScope.TaskContextMenuItems(
                     onClick = { dismiss(); onFindOnline(task, site.id, locale) },
                 )
             }
+            shoppingSites.forEach { site ->
+                CadenceMenuItem(
+                    text = site.name,
+                    icon = AppIcons.OpenInNew,
+                    onClick = { dismiss(); onFindShoppingOnline(task, site.id) },
+                )
+            }
         }
 
         TaskMenuPage.Section -> {
             val projectId = task.projectId
             val gifts = state.isGiftList(projectId)
+            val shopping = state.isShoppingList(projectId)
             CadenceMenuBack(
-                stringResource(if (gifts) Res.string.gift_move_to_section else Res.string.task_move_to_section),
+                stringResource(
+                    when {
+                        gifts -> Res.string.gift_move_to_section
+                        shopping -> Res.string.shopping_move_to_section
+                        else -> Res.string.task_move_to_section
+                    },
+                ),
             ) { page = TaskMenuPage.Root }
             CadenceMenuItem(
                 text = stringResource(Res.string.sections_ungrouped),
@@ -251,7 +294,11 @@ fun ColumnScope.TaskContextMenuItems(
                 state.sectionsIn(projectId).forEach { section ->
                     CadenceMenuItem(
                         text = section.name,
-                        icon = if (gifts) AppIcons.Person else AppIcons.Section,
+                        icon = when {
+                            gifts -> AppIcons.Person
+                            shopping -> AppIcons.Storefront
+                            else -> AppIcons.Section
+                        },
                         enabled = section.id != task.sectionId,
                         onClick = { dismiss(); onMoveToSection(task, section.id) },
                     )

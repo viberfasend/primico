@@ -23,6 +23,7 @@ The code tells you *what*; an ADR tells you *why not the obvious alternative*.
 | [0009](0009-statistics.md) | Statistics are derived from the completed tasks you still have, never stored; subtasks excluded; points are weights, not a score | Accepted | 2026-12-06 |
 | [0010](0010-gift-lists.md) | A gift list is a project kind stored as a column; the recipient is a section; Find online is deep links only, no APIs or affiliate tags | Accepted | 2026-12-07 |
 | [0011](0011-adaptive-shell.md) | One navigator in `:ui` for both shells: navigation intent and the two-pane threshold are shared, route storage stays per shell | Accepted | 2026-12-10 |
+| [0012](0012-shopping-lists.md) | A shopping list is another project-kind value; sections flex between categories and stores, tags add the other view, and article search is deep links only | Accepted | 2026-12-21 |
 
 ```mermaid
 flowchart LR
@@ -38,6 +39,7 @@ flowchart LR
   A8 --> A9["0009<br/>statistics"]
   A2 --> A10["0010<br/>gift lists"]
   A3 --> A11["0011<br/>adaptive shell"]
+  A10 --> A12["0012<br/>shopping lists"]
 ```
 
 ## Numbers that are already spoken for

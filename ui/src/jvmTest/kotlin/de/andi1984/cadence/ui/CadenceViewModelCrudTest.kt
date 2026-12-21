@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -441,6 +442,40 @@ class CadenceViewModelCrudTest {
 
         assertEquals(GiftProgress(bought = 1, total = 2), viewModel.state.value.giftProgress("gifts"))
         assertNull(viewModel.state.value.giftProgress("work"))
+    }
+
+    @Test
+    fun `addProject with the shopping kind creates a shopping list`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.addProject("Groceries", "#006A60", null, ProjectKind.SHOPPING)
+        runCurrent()
+
+        val project = viewModel.state.value.projects.single()
+        assertEquals(ProjectKind.SHOPPING, project.kind)
+        assertTrue(viewModel.state.value.isShoppingList(project.id))
+        assertFalse(viewModel.state.value.isGiftList(project.id))
+        assertEquals(ProjectKind.SHOPPING, stores.projectStore.getAll().single().kind)
+    }
+
+    @Test
+    fun `shoppingProgress counts purchased root items and nothing elsewhere`() = runTest {
+        stores.seedProjects(
+            Project(id = "shopping", name = "Groceries", kind = ProjectKind.SHOPPING),
+            Project(id = "work", name = "Work"),
+        )
+        stores.seedTasks(
+            Task(id = "t1", title = "Milk", projectId = "shopping"),
+            Task(id = "t2", title = "Bread", projectId = "shopping", completedAt = Instant.EPOCH),
+            Task(id = "t3", title = "Oat milk", projectId = "shopping", parentId = "t1"),
+            Task(id = "t4", title = "Report", projectId = "work"),
+        )
+        val viewModel = viewModel()
+        runCurrent()
+
+        assertEquals(PurchaseProgress(bought = 1, total = 2), viewModel.state.value.shoppingProgress("shopping"))
+        assertNull(viewModel.state.value.shoppingProgress("work"))
+        assertNull(viewModel.state.value.giftProgress("shopping"))
     }
 
     // ── Sections ─────────────────────────────────────────────────────────────────────
@@ -935,6 +970,44 @@ class CadenceViewModelCrudTest {
 
         viewModel.findOnline(task("t1", title = "Puzzle"), "altavista", Locale.GERMAN)
         runCurrent()
+
+        assertTrue(attachmentOpener.openedLinks.isEmpty())
+        assertNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find shopping online opens shop queries and normalized kaufda paths`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findShoppingOnline(task("t1", title = "Kaffee & Tee"), "rewe")
+        viewModel.findShoppingOnline(task("t2", title = "Müsli"), "kaufda")
+
+        assertEquals(
+            listOf(
+                "https://shop.rewe.de/productList?search=Kaffee%20%26%20Tee",
+                "https://www.kaufda.de/Angebote/Muesli",
+            ),
+            attachmentOpener.openedLinks,
+        )
+        assertNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find shopping online with no browser says so`() = runTest {
+        val viewModel = viewModel()
+        attachmentOpener.canOpen = false
+
+        viewModel.findShoppingOnline(task("t1", title = "Milch"), "rewe")
+        runCurrent()
+
+        assertNotNull(viewModel.state.value.snackbarMessage)
+    }
+
+    @Test
+    fun `find shopping online with an unknown site opens nothing`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.findShoppingOnline(task("t1", title = "Milch"), "unknown")
 
         assertTrue(attachmentOpener.openedLinks.isEmpty())
         assertNull(viewModel.state.value.snackbarMessage)

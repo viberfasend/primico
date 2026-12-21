@@ -86,11 +86,12 @@ occurrence that some other row names as its `spawnedFromId`; `SubtaskProgress(do
 | `sortOrder` | `Int` | `0` | Position among the projects with the same `parentId`. |
 | `updatedAt` | `Instant` | `Instant.EPOCH` | See conventions. |
 | `deletedAt` | `Instant?` | `null` | See conventions. |
-| `kind` | `ProjectKind` | `STANDARD` | What the project is for: `STANDARD` or `GIFTS`, a gift list whose tasks are gift ideas and whose sections stand for people ([ADR 0010](../adr/0010-gift-lists.md)). Own per project: a subproject does not inherit it. `ProjectKind.fromName` reads anything unknown as `STANDARD`. |
+| `kind` | `ProjectKind` | `STANDARD` | What the project is for: `STANDARD`, `GIFTS` (tasks are gift ideas, sections stand for people) or `SHOPPING` (tasks are items to buy, sections flex between categories and stores) ([ADR 0010](../adr/0010-gift-lists.md), [ADR 0012](../adr/0012-shopping-lists.md)). Own per project: a subproject does not inherit it. `ProjectKind.fromName` reads anything unknown as `STANDARD`. |
 
-Derived: `isSubproject` (`parentId != null`), `isGiftList` (`kind == GIFTS`). `CadenceUiState.isGiftList(projectId)`
-is the one gate the gift-only surfaces read, and `CadenceUiState.giftProgress(projectId)` is the
-header's "N of M bought" (the project's own root tasks, done vs all). Helpers: `ProjectTreeNode(project, children)`,
+Derived: `isSubproject` (`parentId != null`), `isGiftList` (`kind == GIFTS`), `isShoppingList`
+(`kind == SHOPPING`). `CadenceUiState.isGiftList(projectId)` and `isShoppingList(projectId)` gate
+the kind-specific surfaces. `giftProgress` and `shoppingProgress` return `PurchaseProgress` for
+the header's "N of M bought/purchased" (the project's own root tasks, done vs all). Helpers: `ProjectTreeNode(project, children)`,
 `List<Project>.toTree()` (one level, orphans dropped), `projectPath(project, all)` (`"Home / Finance"`).
 
 :::note

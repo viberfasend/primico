@@ -24,9 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -141,6 +138,7 @@ fun SectionDialogs(
         is SectionDialogState.Create -> SectionEditorDialog(
             section = null,
             forGiftList = state.isGiftList(dialog.projectId),
+            forShoppingList = state.isShoppingList(dialog.projectId),
             onDismiss = onDismiss,
             onConfirm = { name ->
                 onCreateSection(dialog.projectId, name)
@@ -151,6 +149,7 @@ fun SectionDialogs(
         is SectionDialogState.Rename -> SectionEditorDialog(
             section = dialog.section,
             forGiftList = state.isGiftList(dialog.section.projectId),
+            forShoppingList = state.isShoppingList(dialog.section.projectId),
             onDismiss = onDismiss,
             onConfirm = { name ->
                 onRenameSection(dialog.section, name)
@@ -184,6 +183,7 @@ fun SectionEditorDialog(
     onDismiss: () -> Unit,
     onConfirm: (name: String) -> Unit,
     forGiftList: Boolean = false,
+    forShoppingList: Boolean = false,
 ) {
     var name by remember { mutableStateOf(section?.name.orEmpty()) }
 
@@ -195,6 +195,7 @@ fun SectionEditorDialog(
                     when {
                         section != null -> Res.string.sections_dialog_edit
                         forGiftList -> Res.string.gift_sections_new
+                        forShoppingList -> Res.string.shopping_sections_new
                         else -> Res.string.sections_dialog_new
                     },
                 ),
@@ -207,23 +208,23 @@ fun SectionEditorDialog(
                 label = {
                     Text(
                         stringResource(
-                            if (forGiftList) {
-                                Res.string.gift_sections_dialog_name
-                            } else {
-                                Res.string.sections_dialog_name
+                            when {
+                                forGiftList -> Res.string.gift_sections_dialog_name
+                                forShoppingList -> Res.string.shopping_sections_dialog_name
+                                else -> Res.string.sections_dialog_name
                             },
                         ),
                     )
                 },
-                leadingIcon = if (forGiftList) {
-                    { Icon(AppIcons.Person, contentDescription = null) }
-                } else {
-                    null
+                leadingIcon = when {
+                    forGiftList -> { { Icon(AppIcons.Person, contentDescription = null) } }
+                    forShoppingList -> { { Icon(AppIcons.Storefront, contentDescription = null) } }
+                    else -> null
                 },
-                supportingText = if (forGiftList) {
-                    { Text(stringResource(Res.string.gift_sections_dialog_supporting)) }
-                } else {
-                    null
+                supportingText = when {
+                    forGiftList -> { { Text(stringResource(Res.string.gift_sections_dialog_supporting)) } }
+                    forShoppingList -> { { Text(stringResource(Res.string.shopping_sections_dialog_supporting)) } }
+                    else -> null
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -387,7 +388,11 @@ fun ProjectMenu(
                     text = {
                         Text(
                             stringResource(
-                                if (project.isGiftList) Res.string.gift_sections_new else Res.string.sections_new,
+                                when {
+                                    project.isGiftList -> Res.string.gift_sections_new
+                                    project.isShoppingList -> Res.string.shopping_sections_new
+                                    else -> Res.string.sections_new
+                                },
                             ),
                         )
                     },
@@ -397,7 +402,11 @@ fun ProjectMenu(
                     },
                     leadingIcon = {
                         Icon(
-                            if (project.isGiftList) AppIcons.Person else AppIcons.Section,
+                            when {
+                                project.isGiftList -> AppIcons.Person
+                                project.isShoppingList -> AppIcons.Storefront
+                                else -> AppIcons.Section
+                            },
                             contentDescription = null,
                         )
                     },
@@ -450,9 +459,9 @@ val PROJECT_COLORS = listOf(
  * offer at all (a project with subprojects of its own cannot become one), and the section is then
  * left out rather than shown disabled.
  *
- * The kind picker (ADR 0010) sits under the name: Standard or Gift list, with a line saying what
- * the choice means. A new project starts as Standard whatever its parent is — a subproject has a
- * kind of its own.
+ * The kind picker (ADRs 0010 and 0012) sits under the name: Standard, Gift list or Shopping list,
+ * with a line saying what the choice means. A new project starts as Standard whatever its parent
+ * is — a subproject has a kind of its own.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -552,12 +561,13 @@ fun ProjectEditorDialog(
     )
 }
 
-/** Standard | Gift list, as one segmented row with the meaning of the choice spelled out below. */
+/** Standard | Gift list | Shopping list, with the meaning of the choice spelled out below. */
 @Composable
 private fun ProjectKindPicker(kind: ProjectKind, onKindChange: (ProjectKind) -> Unit) {
     val options = listOf(
         ProjectKind.STANDARD to Res.string.projects_kind_standard,
         ProjectKind.GIFTS to Res.string.projects_kind_gifts,
+        ProjectKind.SHOPPING to Res.string.projects_kind_shopping,
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -565,33 +575,29 @@ private fun ProjectKindPicker(kind: ProjectKind, onKindChange: (ProjectKind) -> 
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            options.forEachIndexed { index, (option, label) ->
-                SegmentedButton(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (option, label) ->
+                CadenceChip(
+                    label = stringResource(label),
                     selected = kind == option,
                     onClick = { onKindChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    icon = {
-                        SegmentedButtonDefaults.Icon(active = kind == option) {
-                            if (option == ProjectKind.GIFTS) {
-                                Icon(
-                                    AppIcons.Gift,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                                )
-                            }
-                        }
+                    leadingIcon = when (option) {
+                        ProjectKind.GIFTS -> AppIcons.Gift
+                        ProjectKind.SHOPPING -> AppIcons.Storefront
+                        ProjectKind.STANDARD -> null
                     },
-                    label = { Text(stringResource(label)) },
                 )
             }
         }
         Text(
             text = stringResource(
-                if (kind == ProjectKind.GIFTS) {
-                    Res.string.projects_kind_gifts_supporting
-                } else {
-                    Res.string.projects_kind_standard_supporting
+                when (kind) {
+                    ProjectKind.GIFTS -> Res.string.projects_kind_gifts_supporting
+                    ProjectKind.SHOPPING -> Res.string.projects_kind_shopping_supporting
+                    ProjectKind.STANDARD -> Res.string.projects_kind_standard_supporting
                 },
             ),
             style = MaterialTheme.typography.bodySmall,

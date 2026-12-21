@@ -174,13 +174,18 @@ fun SectionPickerDialog(
     onPick: (String?) -> Unit,
     // In a gift list a section is the person the gift is for (ADR 0010).
     forGiftList: Boolean = false,
+    forShoppingList: Boolean = false,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
                 stringResource(
-                    if (forGiftList) Res.string.gift_move_to_section else Res.string.task_move_to_section,
+                    when {
+                        forGiftList -> Res.string.gift_move_to_section
+                        forShoppingList -> Res.string.shopping_move_to_section
+                        else -> Res.string.task_move_to_section
+                    },
                 ),
             )
         },

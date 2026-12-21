@@ -66,7 +66,7 @@ Indexes: `idx_task_project` (`projectId`), `idx_task_section` (`sectionId`), `id
 | 5 | `sortOrder` | `INTEGER` | no | |
 | 6 | `updatedAt` | `INTEGER` | no | epoch millis |
 | 7 | `deletedAt` | `INTEGER` | yes | epoch millis; tombstone |
-| 8 | `kind` | `TEXT` | no, default `'STANDARD'` | `ProjectKind` by name (`STANDARD`, `GIFTS`); an unknown value reads back as `STANDARD`. Added by `6.sqm` ([ADR 0010](../adr/0010-gift-lists.md)) |
+| 8 | `kind` | `TEXT` | no, default `'STANDARD'` | `ProjectKind` by name (`STANDARD`, `GIFTS`, `SHOPPING`); an unknown value reads back as `STANDARD`. Added by `6.sqm` ([ADR 0010](../adr/0010-gift-lists.md)); later values need no migration ([ADR 0012](../adr/0012-shopping-lists.md)) |
 
 Indexes: `idx_project_parent`, `idx_project_sort`, `idx_project_updated`.
 

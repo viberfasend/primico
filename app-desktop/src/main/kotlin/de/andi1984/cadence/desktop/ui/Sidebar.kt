@@ -50,7 +50,7 @@ import de.andi1984.cadence.ui.components.rowIndication
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.components.CadenceContextMenu
 import de.andi1984.cadence.ui.components.ProjectContextMenuItems
-import de.andi1984.cadence.ui.components.GiftListMark
+import de.andi1984.cadence.ui.components.ProjectKindMark
 import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.dnd.DragPayload
@@ -641,9 +641,9 @@ private fun ProjectSidebarRow(
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     ProjectSwatch(colorHex = project.colorHex, size = 10)
-                    if (project.isGiftList) {
+                    if (project.isGiftList || project.isShoppingList) {
                         Spacer(modifier = Modifier.width(4.dp))
-                        GiftListMark(size = 14)
+                        ProjectKindMark(project, size = 14)
                     }
                 }
             },

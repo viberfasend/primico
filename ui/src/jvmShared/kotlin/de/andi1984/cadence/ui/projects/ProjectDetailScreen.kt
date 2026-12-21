@@ -48,6 +48,7 @@ import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
+import de.andi1984.cadence.ui.components.ProjectKindMark
 import de.andi1984.cadence.ui.components.SectionHeader
 import de.andi1984.cadence.ui.components.ShortcutTooltip
 import de.andi1984.cadence.ui.dnd.DropCaret
@@ -114,28 +115,21 @@ fun ProjectDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 12)
-                if (project.isGiftList) {
-                    // Decorative: the subtitle below says "Gift list" in words.
-                    Icon(
-                        AppIcons.Gift,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                ProjectKindMark(project, size = 20)
                 Column {
                     Text(
                         text = project.name,
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    // A gift list counts what is bought rather than what is open (ADR 0010).
                     val gifts = state.giftProgress(project.id)
-                    val tally = if (gifts != null) {
-                        stringResource(Res.string.projects_kind_gifts) + " · " +
+                    val shopping = state.shoppingProgress(project.id)
+                    val tally = when {
+                        gifts != null -> stringResource(Res.string.projects_kind_gifts) + " · " +
                             pluralStringResource(Res.plurals.gift_progress, gifts.total, gifts.bought, gifts.total)
-                    } else {
-                        pluralTasks(open)
+                        shopping != null -> stringResource(Res.string.projects_kind_shopping) + " · " +
+                            pluralStringResource(Res.plurals.shopping_progress, shopping.total, shopping.bought, shopping.total)
+                        else -> pluralTasks(open)
                     }
                     Text(
                         text = buildString {
@@ -196,10 +190,10 @@ fun ProjectDetailScreen(
                     EmptyState(
                         title = stringResource(Res.string.project_empty_title),
                         supporting = stringResource(
-                            if (project.isGiftList) {
-                                Res.string.gift_project_empty_supporting
-                            } else {
-                                Res.string.project_empty_supporting
+                            when {
+                                project.isGiftList -> Res.string.gift_project_empty_supporting
+                                project.isShoppingList -> Res.string.shopping_project_empty_supporting
+                                else -> Res.string.project_empty_supporting
                             },
                             project.name,
                         ),

@@ -171,16 +171,18 @@ class RemoteRecordsTest {
     }
 
     @Test
-    fun `a gift list keeps its kind across the wire`() {
-        val project = Project(
-            id = "p1", name = "Christmas", colorHex = "#B3261E", updatedAt = now,
-            kind = ProjectKind.GIFTS,
-        )
+    fun `a project keeps its kind across the wire`() {
+        ProjectKind.entries.forEach { kind ->
+            val project = Project(
+                id = "p1", name = "Christmas", colorHex = "#B3261E", updatedAt = now,
+                kind = kind,
+            )
 
-        val json = SyncJson.encodeToJsonElement(RemoteProject.serializer(), project.toRemote()) as JsonObject
+            val json = SyncJson.encodeToJsonElement(RemoteProject.serializer(), project.toRemote()) as JsonObject
 
-        assertEquals("GIFTS", json["kind"]?.jsonPrimitive?.content)
-        assertEquals(project, SyncJson.decodeFromJsonElement(RemoteProject.serializer(), json).toDomain())
+            assertEquals(kind.name, json["kind"]?.jsonPrimitive?.content)
+            assertEquals(project, SyncJson.decodeFromJsonElement(RemoteProject.serializer(), json).toDomain())
+        }
     }
 
     /** A row an old client pushed carries the server default; a row from a newer client may name

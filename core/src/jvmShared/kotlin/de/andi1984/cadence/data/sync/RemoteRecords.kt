@@ -120,7 +120,8 @@ data class RemoteProject(
     @SerialName("deleted_at") val deletedAt: String? = null,
     @SerialName("server_updated_at") val serverUpdatedAt: String? = null,
     /**
-     * `STANDARD` or `GIFTS` (ADR 0010), as `ProjectKind.name`. `encodeDefaults` is on (see
+     * `STANDARD`, `GIFTS` or `SHOPPING` (ADRs 0010 and 0012), as `ProjectKind.name`.
+     * `encodeDefaults` is on (see
      * [SyncJson]), so new clients always send the column and `0004_project_kind.sql` has to be on
      * the server first; an old client omits it and the upsert leaves the server's value alone. An
      * unknown value — a kind from a newer client — reads as `STANDARD`.

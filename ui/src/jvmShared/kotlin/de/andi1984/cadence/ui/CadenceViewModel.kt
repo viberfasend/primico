@@ -28,6 +28,7 @@ import de.andi1984.cadence.domain.parse.QuickAddLexicon
 import de.andi1984.cadence.ui.gifts.GiftSearchSites
 import de.andi1984.cadence.ui.gifts.giftSearchQuery
 import de.andi1984.cadence.ui.gifts.urlFor
+import de.andi1984.cadence.ui.shopping.ShoppingSearchSites
 import de.andi1984.cadence.domain.reminder.Reminder
 import de.andi1984.cadence.ui.dnd.DropIntent
 import de.andi1984.cadence.ui.platform.BackupGateway
@@ -259,15 +260,17 @@ data class CadenceUiState(
      *  surface (Find online, the person wording for sections) reads. */
     fun isGiftList(projectId: String?): Boolean = project(projectId)?.isGiftList == true
 
-    /**
-     * "3 of 7 bought" for a gift list's header (#262), or null for any other project. Counts the
-     * project's own ideas only, not its subprojects' — a subproject has a kind of its own — and
-     * goes through [rootTasks], so a step under an idea is not an idea of its own.
-     */
-    fun giftProgress(projectId: String): GiftProgress? {
-        if (!isGiftList(projectId)) return null
-        val ideas = rootTasksByProject[projectId].orEmpty()
-        return GiftProgress(bought = ideas.count { it.isDone }, total = ideas.size)
+    fun isShoppingList(projectId: String?): Boolean = project(projectId)?.isShoppingList == true
+
+    fun giftProgress(projectId: String): PurchaseProgress? = purchaseProgress(projectId, ProjectKind.GIFTS)
+
+    fun shoppingProgress(projectId: String): PurchaseProgress? =
+        purchaseProgress(projectId, ProjectKind.SHOPPING)
+
+    private fun purchaseProgress(projectId: String, kind: ProjectKind): PurchaseProgress? {
+        if (project(projectId)?.kind != kind) return null
+        val items = rootTasksByProject[projectId].orEmpty()
+        return PurchaseProgress(bought = items.count { it.isDone }, total = items.size)
     }
 
     fun openTasks(): List<Task> = tasks.filter { !it.isDone }
@@ -1158,6 +1161,13 @@ class CadenceViewModel(
         if (!attachmentOpener.openLink(site.urlFor(query))) showSnackbar(Res.string.snackbar_no_browser)
     }
 
+    fun findShoppingOnline(task: Task, siteId: String) {
+        val site = ShoppingSearchSites.byId(siteId) ?: return
+        if (!attachmentOpener.openLink(site.urlFor(task.title))) {
+            showSnackbar(Res.string.snackbar_no_browser)
+        }
+    }
+
     /**
      * The bytes behind a hash, for the thumbnail decoder — null when they are not on this device.
      *
@@ -1477,5 +1487,6 @@ class CadenceViewModel(
     }
 }
 
-/** A gift list's tally — see [CadenceUiState.giftProgress]. */
-data class GiftProgress(val bought: Int, val total: Int)
+data class PurchaseProgress(val bought: Int, val total: Int)
+
+typealias GiftProgress = PurchaseProgress

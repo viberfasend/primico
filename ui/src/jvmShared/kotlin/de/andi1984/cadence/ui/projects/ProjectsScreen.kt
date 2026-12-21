@@ -50,7 +50,7 @@ import de.andi1984.cadence.ui.components.AppIcons
 import de.andi1984.cadence.ui.components.EmptyState
 import de.andi1984.cadence.ui.components.HintedAction
 import de.andi1984.cadence.ui.components.ShortcutTooltip
-import de.andi1984.cadence.ui.components.GiftListMark
+import de.andi1984.cadence.ui.components.ProjectKindMark
 import de.andi1984.cadence.ui.components.LabelTooltip
 import de.andi1984.cadence.ui.components.ProjectSwatch
 import de.andi1984.cadence.ui.components.ScreenHeader
@@ -425,7 +425,7 @@ private fun ProjectRow(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 14)
-                if (project.isGiftList) GiftListMark()
+                ProjectKindMark(project)
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -507,7 +507,7 @@ private fun SubprojectRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ProjectSwatch(colorHex = project.colorHex, size = 10)
-                if (project.isGiftList) GiftListMark()
+                ProjectKindMark(project)
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),

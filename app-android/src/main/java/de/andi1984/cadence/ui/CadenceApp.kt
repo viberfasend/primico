@@ -640,6 +640,7 @@ private fun TaskDetailDestination(
         onRemoveAttachment = viewModel::deleteAttachment,
         attachmentBlobFile = viewModel::blobFile,
         onFindOnline = viewModel::findOnline,
+        onFindShoppingOnline = viewModel::findShoppingOnline,
     )
 }
 

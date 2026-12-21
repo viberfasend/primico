@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
 import de.andi1984.cadence.ui.resources.Res
 import de.andi1984.cadence.ui.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -283,16 +285,22 @@ fun ProjectSwatch(colorHex: String, size: Int = 12, modifier: Modifier = Modifie
     )
 }
 
-/**
- * The gift icon a gift-list project wears beside its swatch (ADR 0010), on the Projects screen and
- * the desktop sidebar. It is the only place the kind shows there, so it is announced as "Gift list"
- * rather than left decorative.
- */
+/** The icon a non-standard project wears beside its swatch, announced with the kind's name. */
 @Composable
-fun GiftListMark(size: Int = 16, modifier: Modifier = Modifier) {
+fun ProjectKindMark(project: Project, size: Int = 16, modifier: Modifier = Modifier) {
+    val icon = when (project.kind) {
+        ProjectKind.STANDARD -> return
+        ProjectKind.GIFTS -> AppIcons.Gift
+        ProjectKind.SHOPPING -> AppIcons.Storefront
+    }
+    val label = when (project.kind) {
+        ProjectKind.STANDARD -> return
+        ProjectKind.GIFTS -> Res.string.projects_kind_gifts
+        ProjectKind.SHOPPING -> Res.string.projects_kind_shopping
+    }
     Icon(
-        imageVector = AppIcons.Gift,
-        contentDescription = stringResource(Res.string.projects_kind_gifts),
+        imageVector = icon,
+        contentDescription = stringResource(label),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.size(size.dp),
     )

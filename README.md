@@ -48,6 +48,8 @@ between your own devices is an optional sign-in against a database you control.
   cross-cutting labels, and Triage walks the backlog one card at a time.
 - ☑️ **Subtasks, notes, attachments** — files and links on a task, content-addressed and
   deduplicated on disk.
+- 🎁 **Gift and shopping lists** — dedicated project kinds, flexible sections, and browser-only
+  gift or article searches with no fetched prices and no affiliate links.
 - 🔔 **Reminders** — exact, Doze-proof alarms on Android; a tray notification on the desktop.
   Several lead times per task.
 - 🖥️ **A real desktop app, not a phone app in a window** — drag and drop, right-click menus, a

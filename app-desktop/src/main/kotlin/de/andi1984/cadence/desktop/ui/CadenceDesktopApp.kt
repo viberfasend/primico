@@ -175,6 +175,7 @@ fun CadenceDesktopApp(
         onDuplicateTask = { task -> viewModel.duplicateTask(task, "${task.title} (copy)") },
         onDeleteTask = viewModel::deleteTask,
         onFindOnline = viewModel::findOnline,
+        onFindShoppingOnline = viewModel::findShoppingOnline,
         onBatchAction = { ids, action -> viewModel.applyToTasks(ids.toSet(), action) },
     )
 
@@ -515,6 +516,7 @@ private fun RouteContent(
                 onRemoveAttachment = viewModel::deleteAttachment,
                 attachmentBlobFile = viewModel::blobFile,
                 onFindOnline = viewModel::findOnline,
+                onFindShoppingOnline = viewModel::findShoppingOnline,
             )
         }
 

@@ -58,3 +58,17 @@ updates:
     commit-message:
       prefix: "ci(deps)"
     labels: ["dependencies"]
+
+  - package-ecosystem: npm
+    directory: /docs-site
+    schedule:
+      interval: weekly
+    # Security updates only, all in one pull request.
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps)"

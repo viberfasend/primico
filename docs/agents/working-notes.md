@@ -41,7 +41,7 @@ the line — this file is notes, not law.
 ## Git / PR flow in this repo
 
 - A PR branch does **not** have to be up to date with `main` to merge — the `main` ruleset leaves
-  the required `Tests` check non-strict — so a stale branch stays mergeable and nobody rebases it
+  the required `CI passed` check non-strict — so a stale branch stays mergeable and nobody rebases it
   for you. That is a recent change: PR branches used to be "Update branch"d from outside (see
   #233), and before that a stale branch was blocked outright. After time away, still
   `git fetch origin` and compare; when `main` moved, rebase it in with

@@ -1,3 +1,5 @@
+name: Release
+
 # The one workflow that publishes anything. Merging a Release PR (release-pr.yml) starts it: it
 # releases the version committed in gradle.properties when that version has no tag yet and the
 # head commit is `chore(release): …`. Every other push to main stops after the `plan` job.

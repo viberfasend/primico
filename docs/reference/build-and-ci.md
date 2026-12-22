@@ -127,7 +127,7 @@ The release scripts are tested by
 
 | Workflow | Trigger | Runner | Does |
 |---|---|---|---|
-| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request; push to `main`; manual | `blacksmith-4vcpu-ubuntu-2404` (the gate on `ubuntu-latest`) | The release script tests and the test command above; uploads the three modules' test reports on failure. No APK. The `CI passed` job is the required check. 20 min timeout |
+| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request; push to `main`; manual | `ubuntu-latest`; on `main` `blacksmith-4vcpu-ubuntu-2404` | The release script tests and the test command above; uploads the three modules' test reports on failure. No APK. The `CI passed` job is the required check. 20 min timeout |
 | [`pr-title.yml`](../../.github/workflows/pr-title.yml) | pull request opened, edited, updated | `ubuntu-latest` | Checks that the title is a Conventional Commit. Not a required check |
 | [`pages.yml`](../../.github/workflows/pages.yml) | push to `main` touching `site/**`, `docs/**`, `docs-site/**` or the workflow; pull request touching `docs/**`, `docs-site/**` or the workflow; manual | same | Builds `docs-site/` (Node 22, `npm ci && npm run build`, which checks every link), copies `site/` to the root and the docs to `/docs`, deploys to GitHub Pages. Pull requests build without deploying |
 | [`android.yml`](../../.github/workflows/android.yml) | `workflow_dispatch` only | same | Tests, then `build.sh apk --skip-tests`; uploads artifacts `primico-debug-apk` and `primico-release-apk` |

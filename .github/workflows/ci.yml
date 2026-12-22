@@ -29,7 +29,7 @@ permissions:
 jobs:
   test:
     name: Tests
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ${{ github.ref == 'refs/heads/main' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     # GitHub's default job limit is six hours. The suite takes seconds once Gradle is warm, so
     # anything past this is a hang, and a hang should cost a job — not an afternoon.
     timeout-minutes: 20

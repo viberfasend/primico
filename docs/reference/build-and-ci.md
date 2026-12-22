@@ -132,7 +132,7 @@ The release scripts are tested by
 | [`android.yml`](../../.github/workflows/android.yml) | `workflow_dispatch` only | same | Tests, then `build.sh apk --skip-tests`; uploads artifacts `primico-debug-apk` and `primico-release-apk` |
 | [`desktop.yml`](../../.github/workflows/desktop.yml) | `workflow_dispatch` only | tests on Linux; packaging on the chosen OS | Tests (JVM only), then `build.sh desktop --skip-tests` per OS; uploads `primico-desktop-<runner OS>` |
 | [`release-pr.yml`](../../.github/workflows/release-pr.yml) | `workflow_dispatch` only, **from `main` only** | `ubuntu-latest` | Writes version and changelog on `release/next`, opens or updates the pull request, runs `ci.yml` on it |
-| [`release.yml`](../../.github/workflows/release.yml) | push to `main`; manual; **from `main` only** | `ubuntu-latest` to plan and publish; builds on Linux, plus macOS/Windows under `all` | Releases the committed version when it has no tag and the head commit is `chore(release): …` or the run was dispatched |
+| [`release.yml`](../../.github/workflows/release.yml) | push to `main`; manual; **from `main` only** | `ubuntu-latest` to plan and publish; builds on Linux, plus macOS/Windows under `all` | Releases the committed version when it has no tag and the push contains its `chore(release): X.Y.Z` commit or the run was dispatched |
 
 `android.yml`, `desktop.yml` and `release-pr.yml` never run on their own, and `release.yml` only
 builds for a release commit — a macOS runner is billed at 10× and Windows at 2× a Linux minute. Every job has a `timeout-minutes`. Caching is

@@ -25,13 +25,17 @@ workflow input is in the [build and CI reference](../reference/build-and-ci.md).
    `gradle.properties` and a new section in [`CHANGELOG.md`](../../CHANGELOG.md), and runs CI on
    that branch.
 
-2. **Review it.** You may edit the changelog section in the pull request; it becomes the release
-   notes. Running the workflow again rebuilds the branch and **overwrites** those edits.
+2. **Review it.** You may edit the changelog section in the pull request, as an extra commit with
+   a Conventional Commits message such as `docs(changelog): reword X.Y.Z` (GitHub's default,
+   "Update CHANGELOG.md", is not one). It becomes the release notes. Running the workflow again
+   rebuilds the branch and **overwrites** those edits.
 
-3. **Merge it** (squash or rebase). Keep the subject starting with `chore(release): `.
-   [`release.yml`](../../.github/workflows/release.yml) starts and builds the packages. If a
-   rebase merge leaves a different commit on top (say, your changelog edit), nothing starts by
-   itself: run `gh workflow run release.yml --ref main`.
+3. **Merge it** with **Rebase and merge**, the only merge method in this repository. Every commit
+   of the pull request lands on `main` as written and counts for the next version.
+   [`release.yml`](../../.github/workflows/release.yml) starts and builds the packages when the
+   push contains the `chore(release): X.Y.Z` commit for the version in `gradle.properties`, so
+   leave that commit's subject unchanged. Commits on top of it are fine and are part of the
+   release.
 
 4. **Approve** the `release` environment when the run waits for you. It then publishes the GitHub
    Release with all packages and creates the tag `vX.Y.Z`.

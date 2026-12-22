@@ -7,13 +7,15 @@ description: How Primico is built, tested in CI and released — build.sh, the G
 
 
 **Releasing is three steps:** run **Release PR** (`release-pr.yml`, inputs `bump` and `targets`),
-merge the `chore(release): X.Y.Z` pull request, approve the `release` environment. Details, retries
+merge the `chore(release): X.Y.Z` pull request with **Rebase and merge** (the only merge method;
+every commit lands on `main` and needs a Conventional Commits message, and an extra changelog-edit
+commit is fine), approve the `release` environment. Details, retries
 and `all` releases: [`docs/how-to/cut-a-release.md`](../../../docs/how-to/cut-a-release.md).
 
 **Only cheap things run on their own.** `ci.yml` runs on every pull request and every push to
 `main`; its `CI passed` job is the one check the branch rules require, so a new job that must pass
 goes into that job's `needs`, and `ci.yml` never gets a `paths` filter. `release.yml` runs on
-every push to `main` too, but only its free `plan` job, unless the head commit is a release
+every push to `main` too, but only its free `plan` job, unless the push brings a release
 commit. `android.yml`, `desktop.yml` and `release-pr.yml` stay `workflow_dispatch` only. They used
 to run on every push to **any** branch back when the repository was private; don't give them an
 automatic trigger without being asked for it outright. **Still verify locally before pushing**:
@@ -51,8 +53,8 @@ along with the `find ~/.gradle/caches -delete` step that pruned what the action 
   `cadence.release.targets` into `gradle.properties` and a section into `CHANGELOG.md`, then
   force-pushes `release/next` and opens or updates the pull request.
 - `release.yml` — the only workflow that publishes anything, and **only from `main`**. `plan`
-  (`release-plan.sh`) releases when tag `vX.Y.Z` does not exist and the head commit is
-  `chore(release): …` or the run was dispatched. `build-android` and `build-desktop` run in
+  (`release-plan.sh`) releases when tag `vX.Y.Z` does not exist and the push contains the
+  `chore(release): X.Y.Z` commit for that version, or the run was dispatched. `build-android` and `build-desktop` run in
   parallel with a read-only token; the signing secrets reach the Android job only. `publish`, in
   the `release` environment, checks that every expected package exists (`release-body.sh`),
   uploads into a draft and publishes it (`publish-release.sh`). `dry-run` builds and tests

@@ -105,6 +105,10 @@ the version number and [`CHANGELOG.md`](CHANGELOG.md) (`.github/scripts/next-ver
 bumps minor, `fix` and `perf` bump patch, a `!` or a `BREAKING CHANGE:` footer bumps major. Other
 types release nothing by themselves and are not listed.
 
+Pull requests are merged with **Rebase and merge**, so every commit lands on `main` as written and
+counts for the version. Give each one, not only the pull request title, a Conventional Commits
+message.
+
 ```
 feat(quick-add): parse "next month"
 fix(sync): truncate pulled timestamps to milliseconds

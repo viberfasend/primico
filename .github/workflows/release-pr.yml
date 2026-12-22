@@ -79,11 +79,13 @@ jobs:
             echo "Merging this releases Primico ${VERSION}: release.yml builds \`${TARGETS}\`, waits for"
             echo "approval of the \`release\` environment, then publishes the GitHub Release and the tag."
             echo
-            echo "- You can edit the new section of CHANGELOG.md in this pull request. It becomes the"
-            echo "  release notes."
+            echo "- Merge with **Rebase and merge**, the only merge method here."
+            echo "- You can edit the new section of CHANGELOG.md in this pull request, as an extra"
+            echo "  commit. It becomes the release notes."
             echo "- Running the Release PR workflow again overwrites this branch, including those edits."
-            echo "- Keep the title and the commit subject starting with \`chore(release): \`. If main ends"
-            echo "  on another commit after the merge, start the Release workflow by hand."
+            echo "- Keep the \`${title}\` commit and its subject as they are: it is what starts the"
+            echo "  release. Every commit lands on main and counts for the next version, so give extra"
+            echo "  commits a Conventional Commits message, e.g. \`docs(changelog): reword ${VERSION}\`."
           } > body.md
           number="$(gh pr list --head release/next --base main --state open --json number --jq '.[0].number // empty')"
           if [[ -n "$number" ]]; then

@@ -276,7 +276,8 @@ Each phase ends on a green build. Phases 1–3 change nothing a user sees.
 | 7 | Optional: wasm/js target for the web companion — SQLDelight's web driver, `kotlinx-datetime`, and `jvmShared` finally moving into `commonMain`. | later |
 
 `.github/scripts/next-version.sh` stays the single source of the version from phase 5 on, naming
-both the APK and the three desktop installers in one release.
+both the APK and the three desktop installers in one release. (Later: the Release PR workflow
+commits its result as `cadence.version` in `gradle.properties`, and releases build from that.)
 
 ## Consequences
 

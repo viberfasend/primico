@@ -77,8 +77,8 @@ bash .github/scripts/build.sh --dry-run    # what it would run, and at which ver
 each used to carry their own copy of "derive the version, run Gradle, copy the outputs", which is
 how the three drifted apart; now each one runs the same script a laptop does, so a release can be
 cut by hand — `gh release create` over `dist/` — without spending Actions minutes at all. It
-derives the version the way CI does (`next-version.sh`, unless `CADENCE_VERSION_NAME` is already
-set or `--version` overrides it), runs one Gradle invocation for every artefact rather than one
+takes the committed version (`cadence.version` in `gradle.properties`, unless
+`CADENCE_VERSION_NAME` is already set or `--version` overrides it), runs one Gradle invocation for every artefact rather than one
 per target, stages the APKs under the fixed names the download URLs point at, and runs
 `check-signing.sh`. A format whose packaging tool is missing — no `rpmbuild`, no WiX — is skipped
 with a warning when `all`/`desktop` implied it and is a hard error when it was named outright.
@@ -113,7 +113,7 @@ write leaves the caller's thread and still lands the newest value),
 position from a monitor that is gone), `DesktopReminderScheduler` (fires once per due task, and
 forgets what the reconcile stops listing) and
 `resolveAppVersion` (the version Settings shows: the one compiled in by `generateDesktopBuildConfig`
-from `CADENCE_VERSION_NAME`, or `0.0.0-dev` for a `:app-desktop:run` from source) —
+from `CADENCE_VERSION_NAME`, or `<cadence.version>-dev` for a `:app-desktop:run` from source) —
 the classes there with no Compose in them.
 
 `assembleDebug` only ever compiles `:ui`'s *Android* target, and its tests reach only the
@@ -185,8 +185,7 @@ task writes `CADENCE_VERSION_NAME` into a generated `DesktopBuildConfig.VERSION_
 `Main.kt` resolves it through `resolveAppVersion`. An installed .deb/.dmg/.msi is launched
 without the build's shell environment, so a run-time `System.getenv` read made every packaged
 build report `0.0.0-dev` in Settings (#217); with the variable unset — a plain
-`:app-desktop:run` from source — the generated constant is `null` and the fallback
-`0.0.0-dev` is what Settings shows.
+`:app-desktop:run` from source — the task compiles in `<cadence.version>-dev`.
 
 ```bash
 ./gradlew connectedDebugAndroidTest   # needs a device; CI has no emulator
@@ -897,13 +896,15 @@ The generated accessors are one top-level property per string, so files import t
 
 ## CI / releases
 
-The whole workflow — `build.sh`, the four workflows and their inputs, version derivation,
-signing — is the `releasing` skill (`.claude/skills/releasing/SKILL.md`). Three rules hold
-everywhere:
+The whole workflow — `build.sh`, the workflows and their inputs, version derivation,
+signing — is the `releasing` skill (`.claude/skills/releasing/SKILL.md`). Releasing is: run
+**Release PR**, merge it, approve the `release` environment. Three rules hold everywhere:
 
-- **Only `ci.yml` and `pages.yml` run on their own.** `android.yml`, `desktop.yml` and
-  `release.yml` are `workflow_dispatch` only; don't give them an automatic trigger without
-  being asked for it outright — a macOS leg on every PR is the bill this rule prevents.
+- **Only `ci.yml`, `pages.yml` and `release.yml` run on their own**, and `release.yml` builds only
+  for a `chore(release): …` commit. `android.yml`, `desktop.yml` and `release-pr.yml` are
+  `workflow_dispatch` only; don't give them an automatic trigger without being asked for it
+  outright — a macOS leg on every PR is the bill this rule prevents. Never edit `cadence.version`
+  by hand.
 - **Verify locally before pushing.** The suite is about five seconds of test time; CI only
   confirms what a laptop already knows.
 - **The debug key `app-android/debug.keystore` is committed and must stay that way**, and the

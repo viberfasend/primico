@@ -17,11 +17,11 @@ Read from the environment of the Gradle invocation (or of the script named).
 |---|---|---|---|
 | `CADENCE_NEON_DATA_API_URL` | `:core`'s `generateNeonConfig` task | Compiled into the generated `NeonBuildConfig.DATA_API_URL`; the sync Data API endpoint | no sync (see below) |
 | `CADENCE_NEON_AUTH_URL` | `:core`'s `generateNeonConfig` task | Compiled into `NeonBuildConfig.AUTH_URL`; the Neon Auth endpoint | no sync |
-| `CADENCE_VERSION_NAME` | [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts) | Android `versionName` | `0.0.0-dev` |
-| | [`app-desktop/build.gradle.kts`](../../app-desktop/build.gradle.kts) | Desktop `packageVersion`, with any `-suffix` cut off (jpackage wants plain `major.minor.patch`) | `1.0.0` |
-| | `:app-desktop`'s `generateDesktopBuildConfig` task | Compiled into the generated `DesktopBuildConfig.VERSION_NAME`; the version shown in the desktop app's Settings (`AppInfo.version`) | `0.0.0-dev` at run time |
-| | [`build.sh`](../../.github/scripts/build.sh) | Used as the version instead of deriving one | derived by `next-version.sh` |
-| `CADENCE_VERSION_CODE` | `app-android/build.gradle.kts` | Android `versionCode` | `1` |
+| `CADENCE_VERSION_NAME` | [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts) | Android `versionName` | `<cadence.version>-dev` |
+| | [`app-desktop/build.gradle.kts`](../../app-desktop/build.gradle.kts) | Desktop `packageVersion`, with any `-suffix` cut off (jpackage wants plain `major.minor.patch`) | `cadence.version` |
+| | `:app-desktop`'s `generateDesktopBuildConfig` task | Compiled into the generated `DesktopBuildConfig.VERSION_NAME`; the version shown in the desktop app's Settings (`AppInfo.version`) | `<cadence.version>-dev` |
+| | [`build.sh`](../../.github/scripts/build.sh) | Used as the version instead of deriving one | `cadence.version` in `gradle.properties` |
+| `CADENCE_VERSION_CODE` | `app-android/build.gradle.kts` | Android `versionCode` | derived from `cadence.version` |
 | `CADENCE_KEYSTORE` | `app-android/build.gradle.kts`, `check-signing.sh` | Path to the release keystore; when set **and** the file exists, the release APK is signed with it | release APK signed with the committed debug key |
 | `CADENCE_KEYSTORE_PASSWORD` | `app-android/build.gradle.kts` | Store password of the release keystore | — |
 | `CADENCE_KEY_ALIAS` | `app-android/build.gradle.kts` | Key alias in the release keystore | — |
@@ -41,8 +41,7 @@ the walkthrough is [Self-hosting](../self-hosting.md).
 — generated, never committed. It is a *build*-time input on purpose: an installed .deb/.dmg/.msi
 is launched without the shell environment the build ran in, so reading the variable at run time
 made every packaged build report `0.0.0-dev` in Settings. With the variable unset (a plain
-`:app-desktop:run` from source) the generated constant is `null` and Settings falls back to
-`0.0.0-dev`.
+`:app-desktop:run` from source) the task compiles in `<cadence.version>-dev`.
 
 ### Script environment
 

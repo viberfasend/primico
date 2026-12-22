@@ -191,9 +191,9 @@ build can't see.
 ## 7. Commit with a Conventional Commit subject
 
 The commit subject isn't only for humans. `.github/scripts/next-version.sh` reads the subjects
-since the last tag to decide the next version: `feat` bumps the minor version, a `!` or a
-`BREAKING CHANGE:` footer bumps the major, and everything else bumps the patch. This change adds
-behaviour, so it's a `feat`:
+since the last tag to decide the next version: `feat` bumps the minor version, `fix` and `perf` the
+patch, a `!` or a `BREAKING CHANGE:` footer the major, and other types release nothing. This change
+adds behaviour, so it's a `feat`:
 
 ```bash
 git add ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/CadenceViewModel.kt \

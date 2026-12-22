@@ -101,8 +101,9 @@ or emulator, because the device's regex engine is not the JVM's:
 ## Commit messages
 
 We follow [Conventional Commits](https://www.conventionalcommits.org/). The type prefix drives
-the version number and the release notes (`.github/scripts/next-version.sh`): `feat` bumps
-minor, a `!` or a `BREAKING CHANGE:` footer bumps major, everything else bumps patch.
+the version number and [`CHANGELOG.md`](CHANGELOG.md) (`.github/scripts/next-version.sh`): `feat`
+bumps minor, `fix` and `perf` bump patch, a `!` or a `BREAKING CHANGE:` footer bumps major. Other
+types release nothing by themselves and are not listed.
 
 ```
 feat(quick-add): parse "next month"

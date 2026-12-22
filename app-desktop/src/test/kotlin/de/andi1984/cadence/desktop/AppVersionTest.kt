@@ -7,7 +7,7 @@ import org.junit.Test
  * `resolveAppVersion` is the one place the version in Settings is decided: the build-compiled
  * `DesktopBuildConfig.VERSION_NAME` when the build carries one — every packaged .deb/.dmg/.msi,
  * which is launched without the `CADENCE_VERSION_NAME` environment it was built with — and
- * "0.0.0-dev" only for a `:app-desktop:run` from source (#217).
+ * "0.0.0-dev" only for a build that carries none (#217).
  */
 class AppVersionTest {
 

@@ -1,8 +1,8 @@
 package de.andi1984.cadence.desktop
 
 /**
- * The version Settings shows when the build carries none of its own — a plain
- * `:app-desktop:run` from source, where `CADENCE_VERSION_NAME` was never exported.
+ * The version Settings shows when the build carries none of its own. The Gradle build always
+ * compiles one in (`<cadence.version>-dev` for a run from source), so this is the last resort.
  */
 const val DEV_VERSION_NAME = "0.0.0-dev"
 

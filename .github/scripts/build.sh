@@ -206,9 +206,9 @@ if [[ ${#wanted[@]} -eq 0 ]]; then die "nothing left to build."; fi
 
 # ── Version ────────────────────────────────────────────────────────────────────────────
 #
-# Derived from the Conventional Commits since the last tag, never edited (see next-version.sh).
-# An explicit --version wins; so does an inherited CADENCE_VERSION_NAME, which is how a workflow
-# that already ran the version step passes its answer down rather than deriving it twice.
+# The released version, as the Release PR committed it to gradle.properties. An explicit --version
+# wins; so does an inherited CADENCE_VERSION_NAME, which is how a workflow passes its own answer
+# down.
 version_code_of() {
     local major minor patch
     IFS=. read -r major minor patch <<<"${1%%-*}"
@@ -226,18 +226,10 @@ elif [[ -n "${CADENCE_VERSION_NAME:-}" ]]; then
     version_code="${CADENCE_VERSION_CODE:-$(version_code_of "$version")}"
     version_source='environment'
 else
-    derived="$(env -u GITHUB_OUTPUT bash .github/scripts/next-version.sh)"
-    version="$(sed -n 's/^version=//p' <<<"$derived" | head -n1)"
-    version_code="$(sed -n 's/^version_code=//p' <<<"$derived" | head -n1)"
-    # `skip=true` means no commits since the last tag, so there is nothing to bump: build what
-    # that tag says rather than refusing, since a local rebuild of the current release is a
-    # perfectly ordinary thing to want.
-    if [[ -z "$version" ]]; then
-        version="$(sed -n 's/^previous_tag=v//p' <<<"$derived" | head -n1)"
-        [[ -n "$version" ]] || die "could not derive a version." "pass --version X.Y.Z."
-        version_code="$(version_code_of "$version")"
-    fi
-    version_source='derived from commits'
+    version="$(sed -n 's/^cadence\.version=//p' gradle.properties | tr -d '\r' | head -n1)"
+    [[ -n "$version" ]] || die "no cadence.version in gradle.properties." "pass --version X.Y.Z."
+    version_code="$(version_code_of "$version")"
+    version_source='gradle.properties'
 fi
 
 export CADENCE_VERSION_NAME="$version" CADENCE_VERSION_CODE="$version_code"

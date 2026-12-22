@@ -1,0 +1,99 @@
+name: Release PR
+
+# The first half of a release, started by hand: it works out the next version from the commits,
+# writes it into gradle.properties and CHANGELOG.md on `release/next`, and opens or updates the
+# pull request. Merging that pull request starts release.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version bump (auto = from the commit messages)'
+        required: false
+        default: auto
+        type: choice
+        options: [auto, patch, minor, major]
+      targets:
+        description: 'What the release builds (all adds macOS and Windows runners)'
+        required: false
+        default: android+deb
+        type: choice
+        options: [android+deb, android, deb, all]
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    name: Open the release pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push release/next
+      pull-requests: write # open or update the pull request
+      actions: write # dispatch ci.yml on it
+
+    steps:
+      - name: Refuse to run anywhere but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release is prepared from main — this run is on ${GITHUB_REF#refs/}."
+          exit 1
+
+      - name: Check out
+        # Full history and tags: the version is derived from the commits since the last tag.
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Write the version and the changelog
+        id: prepare
+        env:
+          BUMP: ${{ inputs.bump }}
+          TARGETS: ${{ inputs.targets }}
+        run: bash .github/scripts/prepare-release.sh
+
+      # release/next belongs to this workflow and is rebuilt from main each time.
+      - name: Push release/next
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B release/next
+          git add gradle.properties CHANGELOG.md
+          git commit -m "chore(release): ${VERSION}"
+          git push --force origin release/next
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          title="chore(release): ${VERSION}"
+          {
+            echo "Merging this releases Primico ${VERSION}: release.yml builds \`${TARGETS}\`, waits for"
+            echo "approval of the \`release\` environment, then publishes the GitHub Release and the tag."
+            echo
+            echo "- Merge with **Squash and merge**, the only merge method here."
+            echo "- You can edit the new section of CHANGELOG.md in this pull request, also as extra"
+            echo "  commits: they are squashed. It becomes the release notes."
+            echo "- Running the Release PR workflow again overwrites this branch, including those edits."
+            echo "- Keep the title \`${title}\`: it becomes the commit on main, and that is what"
+            echo "  starts the release."
+          } > body.md
+          number="$(gh pr list --head release/next --base main --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "$number" ]]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/pulls/${number}" -f title="$title" -F body=@body.md --silent
+          else
+            gh pr create --head release/next --base main --title "$title" --body-file body.md
+          fi
+
+      - name: Run CI on release/next
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref release/next

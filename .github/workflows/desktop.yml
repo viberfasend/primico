@@ -129,7 +129,7 @@ jobs:
       - name: Package for this OS
         env:
           # Empty on a run with nothing to release, which leaves the build.gradle.kts fallback
-          # ("1.0.0") in place.
+          # (the committed version) in place.
           CADENCE_VERSION_NAME: ${{ steps.version.outputs.version }}
           # The sync endpoints are compiled in at build time (NeonConfig.fromBuild); a build
           # without them offers no sync. Set with tools/release-signing-wizard.sh.

@@ -190,10 +190,10 @@ build can't see.
 
 ## 7. Commit with a Conventional Commit subject
 
-The commit subject isn't only for humans. `.github/scripts/next-version.sh` reads the subjects
-since the last tag to decide the next version: `feat` bumps the minor version, a `!` or a
-`BREAKING CHANGE:` footer bumps the major, and everything else bumps the patch. This change adds
-behaviour, so it's a `feat`:
+Pull requests are squash-merged, so the pull request **title** becomes the commit on `main`, and
+`.github/scripts/next-version.sh` reads it to decide the next version: `feat` bumps the minor
+version, `fix` and `perf` the patch, a `!` the major, and other types release nothing. Write the
+commit and the title the same way. This change adds behaviour, so it's a `feat`:
 
 ```bash
 git add ui/src/jvmShared/kotlin/de/andi1984/cadence/ui/CadenceViewModel.kt \
@@ -236,7 +236,7 @@ git branch -D feat/unscheduled-tasks
 - Derived views go on `CadenceUiState`, built on its lazy indexes, not in screens.
 - Derivation tests are literal states. Storage tests use the real stores through `TestStores`.
 - `:ui:jvmTest --tests "…"` runs one class; the CI command runs everything in one invocation.
-- The commit subject decides the version number.
+- The pull request title decides the version number.
 
 Next steps: [add a repository mutation](../how-to/add-a-mutation.md), or read the
 [testing philosophy](../concepts/testing-philosophy.md) for why nothing here is mocked.

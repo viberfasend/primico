@@ -3,8 +3,12 @@ name: CI
 # The one workflow that runs on its own: the test suite, on Linux, for every pull request and
 # every push to main. Since the repository is public, Linux minutes are free and unlimited, so
 # the "nothing runs unless a human clicks it" rule that used to cover every workflow now covers
-# only the ones that spend money — android.yml, desktop.yml and release.yml stay
-# workflow_dispatch, and the macOS and Windows runners (10x and 2x) are never started by a push.
+# only the ones that spend money — android.yml and desktop.yml stay workflow_dispatch, release.yml
+# builds only for a release commit, and the macOS and Windows runners (10x and 2x) are never
+# started by an ordinary push.
+#
+# `CI passed` at the bottom is the one check the branch rules require. Release PRs are opened with
+# GITHUB_TOKEN, whose events start nothing, so release-pr.yml dispatches this workflow itself.
 #
 # It is the same single Gradle invocation CONTRIBUTING.md asks for locally, so green here means
 # green there. No APK is built: assembling :app-android's debug variant is 31 tasks that run no
@@ -13,6 +17,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,6 +37,9 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v7
+
+      - name: Release script tests
+        run: bash .github/scripts/test-release.sh
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -73,3 +81,26 @@ jobs:
             core/build/reports/tests/
             ui/build/reports/tests/
             app-desktop/build/reports/tests/
+
+  # The single required status check, under the same name in every repository. It has to report on
+  # every pull request, so it runs even when a job it needs failed or was skipped. A new job that
+  # must pass goes into `needs`.
+  ci-passed:
+    name: CI passed
+    if: ${{ always() }}
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check that every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*)
+              echo "::error::A required job failed or was cancelled."
+              exit 1
+              ;;
+          esac

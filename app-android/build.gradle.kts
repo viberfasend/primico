@@ -31,12 +31,17 @@ val releaseKeystorePath: String? = System.getenv("CADENCE_KEYSTORE")
 val hasReleaseKeystore = !releaseKeystorePath.isNullOrBlank() && file(releaseKeystorePath).exists()
 
 /**
- * CI derives the version from the Conventional Commits since the last tag
- * (`.github/scripts/next-version.sh`) and passes it in. A local build has no release to name,
- * so it stays on the placeholder rather than pretending to be a shipped version.
+ * A release passes the version in. A local build takes the last released one from
+ * `gradle.properties` (`cadence.version`, written by the Release PR) and marks its name `-dev`,
+ * since the code may be ahead of that release. The version code formula is the one in
+ * `.github/scripts/next-version.sh`.
  */
-val cadenceVersionName: String = System.getenv("CADENCE_VERSION_NAME") ?: "0.0.0-dev"
-val cadenceVersionCode: Int = System.getenv("CADENCE_VERSION_CODE")?.toIntOrNull() ?: 1
+val committedVersion: String = providers.gradleProperty("cadence.version").get()
+val cadenceVersionName: String =
+    System.getenv("CADENCE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "$committedVersion-dev"
+val cadenceVersionCode: Int = System.getenv("CADENCE_VERSION_CODE")?.toIntOrNull()
+    ?: committedVersion.split(".").map { it.toInt() }
+        .let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
 
 android {
     namespace = "de.andi1984.cadence"

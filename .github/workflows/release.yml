@@ -1,28 +1,29 @@
-name: Release
-
-# The one workflow that publishes anything, and it only ever runs when a human dispatches it
-# from the Actions tab — same rule as android.yml and desktop.yml (no push, no schedule).
+# The one workflow that publishes anything. Merging a Release PR (release-pr.yml) starts it: it
+# releases the version committed in gradle.properties when that version has no tag yet and the
+# head commit is `chore(release): …`. Every other push to main stops after the `plan` job.
 #
-# It also only ever releases from `main`: the tag is created from whatever commit the run was
-# dispatched on, so a run started on a feature branch would publish a release pointing at
-# unmerged work. The preflight job refuses rather than letting that happen.
+# Dispatch it by hand to retry a release that failed, to build other targets than the recorded
+# ones, or as a dry run. A dispatch releases a version only while its tag does not exist. It only
+# ever releases from `main`.
 #
-# What it builds is an input, and the default is deliberately the cheap half: the Android APKs
-# plus the Linux `.deb`, which is one Linux runner for each. `all` adds the rpm, the tarball, the
-# .dmg and the .msi — and with them a macOS runner billed at 10x a Linux minute and a Windows one
-# at 2x. Ask for those when someone actually needs them.
+# The default targets are deliberately the cheap half: the Android APKs plus the Linux `.deb`, one
+# Linux runner each. `all` adds the rpm, the tarball, the .dmg and the .msi — and with them a
+# macOS runner billed at 10x a Linux minute and a Windows one at 2x.
 #
-# Everything below calls `.github/scripts/build.sh`, the same script a laptop runs, so a release
-# can equally be cut by hand: `bash .github/scripts/build.sh apk deb && gh release create …`.
+# Publishing is the last job, in the `release` environment, so it can wait for the owner's
+# approval. Everything before it has a read-only token.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       targets:
-        description: 'What to build and publish'
+        description: 'What to build and publish (recorded = what the Release PR chose)'
         required: false
-        default: android+deb
+        default: recorded
         type: choice
         options:
+          - recorded
           - android+deb   # APKs + the Linux .deb — two Linux runners, the usual release
           - android       # APKs only
           - deb           # the Linux .deb only
@@ -33,29 +34,32 @@ on:
         default: false
         type: boolean
 
+# Releases queue behind each other and are never cancelled. GitHub drops an older *pending* run of
+# a group when a newer one queues, so an ordinary push gets a group of its own instead of being
+# able to push a waiting release out of the queue.
 concurrency:
-  group: ${{ github.workflow }}
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(release): '))
+    && 'release' || format('release-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  # Derives the version once, for every job below, and is where the two ways a release can be
-  # wrong — wrong branch, nothing to release — turn into an error before a runner spends five
-  # minutes building.
-  preflight:
-    name: Preflight
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    # GitHub's default job limit is six hours. A build that is going to work here takes
-    # minutes, so anything past this is a hang, and a hang should cost a job — not an afternoon.
-    timeout-minutes: 10
+  # Decides once, for every job below, whether there is a release, which version and which targets.
+  # A free-tier runner, because it runs on every push to main.
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     outputs:
-      version: ${{ steps.version.outputs.version }}
-      tag: ${{ steps.version.outputs.tag }}
-      version_code: ${{ steps.version.outputs.version_code }}
-      notes: ${{ steps.version.outputs.notes }}
+      release: ${{ steps.plan.outputs.release }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version_code: ${{ steps.plan.outputs.version_code }}
+      targets: ${{ steps.plan.outputs.targets }}
 
     steps:
       - name: Refuse to release from anywhere but main
@@ -65,44 +69,34 @@ jobs:
           exit 1
 
       - name: Check out
-        # Full history and tags: the version is derived from the commits since the last v* tag.
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Work out the next version
-        id: version
-        run: bash .github/scripts/next-version.sh
-
-      - name: Refuse to release nothing
-        # next-version.sh reports skip=true when HEAD is already the last tag. Releasing then
-        # would publish a second release carrying the same commits under a new version.
-        if: steps.version.outputs.skip == 'true'
+      - name: Plan the release
+        id: plan
         env:
-          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
-        run: |
-          echo "::error::No commits since ${PREVIOUS_TAG} — nothing to release."
-          exit 1
+          EVENT_NAME: ${{ github.event_name }}
+          TARGETS: ${{ inputs.targets }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: bash .github/scripts/release-plan.sh
 
       - name: Summarise the plan
+        if: steps.plan.outputs.release == 'true'
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-          BUMP: ${{ steps.version.outputs.bump }}
-          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          TARGETS: ${{ steps.plan.outputs.targets }}
+          DRY_RUN: ${{ inputs.dry-run || false }}
         run: |
           {
             echo "### Primico ${VERSION}"
             echo
-            echo "- tag: \`${TAG}\` (${BUMP} bump from \`${PREVIOUS_TAG:-no previous tag}\`)"
-            echo "- targets: \`${{ inputs.targets }}\`"
-            echo "- dry run: \`${{ inputs.dry-run }}\`"
+            echo "- targets: \`${TARGETS}\`"
+            echo "- dry run: \`${DRY_RUN}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   build-android:
     name: Android APKs
-    needs: preflight
-    if: inputs.targets != 'deb'
+    needs: plan
+    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.targets != 'deb'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     # GitHub's default job limit is six hours. A build that is going to work here takes
     # minutes, so anything past this is a hang, and a hang should cost a job — not an afternoon.
@@ -148,8 +142,8 @@ jobs:
           CADENCE_KEYSTORE_PASSWORD: ${{ secrets.CADENCE_KEYSTORE_PASSWORD }}
           CADENCE_KEY_ALIAS: ${{ secrets.CADENCE_KEY_ALIAS }}
           CADENCE_KEY_PASSWORD: ${{ secrets.CADENCE_KEY_PASSWORD }}
-          CADENCE_VERSION_NAME: ${{ needs.preflight.outputs.version }}
-          CADENCE_VERSION_CODE: ${{ needs.preflight.outputs.version_code }}
+          CADENCE_VERSION_NAME: ${{ needs.plan.outputs.version }}
+          CADENCE_VERSION_CODE: ${{ needs.plan.outputs.version_code }}
           # The sync endpoints are compiled in at build time (NeonConfig.fromBuild); a build
           # without them offers no sync. Set with tools/release-signing-wizard.sh.
           CADENCE_NEON_DATA_API_URL: ${{ secrets.CADENCE_NEON_DATA_API_URL }}
@@ -165,8 +159,8 @@ jobs:
 
   build-desktop:
     name: Desktop (${{ matrix.os }})
-    needs: preflight
-    if: inputs.targets != 'android'
+    needs: plan
+    if: needs.plan.outputs.release == 'true' && needs.plan.outputs.targets != 'android'
 
     strategy:
       # A missing WiX or rpmbuild on one leg shouldn't hide whether the others packaged.
@@ -175,7 +169,7 @@ jobs:
         # One Linux runner unless the run asked for `all`. jpackage shells out to the target
         # OS's own packaging tool (ADR 0001 §8), so a .dmg or an .msi is the only thing this
         # matrix buys that a Linux laptop cannot produce itself.
-        os: ${{ fromJSON(inputs.targets == 'all' && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(needs.plan.outputs.targets == 'all' && '["ubuntu-latest","macos-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     # GitHub's default job limit is six hours. A build that is going to work here takes
     # minutes, so anything past this is a hang, and a hang should cost a job — not an afternoon.
@@ -219,7 +213,7 @@ jobs:
 
       - name: Test and package for this OS
         env:
-          CADENCE_VERSION_NAME: ${{ needs.preflight.outputs.version }}
+          CADENCE_VERSION_NAME: ${{ needs.plan.outputs.version }}
           # Same two endpoints as the Android job: the desktop app is built from the same :core.
           CADENCE_NEON_DATA_API_URL: ${{ secrets.CADENCE_NEON_DATA_API_URL }}
           CADENCE_NEON_AUTH_URL: ${{ secrets.CADENCE_NEON_AUTH_URL }}
@@ -227,7 +221,7 @@ jobs:
           # run: build.sh only demotes a format to a warning when an alias implied it, and a
           # release that quietly ships without the .deb is the failure this job exists to catch.
           # `all` asks for whatever this OS can package instead — deb+rpm+tar, dmg, or msi.
-          FORMATS: ${{ inputs.targets == 'all' && 'desktop' || 'deb' }}
+          FORMATS: ${{ needs.plan.outputs.targets == 'all' && 'desktop' || 'deb' }}
           # :core, :ui and :app-desktop are the same JVM source on every runner, so the tests are
           # run once, on the cheap OS. The macOS and Windows legs only ever exist under `all`,
           # where this Linux leg has already run them. Written as `!= Linux && flag || ''`
@@ -248,95 +242,46 @@ jobs:
 
   publish:
     name: Publish release
-    needs: [preflight, build-android, build-desktop]
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    # GitHub's default job limit is six hours. A build that is going to work here takes
-    # minutes, so anything past this is a hang, and a hang should cost a job — not an afternoon.
+    needs: [plan, build-android, build-desktop]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Waits here for approval when the environment asks for it.
+    environment: release
+    permissions:
+      contents: write
 
     # A skipped build job (`android` or `deb` alone) must not skip the publish with it, which is
-    # what a bare `needs` would do — hence !failure() rather than success(). `!inputs.dry-run`
-    # reads the boolean input as a boolean: comparing it against the string 'true' is how the
-    # previous version of this job managed to be both always-skipped and never-skipped.
-    if: ${{ !cancelled() && !failure() && !inputs.dry-run }}
+    # what a bare `needs` would do — hence !failure() rather than success().
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.release == 'true' && !inputs.dry-run }}
+
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      TARGETS: ${{ needs.plan.outputs.targets }}
 
     steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - name: Download every build's assets
         # One pattern rather than four named downloads: which artifacts exist depends on the
-        # targets input, and naming an absent one fails the job.
+        # targets, and naming an absent one fails the job.
         uses: actions/download-artifact@v8
         with:
           pattern: release-assets-*
           merge-multiple: true
           path: release-assets
 
-      - name: Compose the release body
-        env:
-          NOTES: ${{ needs.preflight.outputs.notes }}
-          TAG: ${{ needs.preflight.outputs.tag }}
+      # Fails when a package the targets promise is not there.
+      - name: Check the packages and compose the release notes
         run: |
-          set -euo pipefail
           ls -la release-assets
-          shopt -s nullglob
-
-          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
-          debug='' release='' deb='' rpm='' tarball='' macos='' windows=''
-
-          # Built from what actually landed, not from a fixed list — a run that packaged no .msi
-          # should not publish a link that 404s. One variable per format rather than one per
-          # section, so the order inside a section is this list's rather than the glob's.
-          for file in release-assets/*; do
-            name="$(basename "$file")"
-            case "$name" in
-              primico-debug.apk)
-                debug="- [Debug APK]($base/$name) — signed with the committed debug key, installs beside a release build"$'\n' ;;
-              primico-release.apk)
-                release="- [Release APK]($base/$name)"$'\n' ;;
-              *.deb) deb+="- [Debian package (.deb)]($base/$name)"$'\n' ;;
-              *.rpm) rpm+="- [RPM package (.rpm)]($base/$name)"$'\n' ;;
-              *.tar.gz) tarball+="- [Tarball]($base/$name)"$'\n' ;;
-              *.dmg) macos+="- [Disk image (.dmg)]($base/$name)"$'\n' ;;
-              *.msi) windows+="- [Installer (.msi)]($base/$name)"$'\n' ;;
-              *) echo "note: $name has no download heading, publishing it unlisted" ;;
-            esac
-          done
-
-          android="${release}${debug}"
-          linux="${deb}${rpm}${tarball}"
-
-          if [[ -z "$android$linux$macos$windows" ]]; then
-            echo "::error::No release assets were built."
-            exit 1
-          fi
-
-          # `if` rather than `[[ … ]] && printf`: the && form returns 1 when the test fails, and
-          # under `set -e` an empty section would end the step instead of being left out.
-          section() { [[ -n "$2" ]] && printf '### %s\n\n%s\n' "$1" "$2"; return 0; }
-
-          {
-            printf '%s\n\n## Downloads\n\n' "$NOTES"
-            section Android "$android"
-            section Linux "$linux"
-            section macOS "$macos"
-            section Windows "$windows"
-            if [[ -n "$android" ]]; then
-              printf -- '---\n\n**Permanent latest download links:**\n\n'
-              printf -- '- https://github.com/%s/releases/latest/download/primico-debug.apk\n' "$GITHUB_REPOSITORY"
-              printf -- '- https://github.com/%s/releases/latest/download/primico-release.apk\n' "$GITHUB_REPOSITORY"
-            fi
-          } > release-body.md
-
+          bash .github/scripts/release-body.sh release-assets > release-body.md
           cat release-body.md >> "$GITHUB_STEP_SUMMARY"
 
+      # Creates the tag on the commit this run builds, and moves releases/latest/download/… onto it.
       - name: Publish GitHub Release
-        # The tag is created from the commit this run was dispatched on, which the preflight job
-        # has already established is main's tip. make_latest moves
-        # releases/latest/download/primico-debug.apk onto this build.
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.preflight.outputs.tag }}
-          name: Primico ${{ needs.preflight.outputs.version }}
-          body_path: release-body.md
-          make_latest: true
-          files: release-assets/*
-          fail_on_unmatched_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh release-assets release-body.md

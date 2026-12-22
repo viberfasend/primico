@@ -82,8 +82,7 @@ error: jpackage cannot cross-compile.
 
 1. **Preflight** — Java ≥ 17, the SDK and packaging tools; drops or refuses formats as above.
 2. **Version** — `--version`, else an inherited `CADENCE_VERSION_NAME` (+ `CADENCE_VERSION_CODE`),
-   else [`next-version.sh`](../../.github/scripts/next-version.sh). With no commits since the
-   last tag it rebuilds that tag's version. Exports `CADENCE_VERSION_NAME` and
+   else `cadence.version` from `gradle.properties`. Exports `CADENCE_VERSION_NAME` and
    `CADENCE_VERSION_CODE`.
 3. **One Gradle invocation** — the tests (unless `--skip-tests`: `:core:jvmTest :ui:jvmTest
    :app-desktop:test :ui:compileKotlinJvm`, plus `:core:testDebugUnitTest :ui:testDebugUnitTest`
@@ -100,41 +99,44 @@ environment — see [Configuration](configuration.md#build-time-environment).
 
 ## Version derivation
 
-The version is derived from Conventional Commits, never edited.
-[`next-version.sh`](../../.github/scripts/next-version.sh) reads the commits since the newest
-`v*` tag:
+The released version is committed as `cadence.version` in `gradle.properties`. The Release PR
+workflow writes it; [`next-version.sh`](../../.github/scripts/next-version.sh) derives it from the
+Conventional Commits since the newest `vX.Y.Z` tag:
 
 | Commits since the last tag contain | Bump |
 |---|---|
-| a subject with `!` before the colon (`feat!:`, `fix(ui)!:`), or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer | major |
+| a subject with `!` before the colon (`feat!:`, `fix(ui)!:`), or a `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer | major (minor on 0.x) |
 | any `feat:` / `feat(scope):` | minor |
-| anything else | patch |
-| no `v*` tag exists | `1.0.0` |
-| no commits since the tag | `skip=true` |
+| any `fix:` or `perf:` | patch |
+| none of these, or no commits | `skip=true`, unless `BUMP` is `patch`, `minor` or `major` (then only no commits skips) |
 
-`version_code = major × 10000 + minor × 100 + patch`. Outputs (to `$GITHUB_OUTPUT`, else stdout):
-`skip`, `version`, `tag` (`v<version>`), `version_code`, `bump`, `previous_tag`, `notes`. The notes
-group subjects under *Features* (`feat`), *Fixes* (`fix`, `perf`) and *Other* (`build`, `chore`,
-`ci`, `docs`, `refactor`, `revert`, `style`, `test`), with the prefix dropped and the short hash
-appended.
+`version_code = major × 10000 + minor × 100 + patch`; a minor or patch above 99 is an error.
+Outputs (to `$GITHUB_OUTPUT`, else stdout): `skip`, `version`, `tag` (`v<version>`),
+`version_code`, `bump`, `previous_tag`, `notes`. The notes are the changelog text: *Breaking
+changes*, *Added* (`feat`), *Changed* (`perf`), *Fixed* (`fix`).
 
-Fallbacks when no version is passed in: Android `versionName` `0.0.0-dev` and `versionCode` `1`;
-desktop `packageVersion` `1.0.0` (a `-suffix` is always cut off, since jpackage wants
-`major.minor.patch`) and, compiled into `DesktopBuildConfig.VERSION_NAME` as `null`, the version
-Settings shows on desktop — `0.0.0-dev` at run time.
+When no version is passed in the environment, Android `versionName` is `<cadence.version>-dev`
+with the matching `versionCode`; desktop `packageVersion` is `cadence.version` (a `-suffix` is
+always cut off, since jpackage wants `major.minor.patch`) and Settings shows
+`<cadence.version>-dev`.
+
+The release scripts are tested by
+[`test-release.sh`](../../.github/scripts/test-release.sh), which CI runs.
 
 ## Workflows
 
 | Workflow | Trigger | Runner | Does |
 |---|---|---|---|
-| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request; push to `main` | `blacksmith-4vcpu-ubuntu-2404` | The test command above; uploads the three modules' test reports on failure. No APK. 20 min timeout |
+| [`ci.yml`](../../.github/workflows/ci.yml) | every pull request; push to `main`; manual | `blacksmith-4vcpu-ubuntu-2404` (the gate on `ubuntu-latest`) | The release script tests and the test command above; uploads the three modules' test reports on failure. No APK. The `CI passed` job is the required check. 20 min timeout |
+| [`pr-title.yml`](../../.github/workflows/pr-title.yml) | pull request opened, edited, updated | `ubuntu-latest` | Checks that the title is a Conventional Commit. Not a required check |
 | [`pages.yml`](../../.github/workflows/pages.yml) | push to `main` touching `site/**`, `docs/**`, `docs-site/**` or the workflow; pull request touching `docs/**`, `docs-site/**` or the workflow; manual | same | Builds `docs-site/` (Node 22, `npm ci && npm run build`, which checks every link), copies `site/` to the root and the docs to `/docs`, deploys to GitHub Pages. Pull requests build without deploying |
 | [`android.yml`](../../.github/workflows/android.yml) | `workflow_dispatch` only | same | Tests, then `build.sh apk --skip-tests`; uploads artifacts `primico-debug-apk` and `primico-release-apk` |
 | [`desktop.yml`](../../.github/workflows/desktop.yml) | `workflow_dispatch` only | tests on Linux; packaging on the chosen OS | Tests (JVM only), then `build.sh desktop --skip-tests` per OS; uploads `primico-desktop-<runner OS>` |
-| [`release.yml`](../../.github/workflows/release.yml) | `workflow_dispatch` only, **from `main` only** | Linux, plus macOS/Windows under `all` | Derives the version once, builds, publishes a GitHub Release |
+| [`release-pr.yml`](../../.github/workflows/release-pr.yml) | `workflow_dispatch` only, **from `main` only** | `ubuntu-latest` | Writes version and changelog on `release/next`, opens or updates the pull request, runs `ci.yml` on it |
+| [`release.yml`](../../.github/workflows/release.yml) | push to `main`; manual; **from `main` only** | `ubuntu-latest` to plan and publish; builds on Linux, plus macOS/Windows under `all` | Releases the committed version when it has no tag and the head commit is `chore(release): …` or the run was dispatched |
 
-`android.yml`, `desktop.yml` and `release.yml` never run on their own — a macOS runner is billed
-at 10× and Windows at 2× a Linux minute. Every job has a `timeout-minutes`. Caching is
+`android.yml`, `desktop.yml` and `release-pr.yml` never run on their own, and `release.yml` only
+builds for a release commit — a macOS runner is billed at 10× and Windows at 2× a Linux minute. Every job has a `timeout-minutes`. Caching is
 `gradle/actions/setup-gradle@v5` alone. [`dependabot.yml`](../../.github/dependabot.yml) opens
 grouped update PRs, which `ci.yml` validates.
 
@@ -143,17 +145,19 @@ grouped update PRs, which `ci.yml` validates.
 | Workflow | Input | Type | Default | Values |
 |---|---|---|---|---|
 | `desktop.yml` | `os` | choice | `ubuntu-latest` | `ubuntu-latest`, `macos-latest`, `windows-latest`, `all` |
-| `release.yml` | `targets` | choice | `android+deb` | `android+deb` (APKs + `.deb`), `android` (APKs), `deb` (`.deb`), `all` (+ rpm, tarball, `.dmg`, `.msi`) |
+| `release-pr.yml` | `bump` | choice | `auto` | `auto`, `patch`, `minor`, `major` |
+| `release-pr.yml` | `targets` | choice | `android+deb` | `android+deb`, `android`, `deb`, `all`; committed as `cadence.release.targets` |
+| `release.yml` | `targets` | choice | `recorded` | `recorded` (the committed choice), `android+deb` (APKs + `.deb`), `android` (APKs), `deb` (`.deb`), `all` (+ rpm, tarball, `.dmg`, `.msi`) |
 | `release.yml` | `dry-run` | boolean | `false` | build and test, publish nothing |
 
 ### release.yml jobs
 
 | Job | Runs when | Does |
 |---|---|---|
-| `preflight` | always | Refuses any ref but `refs/heads/main`; runs `next-version.sh`; refuses when `skip == 'true'` (nothing to release); writes the plan to the step summary |
-| `build-android` | `targets != 'deb'` | Decodes the keystore secret, runs `build.sh apk` **with** tests; uploads `release-assets-android` |
-| `build-desktop` | `targets != 'android'` | Linux only unless `all`; installs `fakeroot rpm` (Linux) or WiX (Windows); runs `build.sh deb` (named outright, so a missing tool fails) or `build.sh desktop` under `all`; tests only on the Linux leg; uploads `release-assets-<os>` |
-| `publish` | not cancelled, nothing failed, not `dry-run` | Downloads every `release-assets-*`, writes the release body with a download list built from the files that actually landed, publishes tag `v<version>` named `Primico <version>` with `make_latest: true` |
+| `plan` | every run | Refuses any ref but `refs/heads/main`; `release-plan.sh` decides whether there is a release, and which version and targets |
+| `build-android` | releasing and `targets != 'deb'` | Decodes the keystore secret, runs `build.sh apk` **with** tests; uploads `release-assets-android` |
+| `build-desktop` | releasing and `targets != 'android'` | Linux only unless `all`; installs `fakeroot rpm` (Linux) or WiX (Windows); runs `build.sh deb` (named outright, so a missing tool fails) or `build.sh desktop` under `all`; tests only on the Linux leg; uploads `release-assets-<os>` |
+| `publish` | releasing, nothing failed, not `dry-run`; environment `release` | The only job with `contents: write`. `release-body.sh` checks that every expected package exists and writes the notes (the changelog section and download links); `publish-release.sh` uploads into a draft, then publishes tag `v<version>` named `Primico <version>` as latest |
 
 The release body links each asset under *Android*, *Linux*, *macOS* and *Windows*, and — when APKs
 were built — the permanent links

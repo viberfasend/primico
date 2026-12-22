@@ -1,0 +1,56 @@
+# Checks that the pull request title is a Conventional Commit (CONTRIBUTING.md, "Commit messages
+# and PR titles"). Pull requests are squash-merged with the title as the commit subject, so the
+# title is what lands on `main` and what the next version and CHANGELOG.md are derived from.
+#
+# Not a required check: a release PR is opened with GITHUB_TOKEN, which starts no workflow.
+#
+# Safe for pull requests from forks: `pull_request` (not `pull_request_target`), no checkout, no
+# secrets, no token permissions. The title reaches the script only through an environment
+# variable, never by expression interpolation.
+name: PR title
+
+on:
+  pull_request:
+    # `edited`: re-check when the title is changed.
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: pr title
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Title follows Conventional Commits
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # type(optional-scope)!: description — scopes are free text here
+          types='feat|fix|perf|docs|refactor|test|build|ci|chore|style|revert'
+          pattern="^(${types})(\([^()]+\))?!?: [^[:space:]].*$"
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "PR title is a Conventional Commit."
+            exit 0
+          fi
+          {
+            echo "## PR title is not a Conventional Commit"
+            echo
+            echo "The title becomes the commit message on \`main\` (squash merge) and decides the"
+            echo "next version. Expected \`type(scope)!: description\`:"
+            echo
+            echo "- type: one of \`${types//|/\`, \`}\`"
+            echo "- scope (optional), e.g. \`(sync)\`, \`(deps)\`"
+            echo "- \`!\` before the colon marks a breaking change"
+            echo "- examples: \`feat(ui): tag colours\`, \`fix: keep the due time\`"
+            echo
+            echo "Edit the title; this check runs again by itself."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error title=PR title::The title is not 'type(scope)!: description' (CONTRIBUTING.md, Commit messages and PR titles)."
+          exit 1

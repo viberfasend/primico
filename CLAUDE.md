@@ -899,12 +899,11 @@ The generated accessors are one top-level property per string, so files import t
 The whole workflow — `build.sh`, the workflows and their inputs, version derivation,
 signing — is the `releasing` skill (`.claude/skills/releasing/SKILL.md`). Releasing is: run
 **Release PR**, merge it, approve the `release` environment. Pull requests are merged with
-**Rebase and merge** only, so every commit lands on `main`, needs a Conventional Commits message
-and counts for the version; an extra changelog-edit commit on a release PR is fine. Three rules
-hold everywhere:
+**Squash and merge** only, so the PR title is the commit on `main`: it must be a Conventional
+Commit, with `!` for a breaking change. Three rules hold everywhere:
 
 - **Only `ci.yml`, `pages.yml` and `release.yml` run on their own**, and `release.yml` builds only
-  for a push that brings a `chore(release): X.Y.Z` commit. `android.yml`, `desktop.yml` and `release-pr.yml` are
+  for a `chore(release): …` commit. `android.yml`, `desktop.yml` and `release-pr.yml` are
   `workflow_dispatch` only; don't give them an automatic trigger without being asked for it
   outright — a macOS leg on every PR is the bill this rule prevents. Never edit `cadence.version`
   by hand.

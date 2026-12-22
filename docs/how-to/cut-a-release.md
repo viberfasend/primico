@@ -25,24 +25,22 @@ workflow input is in the [build and CI reference](../reference/build-and-ci.md).
    `gradle.properties` and a new section in [`CHANGELOG.md`](../../CHANGELOG.md), and runs CI on
    that branch.
 
-2. **Review it.** You may edit the changelog section in the pull request, as an extra commit with
-   a Conventional Commits message such as `docs(changelog): reword X.Y.Z` (GitHub's default,
-   "Update CHANGELOG.md", is not one). It becomes the release notes. Running the workflow again
-   rebuilds the branch and **overwrites** those edits.
+2. **Review it.** You may edit the changelog section in the pull request; it becomes the release
+   notes. Extra commits are fine, they are squashed. Running the workflow again rebuilds the
+   branch and **overwrites** those edits.
 
-3. **Merge it** with **Rebase and merge**, the only merge method in this repository. Every commit
-   of the pull request lands on `main` as written and counts for the next version.
-   [`release.yml`](../../.github/workflows/release.yml) starts and builds the packages when the
-   push contains the `chore(release): X.Y.Z` commit for the version in `gradle.properties`, so
-   leave that commit's subject unchanged. Commits on top of it are fine and are part of the
-   release.
+3. **Merge it** with **Squash and merge**, the only merge method in this repository. Keep the
+   title `chore(release): X.Y.Z`: it becomes the commit on `main`, and
+   [`release.yml`](../../.github/workflows/release.yml) starts on it and builds the packages.
 
 4. **Approve** the `release` environment when the run waits for you. It then publishes the GitHub
    Release with all packages and creates the tag `vX.Y.Z`.
 
 ## How the version is decided
 
-`.github/scripts/next-version.sh` reads the Conventional Commits since the last `vX.Y.Z` tag:
+Pull requests are squash-merged, so the **pull request title** is the commit that counts, and the
+pull request description is its body. `.github/scripts/next-version.sh` reads those commits since
+the last `vX.Y.Z` tag. Mark a breaking change with `!` in the title:
 
 | Commits since the last tag contain… | Bump |
 |---|---|

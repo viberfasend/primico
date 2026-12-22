@@ -13,7 +13,7 @@ trap 'rm -rf "$work"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
-unset GITHUB_OUTPUT BUMP TARGETS DRY_RUN EVENT_NAME RELEASE_DATE BEFORE AFTER
+unset GITHUB_OUTPUT BUMP TARGETS DRY_RUN EVENT_NAME RELEASE_DATE
 
 failures=0
 count=0
@@ -157,7 +157,7 @@ check 'dry run builds a released version' 'release=true' "$output"
 run env bash "$scripts/prepare-release.sh"
 git commit -qam 'chore(release): 4.12.1 (#34)'
 plan EVENT_NAME=push
-check 'release commit with a PR number releases' 'release=true' "$output"
+check 'squashed release commit releases' 'release=true' "$output"
 check 'plan version' 'version=4.12.1' "$output"
 check 'plan version code' 'version_code=41201' "$output"
 check 'recorded targets' 'targets=android+deb' "$output"
@@ -171,40 +171,6 @@ plan EVENT_NAME=push
 check 'a later push does not release' 'release=false' "$output"
 plan EVENT_NAME=workflow_dispatch
 check 'dispatch retries an untagged version' 'release=true' "$output"
-
-# A changelog edit on top of the release commit, both arriving in one rebase-merged push.
-repo
-commit 'fix: something'
-before="$(git rev-parse HEAD)"
-run env bash "$scripts/prepare-release.sh"
-git commit -qam 'chore(release): 4.12.1'
-commit 'docs(changelog): reword 4.12.1'
-plan EVENT_NAME=push BEFORE="$before" AFTER="$(git rev-parse HEAD)"
-check 'extra commit on top still releases' 'release=true' "$output"
-
-# That release failed, so there is still no tag; a later push must not start it again.
-before="$(git rev-parse HEAD)"
-commit 'fix: unrelated'
-plan EVENT_NAME=push BEFORE="$before" AFTER="$(git rev-parse HEAD)"
-check 'unrelated push after a failed release' 'release=false' "$output"
-
-zeros=0000000000000000000000000000000000000000
-for unknown in "$zeros" 1111111111111111111111111111111111111111 ''; do
-    plan EVENT_NAME=push BEFORE="$unknown"
-    check "fallback ignores older commits (before=${unknown:0:4})" 'release=false' "$output"
-    git checkout -q HEAD~2
-    plan EVENT_NAME=push BEFORE="$unknown"
-    check "fallback releases from the head commit (before=${unknown:0:4})" 'release=true' "$output"
-    git checkout -q main
-done
-
-repo
-commit 'fix: something'
-before="$(git rev-parse HEAD)"
-commit 'chore(release): 4.11.9'
-commit 'docs: quote' 'chore(release): 4.12.0'
-plan EVENT_NAME=push BEFORE="$before"
-check 'another version or a body line does not count' 'release=false' "$output"
 
 git remote set-url origin "$work/missing.git"
 plan EVENT_NAME=push

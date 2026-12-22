@@ -2,16 +2,12 @@
 #
 # Decides whether this run of release.yml releases anything, and what.
 #
-# It releases when the tag for the committed version does not exist yet AND the push brought that
-# version's release commit (`chore(release): X.Y.Z`) or the run was dispatched by hand. Any commit
-# of the push counts: after "Rebase and merge" a changelog edit may sit on top of the release
-# commit. A dry run publishes nothing, so it builds whatever is checked out.
+# It releases when the tag for the committed version does not exist yet AND the head commit is a
+# release commit (`chore(release): …`) or the run was dispatched by hand. A dry run publishes
+# nothing, so it builds whatever is checked out.
 #
 # Environment:
 #   EVENT_NAME   push or workflow_dispatch
-#   BEFORE       the commit main pointed at before the push; all zeros, empty or unknown means
-#                only the head commit is looked at
-#   AFTER        the pushed head commit (default HEAD)
 #   TARGETS      android+deb, android, deb, all — empty or `recorded` uses gradle.properties
 #   DRY_RUN      true to build without publishing
 #
@@ -49,23 +45,15 @@ git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null || status=
 
 release=false
 reason=''
-after="${AFTER:-HEAD}"
-before="${BEFORE:-}"
-if [[ -n "${before//0/}" ]] && git cat-file -e "${before}^{commit}" 2>/dev/null; then
-    subjects="$(git log --format=%s "${before}..${after}")"
-else
-    subjects="$(git log -1 --format=%s "$after")"
-fi
-# This version only, so that a push cannot re-run a release that failed earlier.
-release_commit="^chore\(release\): ${version//./\\.}( \(#[0-9]+\))?\$"
+subject="$(git log -1 --format=%s)"
 if [[ "${DRY_RUN:-}" == true ]]; then
     release=true
 elif [[ "$status" == 0 ]]; then
     reason="${tag} is already released."
-elif [[ "${EVENT_NAME:-}" == workflow_dispatch ]] || grep -qE "$release_commit" <<<"$subjects"; then
+elif [[ "${EVENT_NAME:-}" == workflow_dispatch || "$subject" == 'chore(release): '* ]]; then
     release=true
 else
-    reason="This push has no release commit for ${version}."
+    reason="The head commit is not a release commit."
 fi
 
 if [[ "$release" == true ]]; then

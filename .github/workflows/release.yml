@@ -1,7 +1,6 @@
 # The one workflow that publishes anything. Merging a Release PR (release-pr.yml) starts it: it
 # releases the version committed in gradle.properties when that version has no tag yet and the
-# push contains its `chore(release): X.Y.Z` commit. Every other push to main stops after the
-# `plan` job.
+# head commit is `chore(release): …`. Every other push to main stops after the `plan` job.
 #
 # Dispatch it by hand to retry a release that failed, to build other targets than the recorded
 # ones, or as a dry run. A dispatch releases a version only while its tag does not exist. It only
@@ -37,11 +36,10 @@ on:
 
 # Releases queue behind each other and are never cancelled. GitHub drops an older *pending* run of
 # a group when a newer one queues, so an ordinary push gets a group of its own instead of being
-# able to push a waiting release out of the queue. Any commit of the push may be the release
-# commit; in the JSON list every message starts right after a quote.
+# able to push a waiting release out of the queue.
 concurrency:
   group: >-
-    ${{ (github.event_name == 'workflow_dispatch' || contains(toJSON(github.event.commits.*.message), '"chore(release): '))
+    ${{ (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(release): '))
     && 'release' || format('release-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 
@@ -71,17 +69,12 @@ jobs:
           exit 1
 
       - name: Check out
-        # Full history: the plan reads every commit of the push.
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Plan the release
         id: plan
         env:
           EVENT_NAME: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.sha }}
           TARGETS: ${{ inputs.targets }}
           DRY_RUN: ${{ inputs.dry-run }}
         run: bash .github/scripts/release-plan.sh

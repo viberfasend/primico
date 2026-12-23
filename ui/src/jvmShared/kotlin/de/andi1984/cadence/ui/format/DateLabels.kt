@@ -9,6 +9,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -49,6 +50,14 @@ fun formatDate(date: LocalDate): String =
 @Composable
 fun formatDateWithYear(date: LocalDate): String =
     date.format(rememberFormatter(Res.string.date_pattern_day_month_year))
+
+/** Full date and time: "Mon 13 Jan 2025, 17:12". */
+@Composable
+fun formatDateTime(dateTime: LocalDateTime): String {
+    val date = formatDateWithYear(dateTime.toLocalDate())
+    val time = formatTime(dateTime.toLocalTime())
+    return stringResource(Res.string.date_with_time, date, time)
+}
 
 @Composable
 fun formatWeekday(date: LocalDate): String =

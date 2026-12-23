@@ -56,6 +56,7 @@ import de.andi1984.cadence.ui.dnd.dragSourceAlpha
 import de.andi1984.cadence.ui.format.compactDate
 import de.andi1984.cadence.ui.format.describeRecurrence
 import de.andi1984.cadence.ui.format.describeRecurrenceInline
+import de.andi1984.cadence.ui.format.formatDateTime
 import de.andi1984.cadence.ui.format.formatTime
 import de.andi1984.cadence.ui.format.relativeDateTime
 import de.andi1984.cadence.ui.format.relativeDate
@@ -348,9 +349,9 @@ private fun TaskRowContent(
                     if (task.isDone) {
                         val doneAt = task.completedAt
                             ?.atZone(java.time.ZoneId.systemDefault())
-                            ?.toLocalTime()
+                            ?.toLocalDateTime()
                         val doneLabel = if (doneAt != null) {
-                            stringResource(Res.string.task_done_at, formatTime(doneAt))
+                            stringResource(Res.string.task_done_at, formatDateTime(doneAt))
                         } else {
                             stringResource(Res.string.task_state_done)
                         }

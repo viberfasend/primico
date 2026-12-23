@@ -113,7 +113,7 @@ fun TaskRow(
             today = today,
             onToggle = onToggle,
             onClick = onClick,
-            modifier = modifier,
+            modifier = modifier.selectableRow(task.id),
             overdueStyle = overdueStyle,
             showProject = showProject,
             parentTitle = parentTitle,

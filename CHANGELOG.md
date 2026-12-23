@@ -4,6 +4,17 @@ What changed for users in each release. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). New sections are written by the
 **Release PR** workflow from the commit messages. Releases before 4.0.0 shipped as *Cadence*.
 
+## [4.13.0] - 2026-12-23
+
+### Added
+
+- show full date for completed tasks (#295) (6ae5f6a)
+
+### Fixed
+
+- show selection highlight on long-press (#294) (fe65f7b)
+- kaufland search URL uses filiale.kaufland.de (cb6bba8)
+
 ## [4.12.0] - 2026-12-21
 
 ### Added

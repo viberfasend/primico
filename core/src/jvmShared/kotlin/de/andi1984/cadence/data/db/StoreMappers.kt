@@ -25,7 +25,7 @@ import java.time.LocalTime
 // table's own order, which is *not* the domain order — `sectionId` and `tagIds` come last
 // because `3.sqm`/`4.sqm` could only append them (see the note on `taskRow.sectionId`).
 
-private fun Task.toRow() = TaskRow(
+internal fun Task.toRow() = TaskRow(
     id = id,
     title = title,
     notes = notes,
@@ -53,7 +53,7 @@ private fun Task.toRow() = TaskRow(
     reminders = ReminderCodec.encode(reminders),
 )
 
-private fun Project.toRow() = ProjectRow(
+internal fun Project.toRow() = ProjectRow(
     id = id,
     name = name,
     colorHex = colorHex,
@@ -64,7 +64,7 @@ private fun Project.toRow() = ProjectRow(
     kind = kind.name,
 )
 
-private fun Section.toRow() = SectionRow(
+internal fun Section.toRow() = SectionRow(
     id = id,
     projectId = projectId,
     name = name,
@@ -73,7 +73,7 @@ private fun Section.toRow() = SectionRow(
     deletedAt = deletedAt?.toEpochMilli(),
 )
 
-private fun Tag.toRow() = TagRow(
+internal fun Tag.toRow() = TagRow(
     id = id,
     name = name,
     colorHex = colorHex,

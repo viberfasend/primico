@@ -69,6 +69,12 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+    # Held back: no astro-mermaid release supports mermaid 13 yet (2.2.2 peers
+    # mermaid@^10 || ^11 || ^12), so a mermaid 13 bump fails `npm ci` in pages.yml and takes the
+    # whole grouped PR down with it (#291, #293). Mermaid 12 stays allowed.
+    ignore:
+      - dependency-name: "mermaid"
+        versions: [">= 13.0.0"]
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps)"

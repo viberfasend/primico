@@ -111,6 +111,17 @@ fun ProjectDialogs(
         )
     }
 }
+
+/** The colour palette a project or a tag may wear. */
+val PROJECT_COLORS = listOf(
+    "#006A60" to Res.string.projects_color_teal,
+    "#3E6373" to Res.string.projects_color_slate,
+    "#A1560A" to Res.string.projects_color_amber,
+    "#7D5260" to Res.string.projects_color_plum,
+    "#6F7976" to Res.string.projects_color_sage,
+    "#BA1A1A" to Res.string.projects_color_red,
+)
+
 @Composable
 fun ProjectEditorDialog(
     project: Project?,

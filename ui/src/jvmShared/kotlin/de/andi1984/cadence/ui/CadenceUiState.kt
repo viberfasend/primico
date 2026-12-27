@@ -1,6 +1,6 @@
 package de.andi1984.cadence.ui
 
-import de.andi1984.cadence.data.sync.SyncUiState
+import de.andi1984.cadence.ui.settings.SyncUiState
 import de.andi1984.cadence.domain.backup.BackupOutcome
 import de.andi1984.cadence.domain.model.Attachment
 import de.andi1984.cadence.domain.model.AttachmentKind

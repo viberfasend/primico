@@ -144,33 +144,3 @@ fun ProjectMenu(
         }
     }
 }
-
-/**
- * The palette a project can be tinted with; the label is what a screen reader announces.
- *
- * Tags share it (`ui/tags/TagDialogs.kt`) rather than declaring six colours of their own: two
- * palettes drift, and a tag is told apart from a project by the `@` on its chip, never by which
- * colours it may wear.
- */
-val PROJECT_COLORS = listOf(
-    "#006A60" to Res.string.projects_color_teal,
-    "#3E6373" to Res.string.projects_color_slate,
-    "#A1560A" to Res.string.projects_color_amber,
-    "#7D5260" to Res.string.projects_color_plum,
-    "#6F7976" to Res.string.projects_color_sage,
-    "#BA1A1A" to Res.string.projects_color_red,
-)
-
-/**
- * Creates or edits a project — the same dialog either way, because the fields are the same and
- * only the title and the confirm button change.
- *
- * [candidates] are the projects this one may be nested under. It is empty when nesting is not on
- * offer at all (a project with subprojects of its own cannot become one), and the section is then
- * left out rather than shown disabled.
- *
- * The kind picker (ADRs 0010 and 0012) sits under the name: Standard, Gift list or Shopping list,
- * with a line saying what the choice means. A new project starts as Standard whatever its parent
- * is — a subproject has a kind of its own.
- */
-@OptIn(ExperimentalLayoutApi::class)

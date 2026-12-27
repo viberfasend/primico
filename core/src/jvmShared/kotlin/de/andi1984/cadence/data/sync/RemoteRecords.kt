@@ -30,7 +30,7 @@ import java.time.temporal.ChronoUnit
  *
  * The published shape, not the storage shape (ADR 0002, decision 5): a date is a `date`, a time
  * is a `time`, an instant is a `timestamptz` and recurrence is an object — deliberately not the
- * epoch-day integers and the packed `v1;key=value` string `SqlDelightStores` keeps. `20309` means
+ * epoch-day integers and the packed `v1;key=value` string `StoreMappers` keeps. `20309` means
  * nothing in the Neon table editor and less to a future web client.
  *
  * These are new types rather than `BackupCodec`'s DTOs reused, on purpose. The backup file is a

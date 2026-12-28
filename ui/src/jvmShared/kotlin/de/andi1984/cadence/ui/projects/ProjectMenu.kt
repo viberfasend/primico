@@ -1,0 +1,146 @@
+package de.andi1984.cadence.ui.projects
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import de.andi1984.cadence.ui.resources.Res
+import de.andi1984.cadence.ui.resources.*
+import de.andi1984.cadence.domain.model.Project
+import de.andi1984.cadence.domain.model.ProjectKind
+import de.andi1984.cadence.domain.model.Section
+import de.andi1984.cadence.ui.CadenceUiState
+import de.andi1984.cadence.ui.components.AppIcons
+import de.andi1984.cadence.ui.components.CadenceChip
+import de.andi1984.cadence.ui.components.LabelTooltip
+import de.andi1984.cadence.ui.components.parseColor
+
+@Composable
+fun ProjectMenu(
+    project: Project,
+    canAddSubproject: Boolean,
+    onEdit: () -> Unit,
+    onAddSubproject: () -> Unit,
+    onDelete: () -> Unit,
+    onAddSection: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    var open by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        LabelTooltip(stringResource(Res.string.projects_actions, project.name)) {
+            IconButton(onClick = { open = true }) {
+                Icon(
+                    imageVector = AppIcons.MoreVert,
+                    contentDescription = stringResource(Res.string.projects_actions, project.name),
+                )
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.projects_edit)) },
+                onClick = {
+                    open = false
+                    onEdit()
+                },
+                leadingIcon = { Icon(AppIcons.Edit, contentDescription = null) },
+            )
+            if (canAddSubproject) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.projects_new_subproject)) },
+                    onClick = {
+                        open = false
+                        onAddSubproject()
+                    },
+                    leadingIcon = { Icon(AppIcons.CreateNewFolder, contentDescription = null) },
+                )
+            }
+            // Only where the project's own list is on screen: adding a band to a list you are not
+            // looking at would put the heading somewhere the user cannot see it land.
+            if (onAddSection != null) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                when {
+                                    project.isGiftList -> Res.string.gift_sections_new
+                                    project.isShoppingList -> Res.string.shopping_sections_new
+                                    else -> Res.string.sections_new
+                                },
+                            ),
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onAddSection()
+                    },
+                    leadingIcon = {
+                        Icon(
+                            when {
+                                project.isGiftList -> AppIcons.Person
+                                project.isShoppingList -> AppIcons.Section
+                                else -> AppIcons.Section
+                            },
+                            contentDescription = null,
+                        )
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = stringResource(Res.string.projects_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                },
+                onClick = {
+                    open = false
+                    onDelete()
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = AppIcons.Delete,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                },
+            )
+        }
+    }
+}

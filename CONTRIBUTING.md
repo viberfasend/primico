@@ -27,7 +27,7 @@ before you invest time. Decisions that outlive one change are written down as AD
 ## Development setup
 
 You need **JDK 17**. The desktop app needs nothing else; the Android app additionally needs the
-**Android SDK** with `compileSdk` 36 (set `ANDROID_HOME`, or write `sdk.dir=…` into a
+**Android SDK** with platform 37.1 (set `ANDROID_HOME`, or write `sdk.dir=…` into a
 `local.properties` at the repo root). The server-side tests need **docker**.
 
 ```bash
@@ -65,7 +65,8 @@ CI runs exactly this on every pull request, on Linux. Please make sure it passes
 
 ```bash
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 ```
 
 It takes a few seconds once Gradle is warm. If it takes minutes, something hangs — see the note

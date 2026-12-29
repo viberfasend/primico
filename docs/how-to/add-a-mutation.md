@@ -208,7 +208,8 @@ against the real stores (`TestStores`, never a fake):
 ```bash
 ./gradlew :core:jvmTest --tests "de.andi1984.cadence.CadenceRepositoryTest"
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 ```
 
 If you're signed in to your own Neon project, make the edit on one device and watch it arrive on

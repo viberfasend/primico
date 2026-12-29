@@ -19,8 +19,8 @@ split this way is in [Architecture](../concepts/architecture.md).
 | `:app-android` | Android application + Kotlin Android + Compose + serialization | Android | `de.andi1984.cadence` | [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts) |
 | `:app-desktop` | Kotlin JVM + Compose Multiplatform + serialization | JVM (`jvmTarget` 17) | — | [`app-desktop/build.gradle.kts`](../../app-desktop/build.gradle.kts) |
 
-Shared values across the Android-facing modules: `compileSdk = 37`, `minSdk = 26`, Java/Kotlin
-bytecode 17. `:app-android` also sets `targetSdk = 36`. Library versions live in one catalog,
+Shared values across the Android-facing modules: `compileSdk` 37.1, `minSdk = 26`, Java/Kotlin
+bytecode 17. `:app-android` also sets `targetSdk = 37`. Library versions live in one catalog,
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
 
 ## Dependency graph

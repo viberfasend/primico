@@ -20,11 +20,12 @@ timeout** and prints full stack traces on failure (root
 
 | Task | What it does |
 |---|---|
-| `./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm` | The whole test suite, as CI runs it — one invocation, because configuring the build costs more than running it |
+| `./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata` | The whole test suite, as CI runs it — one invocation, because configuring the build costs more than running it |
 | `:core:jvmTest`, `:ui:jvmTest` | `jvmSharedTest` + `jvmTest` compiled for the desktop JVM |
 | `:core:testAndroidHostTest`, `:ui:testAndroidHostTest` | `jvmSharedTest` compiled for Android, run on the host JVM |
 | `:app-desktop:test` | The desktop shell's tests (`src/test/kotlin`) |
 | `:ui:compileKotlinJvm` | Compiles every screen for the JVM — `assembleDebug` only compiles `:ui`'s Android target |
+| `:ui:checkAndroidMainAarMetadata`, `:app-android:checkDebugAarMetadata` | Fail when a dependency needs a newer `compileSdk` than the module sets; build no APK |
 | `./gradlew :core:jvmTest --tests "de.andi1984.cadence.RecurrenceEngineTest"` | One test class (method names are backticked sentences: `--tests "*RecurrenceEngineTest.monthly on a fixed day*"`) |
 | `./gradlew connectedDebugAndroidTest` | The one instrumented test, `QuickAddPatternsDeviceTest`; needs a device, CI has no emulator |
 | `./gradlew assembleDebug` | `app-android/build/outputs/apk/debug/app-android-debug.apk` |

@@ -56,7 +56,7 @@ kotlin {
     // through `androidTarget {}` plus a top-level `android {}`.
     android {
         namespace = "de.andi1984.cadence.core"
-        compileSdk = 37
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = 26
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)

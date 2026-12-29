@@ -11,7 +11,8 @@ six Gradle tasks is the one that would have caught your change.
 ## Prerequisites
 
 - A clone and **JDK 17 or newer** (see the [quickstart](../tutorials/quickstart.md)).
-- The **Android SDK** for the two `testAndroidHostTest` tasks. The JVM tasks don't need it.
+- The **Android SDK** for the two `testAndroidHostTest` tasks and the two AAR metadata checks. The
+  JVM tasks don't need it.
 - **docker** for the server-side test, a **device or emulator** for the instrumented test, and
   **Python 3.9+** for the Todoist converter's self-test. You only need each one when you touch
   that area.
@@ -20,7 +21,8 @@ six Gradle tasks is the one that would have caught your change.
 
 ```bash
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 ```
 
 This is word for word what [`ci.yml`](../../.github/workflows/ci.yml) runs on every pull request

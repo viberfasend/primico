@@ -65,11 +65,16 @@ jobs:
         # :app-desktop is a plain JVM module, so its task is `test`. :ui:compileKotlinJvm rides
         # along because compiling is not testing: without it the Android build could stay green
         # while the screens the desktop app is mostly made of stopped compiling for the JVM.
+        #
+        # The two AAR metadata checks fail when a dependency needs a newer compileSdk than the
+        # module has. Only an Android assemble runs them otherwise, so a dependency bump could
+        # pass here and break the release build. They build no APK.
         run: >
           ./gradlew
           :core:testAndroidHostTest :ui:testAndroidHostTest
           :core:jvmTest :ui:jvmTest :app-desktop:test
           :ui:compileKotlinJvm
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
           --stacktrace
 
       - name: Upload test report

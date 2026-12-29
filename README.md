@@ -167,8 +167,8 @@ come across. Importing merges, so re-running it updates rather than duplicates.
 
 ## Building from source
 
-**Prerequisites:** JDK 17. For the Android app additionally the Android SDK with `compileSdk`
-36 (`ANDROID_HOME` set, or a `local.properties` with `sdk.dir`). The desktop app needs nothing
+**Prerequisites:** JDK 17. For the Android app additionally the Android SDK with platform
+37.1 (`ANDROID_HOME` set, or a `local.properties` with `sdk.dir`). The desktop app needs nothing
 beyond the JDK; native installers additionally need the OS's own packaging tool (`fakeroot`
 for `.deb`, `rpmbuild` for `.rpm`, WiX on Windows).
 
@@ -200,7 +200,8 @@ edited by hand.
 ```bash
 # the whole test suite, in one Gradle invocation — what CI runs on every pull request
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 
 # one test class or method (method names are backticked sentences)
 ./gradlew :core:jvmTest --tests "de.andi1984.cadence.RecurrenceEngineTest"

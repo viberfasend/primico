@@ -70,6 +70,7 @@ class TestStores(val database: CadenceDatabase = inMemoryDatabase()) {
     fun repository(
         taskStore: TaskStore = this.taskStore,
         clock: Clock = Clock.systemDefaultZone(),
+        repeatFromCompletion: () -> Boolean = { false },
     ): CadenceRepository = CadenceRepository(
         taskStore,
         projectStore,
@@ -81,6 +82,7 @@ class TestStores(val database: CadenceDatabase = inMemoryDatabase()) {
         storeTransaction,
         Dispatchers.Unconfined,
         clock,
+        repeatFromCompletion,
     )
 
     // Raw rows, tombstones included — read through sync's view, the only queries in the schema

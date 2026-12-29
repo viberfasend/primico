@@ -17,43 +17,18 @@ import java.time.temporal.TemporalAdjusters
  */
 object RecurrenceEngine {
 
-    private const val SAFETY_LIMIT = 400
-
     /**
      * The first occurrence strictly after [from].
      *
      * @param from for schedule rules this is the previous due date, for completion-anchored
      *   rules it is the day the task was completed.
      */
-    fun nextAfter(rule: RecurrenceRule, from: LocalDate): LocalDate {
-        val interval = rule.interval.coerceAtLeast(1)
-        if (rule.mode == RecurrenceMode.AFTER_COMPLETION) {
-            return when (rule.unit) {
-                RecurrenceUnit.DAY -> from.plusDays(interval.toLong())
-                RecurrenceUnit.WEEK -> from.plusWeeks(interval.toLong())
-                RecurrenceUnit.MONTH -> from.plusMonths(interval.toLong())
-                RecurrenceUnit.YEAR -> from.plusYears(interval.toLong())
-            }
-        }
-        return when (rule.unit) {
-            RecurrenceUnit.DAY -> from.plusDays(interval.toLong())
-            RecurrenceUnit.WEEK -> nextWeekly(rule, from, interval)
-            RecurrenceUnit.MONTH -> nextMonthly(rule, from, interval)
-            RecurrenceUnit.YEAR -> nextYearly(rule, from, interval)
-        }
-    }
+    fun nextAfter(rule: RecurrenceRule, from: LocalDate): LocalDate =
+        RecurrencePattern.of(rule).nextAfter(from)
 
     /** The next [count] occurrences after [from], used by the "Next three" preview. */
-    fun nextOccurrences(rule: RecurrenceRule, from: LocalDate, count: Int): List<LocalDate> {
-        val dates = mutableListOf<LocalDate>()
-        var cursor = from
-        repeat(count) {
-            val next = nextAfter(rule, cursor)
-            dates += next
-            cursor = next
-        }
-        return dates
-    }
+    fun nextOccurrences(rule: RecurrenceRule, from: LocalDate, count: Int): List<LocalDate> =
+        RecurrencePattern.of(rule).occurrencesAfter(from).take(count).toList()
 
     /**
      * The due date a rescheduled instance should land on when the previous one is completed.
@@ -65,64 +40,22 @@ object RecurrenceEngine {
      * one due in March, and a Monday task done a week late on a Monday is due today, not next
      * week. The occurrence being completed is never handed back, since it is strictly before
      * the completion day in that branch and strictly the anchor in the other.
+     *
+     * @param fromCompletion the "repeat from the day I finish" setting: the interval counts from
+     *   [completedOn], the day the work was really done, not from the day it was planned for —
+     *   see [RecurrencePattern.nextFromCompletion].
      */
     fun dueDateAfterCompletion(
         rule: RecurrenceRule,
         previousDue: LocalDate?,
         completedOn: LocalDate,
+        fromCompletion: Boolean = false,
     ): LocalDate {
-        if (rule.mode == RecurrenceMode.AFTER_COMPLETION) {
-            return nextAfter(rule, completedOn)
+        val pattern = RecurrencePattern.of(rule)
+        if (fromCompletion || rule.mode == RecurrenceMode.AFTER_COMPLETION) {
+            return pattern.nextFromCompletion(completedOn, previousDue)
         }
-        val anchor = previousDue ?: completedOn
-        var next = nextAfter(rule, anchor)
-        if (anchor.isBefore(completedOn)) {
-            var guard = 0
-            while (next.isBefore(completedOn) && guard < SAFETY_LIMIT) {
-                next = nextAfter(rule, next)
-                guard++
-            }
-        }
-        return next
-    }
-
-    private fun nextWeekly(rule: RecurrenceRule, from: LocalDate, interval: Int): LocalDate {
-        if (rule.daysOfWeek.isEmpty()) return from.plusWeeks(interval.toLong())
-        val weekStart = from.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val selected = rule.daysOfWeek.sortedBy { it.value }
-        val thisWeek = selected
-            .map { weekStart.plusDays((it.value - 1).toLong()) }
-            .firstOrNull { it.isAfter(from) }
-        if (thisWeek != null) return thisWeek
-        val nextWeekStart = weekStart.plusWeeks(interval.toLong())
-        return nextWeekStart.plusDays((selected.first().value - 1).toLong())
-    }
-
-    private fun nextMonthly(rule: RecurrenceRule, from: LocalDate, interval: Int): LocalDate {
-        var month = YearMonth.from(from)
-        var guard = 0
-        while (guard < SAFETY_LIMIT) {
-            val candidate = dateInMonth(rule, month)
-            if (candidate.isAfter(from)) return candidate
-            month = month.plusMonths(interval.toLong())
-            guard++
-        }
-        return from.plusMonths(interval.toLong())
-    }
-
-    private fun nextYearly(rule: RecurrenceRule, from: LocalDate, interval: Int): LocalDate {
-        if (rule.monthlyMode == MonthlyMode.DAY_OF_MONTH && rule.dayOfMonth == null) {
-            return from.plusYears(interval.toLong())
-        }
-        var month = YearMonth.from(from)
-        var guard = 0
-        while (guard < SAFETY_LIMIT) {
-            val candidate = dateInMonth(rule, month)
-            if (candidate.isAfter(from)) return candidate
-            month = month.plusYears(interval.toLong())
-            guard++
-        }
-        return from.plusYears(interval.toLong())
+        return pattern.occurrencesAfter(previousDue ?: completedOn).first { !it.isBefore(completedOn) }
     }
 
     /** Resolves the rule's monthly mode inside a concrete month. */

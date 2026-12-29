@@ -31,6 +31,7 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
             ?.let { name -> SortMode.entries.firstOrNull { it.name == name } }
             ?: SortMode.IMPORTANCE,
         showCompleted = prefs.getBoolean(KEY_SHOW_COMPLETED, true),
+        repeatFromCompletion = prefs.getBoolean(KEY_REPEAT_FROM_COMPLETION, false),
         // On by default here and off on the desktop: this is the device people carry, so it is
         // the one that should speak up when a task comes due (ADR 0002, decision 9).
         remindersEnabled = prefs.getBoolean(KEY_REMINDERS, true),
@@ -65,6 +66,7 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
             .putString(KEY_DENSITY, settings.density.name)
             .putString(KEY_SORT, settings.sortMode.name)
             .putBoolean(KEY_SHOW_COMPLETED, settings.showCompleted)
+            .putBoolean(KEY_REPEAT_FROM_COMPLETION, settings.repeatFromCompletion)
             .putBoolean(KEY_REMINDERS, settings.remindersEnabled)
             .putString(KEY_REMINDER_LEAD_MINUTES, settings.reminderLeadMinutes.joinToString(","))
             .putBoolean(KEY_WEATHER_ENABLED, settings.weatherEnabled)
@@ -90,6 +92,9 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
     override fun setSortMode(sortMode: SortMode) = persist(_state.value.copy(sortMode = sortMode))
 
     override fun setShowCompleted(show: Boolean) = persist(_state.value.copy(showCompleted = show))
+
+    override fun setRepeatFromCompletion(enabled: Boolean) =
+        persist(_state.value.copy(repeatFromCompletion = enabled))
 
     override fun setRemindersEnabled(enabled: Boolean) =
         persist(_state.value.copy(remindersEnabled = enabled))
@@ -117,6 +122,7 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
         const val KEY_DENSITY = "density"
         const val KEY_SORT = "sort"
         const val KEY_SHOW_COMPLETED = "showCompleted"
+        const val KEY_REPEAT_FROM_COMPLETION = "repeatFromCompletion"
         const val KEY_REMINDERS = "remindersEnabled"
         const val KEY_REMINDER_LEAD_MINUTES = "reminderLeadMinutes"
         const val KEY_WEATHER_ENABLED = "weatherEnabled"

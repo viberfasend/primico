@@ -24,6 +24,15 @@ data class CadenceSettings(
     val sortMode: SortMode = SortMode.IMPORTANCE,
     val showCompleted: Boolean = true,
     /**
+     * Whether ticking off a repeating task counts the next date from the day it was ticked
+     * instead of from its due date — `RecurrenceEngine.dueDateAfterCompletion`'s
+     * `fromCompletion`. **Off by default**: a schedule keeps its schedule.
+     *
+     * Per-device like the rest: it decides what a completion *on this device* writes, and the
+     * resulting occurrence syncs as an ordinary task.
+     */
+    val repeatFromCompletion: Boolean = false,
+    /**
      * Whether *this* device fires reminders.
      *
      * A per-device switch because a task now exists on both devices: without it the phone's
@@ -120,6 +129,8 @@ interface SettingsStore {
     fun setSortMode(sortMode: SortMode)
 
     fun setShowCompleted(show: Boolean)
+
+    fun setRepeatFromCompletion(enabled: Boolean)
 
     fun setRemindersEnabled(enabled: Boolean)
 

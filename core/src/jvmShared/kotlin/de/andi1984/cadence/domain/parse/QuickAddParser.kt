@@ -300,12 +300,7 @@ object QuickAddParser {
         firstMatch(patterns.within)?.let { match ->
             claim(match.range, TokenKind.DATE)
             val amount = lexicon.countOf(match.group("count"))?.toLong() ?: return null
-            return when (lexicon.unitOf(match.group("unit"))) {
-                RecurrenceUnit.DAY -> today.plusDays(amount)
-                RecurrenceUnit.WEEK -> today.plusWeeks(amount)
-                RecurrenceUnit.MONTH -> today.plusMonths(amount)
-                RecurrenceUnit.YEAR -> today.plusYears(amount)
-            }
+            return today.plus(amount, lexicon.unitOf(match.group("unit")).chronoUnit)
         }
         firstMatch(patterns.isoDate)?.let { match ->
             claim(match.range, TokenKind.DATE)

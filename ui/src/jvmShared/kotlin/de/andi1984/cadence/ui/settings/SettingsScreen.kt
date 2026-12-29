@@ -79,6 +79,7 @@ fun SettingsScreen(
     onThemeChange: (ThemeChoice) -> Unit,
     onDensityChange: (Density) -> Unit,
     onShowCompletedChange: (Boolean) -> Unit,
+    onRepeatFromCompletionChange: (Boolean) -> Unit,
     onRemindersChange: (Boolean) -> Unit,
     onReminderLeadMinutesChange: (List<Int>) -> Unit,
     onWeatherEnabledChange: (Boolean) -> Unit,
@@ -190,6 +191,30 @@ fun SettingsScreen(
                     )
                     Text(
                         text = stringResource(Res.string.settings_show_completed_supporting),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            SettingSection(stringResource(Res.string.settings_repeating))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Switch(
+                    checked = settings.repeatFromCompletion,
+                    onCheckedChange = onRepeatFromCompletionChange,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.settings_repeat_from_completion),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(Res.string.settings_repeat_from_completion_supporting),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

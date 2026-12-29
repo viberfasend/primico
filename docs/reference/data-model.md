@@ -223,6 +223,7 @@ The names come from string resources via `ui/format/PriorityLabels.kt`.
 | `density` | `Density` | `COMFORTABLE` | `COMFORTABLE` (64 dp rows) or `COMPACT` (52 dp rows). |
 | `sortMode` | `SortMode` | `IMPORTANCE` | `IMPORTANCE`, `DATE`, `MANUAL`. |
 | `showCompleted` | `Boolean` | `true` | Whether completed tasks stay in the lists. |
+| `repeatFromCompletion` | `Boolean` | `false` | Whether completing a repeating task counts the next date from that day ([Recurrence](../concepts/recurrence.md#repeating-from-the-day-you-finish)). |
 | `remindersEnabled` | `Boolean` | `true` | Whether this device fires reminders. The shell's store decides the real default: on for Android, off for the desktop. |
 | `reminderLeadMinutes` | `List<Int>` | `emptyList()` | One notification per entry, that many minutes before `dueTime`. |
 | `weeklyGoalEnabled` | `Boolean` | `false` | Whether Statistics shows the weekly goal ring on this device ([ADR 0009](../adr/0009-statistics.md)). |

@@ -227,6 +227,29 @@ class CadenceRepositoryTest {
     }
 
     @Test
+    fun `the repeat-from-completion setting is read at each completion, single or batch`() = runTest {
+        var enabled = false
+        val repository = stores.repository(clock = clock, repeatFromCompletion = { enabled })
+        suspend fun nextDueOf(title: String) = rowsTitled(title).single { !it.isDone }.dueDate
+        val overdue = Task(
+            title = "Off",
+            dueDate = today.minusDays(4),
+            recurrence = RecurrenceRule(interval = 6, unit = RecurrenceUnit.DAY),
+        )
+
+        repository.setCompleted(store(overdue), true)
+        assertEquals(today.plusDays(2), nextDueOf("Off"))
+
+        enabled = true
+        repository.setCompleted(store(overdue.copy(title = "On")), true)
+        assertEquals(today.plusDays(6), nextDueOf("On"))
+        assertEquals(fixedNow, rowsTitled("On").single { it.isDone }.completedAt)
+
+        repository.applyToTasks(listOf(store(overdue.copy(title = "Batch")).id), TaskBatchAction.Complete)
+        assertEquals(today.plusDays(6), nextDueOf("Batch"))
+    }
+
+    @Test
     fun `a second tap on the same open snapshot does not insert a second successor`() = runTest {
         val task = store(recurring())
 

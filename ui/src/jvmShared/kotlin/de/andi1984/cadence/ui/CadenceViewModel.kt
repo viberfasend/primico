@@ -883,6 +883,8 @@ class CadenceViewModel(
 
     fun setShowCompleted(show: Boolean) = settingsStore.setShowCompleted(show)
 
+    fun setRepeatFromCompletion(enabled: Boolean) = settingsStore.setRepeatFromCompletion(enabled)
+
     fun setRemindersEnabled(enabled: Boolean) = settingsStore.setRemindersEnabled(enabled)
 
     fun setReminderLeadMinutes(minutes: List<Int>) = settingsStore.setReminderLeadMinutes(minutes)

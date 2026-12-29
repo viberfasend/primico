@@ -420,6 +420,9 @@
     <string name="settings_lists">Listen</string>
     <string name="settings_show_completed">Erledigte Aufgaben anzeigen</string>
     <string name="settings_show_completed_supporting">Erledigtes bleibt für den Rest des Tages stehen</string>
+    <string name="settings_repeating">Wiederkehrende Aufgaben</string>
+    <string name="settings_repeat_from_completion">Ab dem Tag der Erledigung wiederholen</string>
+    <string name="settings_repeat_from_completion_supporting">Hakst du eine wiederkehrende Aufgabe ab, zählt der nächste Termin ab diesem Tag statt ab dem Fälligkeitsdatum. Praktisch für Wartungen. Aufgaben mit festem Tag, etwa Montag oder dem 15., nehmen den nächstgelegenen.</string>
     <string name="settings_about">Über die App</string>
     <string name="settings_about_text">Primico sortiert zuerst nach Wichtigkeit und nutzt das Fälligkeitsdatum nur, um Gleichstände aufzulösen. Die Priorität erscheint immer als Balkenanzeige mit Beschriftung, nie allein über Farbe.</string>
     <string name="settings_metadata_version">Version %1$s</string>

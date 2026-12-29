@@ -37,6 +37,7 @@ class DesktopSettingsStoreTest {
         assertEquals(Density.COMFORTABLE, state.density)
         assertEquals(SortMode.IMPORTANCE, state.sortMode)
         assertTrue(state.showCompleted)
+        assertFalse(state.repeatFromCompletion)
         // Off here and on for Android: with the task list shared, both devices would otherwise
         // fire for the same task at the same minute.
         assertFalse(state.remindersEnabled)
@@ -67,6 +68,7 @@ class DesktopSettingsStoreTest {
             setDensity(Density.COMPACT)
             setSortMode(SortMode.MANUAL)
             setShowCompleted(false)
+            setRepeatFromCompletion(true)
             setRemindersEnabled(true)
             setReminderLeadMinutes(listOf(20, 10, 5))
             setWeatherEnabled(true)
@@ -81,6 +83,7 @@ class DesktopSettingsStoreTest {
         assertEquals(Density.COMPACT, reopened.density)
         assertEquals(SortMode.MANUAL, reopened.sortMode)
         assertFalse(reopened.showCompleted)
+        assertTrue(reopened.repeatFromCompletion)
         assertTrue(reopened.remindersEnabled)
         assertEquals(listOf(20, 10, 5), reopened.reminderLeadMinutes)
         assertTrue(reopened.weatherEnabled)

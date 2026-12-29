@@ -1,11 +1,17 @@
 package de.andi1984.cadence.domain.model
 
 import java.time.DayOfWeek
+import java.time.temporal.ChronoUnit
 
 /** Whether the rule runs on a calendar schedule or is anchored to the day you finish. */
 enum class RecurrenceMode { SCHEDULE, AFTER_COMPLETION }
 
-enum class RecurrenceUnit { DAY, WEEK, MONTH, YEAR }
+enum class RecurrenceUnit(val chronoUnit: ChronoUnit) {
+    DAY(ChronoUnit.DAYS),
+    WEEK(ChronoUnit.WEEKS),
+    MONTH(ChronoUnit.MONTHS),
+    YEAR(ChronoUnit.YEARS),
+}
 
 /** How a monthly (or yearly) rule picks its day. */
 enum class MonthlyMode { DAY_OF_MONTH, LAST_DAY, LAST_WEEKDAY, NTH_WEEKDAY }

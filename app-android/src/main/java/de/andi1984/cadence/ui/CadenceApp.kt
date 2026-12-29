@@ -470,6 +470,7 @@ fun CadenceApp(
                         onThemeChange = viewModel::setTheme,
                         onDensityChange = viewModel::setDensity,
                         onShowCompletedChange = viewModel::setShowCompleted,
+                        onRepeatFromCompletionChange = viewModel::setRepeatFromCompletion,
                         onExport = viewModel::exportBackup,
                         onExportIcs = { target -> viewModel.exportIcs(target, true) },
                         onImport = viewModel::importBackup,

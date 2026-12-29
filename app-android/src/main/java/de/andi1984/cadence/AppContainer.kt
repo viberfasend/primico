@@ -25,14 +25,16 @@ import kotlinx.coroutines.launch
  */
 class AppContainer(context: Context) {
 
+    /** Before [core], which asks it at every completion of a repeating task. */
+    val settingsStore = SharedPrefsSettingsStore(context)
+
     val core = CadenceCore(
         driver = DatabaseDriverFactory(context).createDriver(),
         dataDir = context.filesDir,
+        repeatFromCompletion = { settingsStore.state.value.repeatFromCompletion },
     )
 
     val repository = core.repository
-
-    val settingsStore = SharedPrefsSettingsStore(context)
 
     val backupIo = BackupIo(context, repository, settingsStore)
 

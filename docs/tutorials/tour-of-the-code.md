@@ -164,7 +164,7 @@ We'll need it again in step 8.
 
 ## 5. The store converts the task into a row
 
-[`data/db/SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt)
+[`data/db/SqlDelightTaskStore.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightTaskStore.kt)
 
 `SqlDelightTaskStore.insert` runs `upsertRow` inside one SQLDelight transaction. `upsertRow` is
 an `UPDATE` followed by an `INSERT OR IGNORE`, never `INSERT OR REPLACE`: SQLite implements

@@ -33,6 +33,7 @@ class AppContainer {
     val core = CadenceCore(
         driver = DatabaseDriverFactory(dataDir).createDriver(),
         dataDir = dataDir,
+        repeatFromCompletion = ::repeatFromCompletion,
     )
 
     val repository = core.repository
@@ -44,6 +45,10 @@ class AppContainer {
     /** On [applicationScope] because its writes are, and declared after it for the same reason —
      *  a field initialiser can only read what is already built. */
     val settingsStore = DesktopSettingsStore(dataDir, applicationScope)
+
+    /** A function rather than a lambda at [core]'s call site, because the store is built after
+     *  the core whose scope it writes on. Only ever asked when a task is completed. */
+    private fun repeatFromCompletion(): Boolean = settingsStore.state.value.repeatFromCompletion
 
     val backupIo = DesktopBackupIo(repository, settingsStore)
 

@@ -81,6 +81,7 @@ the desktop with [`DesktopSettingsStore`](../../app-desktop/src/main/kotlin/de/a
 | Density | `COMFORTABLE`, `COMPACT` | `density` | `COMFORTABLE` | `density` | `COMFORTABLE` | yes |
 | Sort mode | `IMPORTANCE`, `DATE`, `MANUAL` | `sort` | `IMPORTANCE` | `sortMode` | `IMPORTANCE` | yes |
 | Show completed | boolean | `showCompleted` | `true` | `showCompleted` | `true` | yes |
+| Repeat from the day I finish | boolean | `repeatFromCompletion` | `false` | `repeatFromCompletion` | `false` | no |
 | Reminders on this device | boolean | `remindersEnabled` | **`true`** | `remindersEnabled` | **`false`** | no |
 | Notify me before (minutes) | list of integers | `reminderLeadMinutes`, comma-separated string | empty | `reminderLeadMinutes`, JSON array | empty | no |
 | Weekly goal on this device | boolean | `weeklyGoalEnabled` | `false` | `weeklyGoalEnabled` | `false` | no |

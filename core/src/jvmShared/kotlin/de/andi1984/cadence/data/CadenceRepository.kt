@@ -34,10 +34,11 @@ class CadenceRepository(
     storeTransaction: StoreTransaction,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     clock: Clock = Clock.systemDefaultZone(),
+    repeatFromCompletion: () -> Boolean = { false },
 ) {
     private val ctx = RepositoryContext(
         taskStore, projectStore, sectionStore, tagStore, backupStore,
-        attachmentStore, blobStore, storeTransaction, ioDispatcher, clock,
+        attachmentStore, blobStore, storeTransaction, ioDispatcher, clock, repeatFromCompletion,
     )
     private val tasks_ = TaskOperations(ctx)
     private val projects_ = ProjectOperations(ctx)

@@ -51,7 +51,7 @@ branch name is free text, but `feat/…` and `fix/…` read well.
 The derivation tests live in
 [`ui/src/jvmSharedTest/.../CadenceUiStateTest.kt`](../../ui/src/jvmSharedTest/kotlin/de/andi1984/cadence/ui/CadenceUiStateTest.kt).
 `jvmSharedTest` is compiled twice, once for the desktop JVM (`:ui:jvmTest`) and once for Android
-(`:ui:testDebugUnitTest`), so one test covers both targets.
+(`:ui:testAndroidHostTest`), so one test covers both targets.
 
 The file already has a `task(...)` helper that builds a `Task` from a few named fields, and an
 `ids()` helper. Add this test to the class, next to the other `rootTasks` tests:
@@ -176,7 +176,7 @@ why.
 One invocation, exactly as CI runs it:
 
 ```bash
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ```
 

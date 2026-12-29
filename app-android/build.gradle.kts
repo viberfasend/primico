@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    // No kotlin.android: AGP 9 carries Kotlin itself.
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -45,12 +45,12 @@ val cadenceVersionCode: Int = System.getenv("CADENCE_VERSION_CODE")?.toIntOrNull
 
 android {
     namespace = "de.andi1984.cadence"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "de.andi1984.cadence"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = cadenceVersionCode
         versionName = cadenceVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

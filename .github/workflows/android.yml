@@ -49,10 +49,10 @@ jobs:
         # One invocation, not two: configuring this build is the expensive part of a Gradle run
         # and a second `./gradlew` pays for all of it again.
         #
-        # :core and :ui are Kotlin Multiplatform modules: testDebugUnitTest is their Android
+        # :core and :ui are Kotlin Multiplatform modules: testAndroidHostTest is their Android
         # variant, jvmTest the one the desktop app relies on. Both run the same source set, and
         # running only one would let the other rot. :app-desktop is a plain JVM module, so its
-        # task is `test`. Naming the two modules rather than a bare `testDebugUnitTest` keeps
+        # task is `test`. Naming the two modules rather than a bare `testAndroidHostTest` keeps
         # :app-android's whole debug variant — 31 tasks — out of a job that would run no test
         # from it; the `build` job below compiles that variant anyway.
         #
@@ -61,7 +61,7 @@ jobs:
         # screens the desktop app is mostly made of stopped compiling for the JVM.
         run: >
           ./gradlew
-          :core:testDebugUnitTest :ui:testDebugUnitTest
+          :core:testAndroidHostTest :ui:testAndroidHostTest
           :core:jvmTest :ui:jvmTest :app-desktop:test
           :ui:compileKotlinJvm
           --stacktrace

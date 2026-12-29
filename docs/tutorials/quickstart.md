@@ -18,7 +18,7 @@ run after that is quick.
 | For | You need |
 |---|---|
 | The desktop app and the tests | **JDK 17 or newer** on your `PATH`. Nothing else. |
-| The Android APK | The JDK, plus the **Android SDK** with platform 36 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
+| The Android APK | The JDK, plus the **Android SDK** with platform 37 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
 | Installing on a phone | `adb` (part of the SDK's platform tools) and a phone with USB debugging on |
 
 Install the JDK the usual way for your OS:
@@ -93,7 +93,7 @@ build costs more than running it, so a second `./gradlew` pays the configuration
 again.
 
 ```bash
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ```
 
@@ -108,7 +108,7 @@ hanging rather than failing. [Run the tests](../how-to/run-tests.md) explains th
 the five-minute timeout that catches it.
 
 :::note
-The `:core:testDebugUnitTest` and `:ui:testDebugUnitTest` tasks compile against Android, so this
+The `:core:testAndroidHostTest` and `:ui:testAndroidHostTest` tasks compile against Android, so this
 command needs the Android SDK too. With no SDK you can still run the desktop half on its own:
 `./gradlew :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm`.
 :::
@@ -122,7 +122,7 @@ repository root (it is git-ignored):
 sdk.dir=/home/you/Android/Sdk
 ```
 
-If the SDK is missing platform 36, accept the licences once (`sdkmanager --licenses`) and Gradle
+If the SDK is missing platform 37, accept the licences once (`sdkmanager --licenses`) and Gradle
 downloads it on the first build. Then:
 
 ```bash

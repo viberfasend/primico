@@ -130,7 +130,7 @@ tests never need a real system tray.
 The CI command never compiles `:app-android`, so run the Android build as well:
 
 ```bash
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
           assembleDebug
 ```

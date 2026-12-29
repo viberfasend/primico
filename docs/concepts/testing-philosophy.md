@@ -91,7 +91,7 @@ Two related habits in the ViewModel tests:
 
 | Task | Compiles against | Why CI runs it |
 |---|---|---|
-| `testDebugUnitTest` | the Android target | what the phone app is built on |
+| `testAndroidHostTest` | the Android target | what the phone app is built on |
 | `jvmTest` | the JVM target | what the desktop app is built on |
 
 Either alone runs every test today, but only `jvmTest` exercises the desktop's compilation, so CI

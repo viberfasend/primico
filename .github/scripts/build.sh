@@ -241,21 +241,21 @@ info "version $version ($version_code) — $version_source"
 # Gradle run and repeating it per target is most of the wall clock in a naive script.
 gradle_tasks=()
 # :core's and :ui's tests are one source set compiled twice — jvmTest for the desktop,
-# testDebugUnitTest for Android — so both halves are named whenever an APK is in play, and
+# testAndroidHostTest for Android — so both halves are named whenever an APK is in play, and
 # :ui:compileKotlinJvm still runs because compiling is not testing: the module has screens no
 # test touches. :app-desktop is a plain JVM module, so its task is `test`. A desktop-only build
 # skips the Android half rather than dragging the SDK onto a machine packaging a .dmg, which is
 # also what keeps this runnable on a Mac with no Android tooling at all.
 #
-# The Android half is named per module rather than as a bare `testDebugUnitTest`. Unqualified it
-# also matches `:app-android:testDebugUnitTest`, and that module has had no unit tests since
+# The Android half is named per module rather than as a bare `testAndroidHostTest`. Unqualified it
+# also matches `:app-android:testAndroidHostTest`, and that module has had no unit tests since
 # storage moved into :core — but asking for the task still builds the entire debug variant
 # (31 tasks: resource merge, manifest processing, the Compose compilation of every screen) to
 # then run nothing. `assembleDebug` below compiles all of it anyway when an APK is wanted, so
 # nothing goes unchecked. Give :app-android tests again and this line has to name it.
 if $run_tests; then
     gradle_tasks+=(:core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm)
-    if wants apk; then gradle_tasks+=(:core:testDebugUnitTest :ui:testDebugUnitTest); fi
+    if wants apk; then gradle_tasks+=(:core:testAndroidHostTest :ui:testAndroidHostTest); fi
 fi
 if wants apk; then gradle_tasks+=(assembleDebug assembleRelease); fi
 if wants deb; then gradle_tasks+=(:app-desktop:packageDeb); fi

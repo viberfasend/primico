@@ -64,7 +64,7 @@ something written there, update it in the same pull request.
 CI runs exactly this on every pull request, on Linux. Please make sure it passes locally first:
 
 ```bash
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ```
 

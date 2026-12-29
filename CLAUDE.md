@@ -51,9 +51,9 @@ that Android leaves switched off.
 ```bash
 # What CI runs, in one invocation — configuring this build costs more than running it, so a
 # second ./gradlew pays for all of it again. :app-android is not in the list: it has had no
-# unit tests since storage moved to :core, and a bare `testDebugUnitTest` would still build its
+# unit tests since storage moved to :core, and a bare `testAndroidHostTest` would still build its
 # whole debug variant (31 tasks) to run none of them.
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ./gradlew assembleDebug            # app-android/build/outputs/apk/debug/app-android-debug.apk
 ./gradlew assembleRelease          # falls back to the debug key when no CADENCE_KEYSTORE is set
@@ -84,8 +84,8 @@ per target, stages the APKs under the fixed names the download URLs point at, an
 with a warning when `all`/`desktop` implied it and is a hard error when it was named outright.
 
 `:core`'s and `:ui`'s tests are each one source set compiled twice: `jvmTest` is the desktop
-compilation and `testDebugUnitTest` the Android one. They are not interchangeable:
-`testDebugUnitTest` never exercises the JVM target the desktop app is built on, and the classes
+compilation and `testAndroidHostTest` the Android one. They are not interchangeable:
+`testAndroidHostTest` never exercises the JVM target the desktop app is built on, and the classes
 in `core/src/jvmTest` (`CadenceCoreTest`, `DatabaseDriverFactoryTest`) and `ui/src/jvmTest` (the
 ViewModel tests) run under `jvmTest` only — so CI names both. Storage lives entirely in `:core` now (ADR 0001, phase 2), so
 `:app-android` has no unit tests of its own left — `RecurrenceCodecTest` and the SQLDelight store

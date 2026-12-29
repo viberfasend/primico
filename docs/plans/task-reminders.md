@@ -166,7 +166,7 @@ new **ADR 0006 — task reminders**.
 paragraphs (the `reminderTime` lead-0 wording) and the schema version line.
 
 ## Verification
-- `./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm`
+- `./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm`
 - **New tests:**
   - `ReminderCodecTest` (round-trip, malformed → empty, unknown kind skipped);
   - `ReminderPlannerTest` (days-before across a DST change, `At` on an undated task, repeat

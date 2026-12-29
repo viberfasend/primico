@@ -199,7 +199,7 @@ edited by hand.
 
 ```bash
 # the whole test suite, in one Gradle invocation — what CI runs on every pull request
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 
 # one test class or method (method names are backticked sentences)

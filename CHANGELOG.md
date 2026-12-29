@@ -4,6 +4,12 @@ What changed for users in each release. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). New sections are written by the
 **Release PR** workflow from the commit messages. Releases before 4.0.0 shipped as *Cadence*.
 
+## [4.14.0] - 2026-12-29
+
+### Added
+
+- add a setting to repeat from the day a task is finished (#306) (8b084fd)
+
 ## [4.13.0] - 2026-12-23
 
 ### Added

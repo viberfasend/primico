@@ -45,6 +45,12 @@ class CadenceCore(
      */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /**
+     * `CadenceSettings.repeatFromCompletion`, which `:core` cannot see: settings belong to the
+     * shell. Asked at every completion rather than passed by the caller, so a checkbox, a widget
+     * tap and a notification's Done cannot disagree about it.
+     */
+    repeatFromCompletion: () -> Boolean = { false },
 ) {
 
     private val database = CadenceDatabase(driver)
@@ -67,6 +73,7 @@ class CadenceCore(
         blobStore = blobStore,
         storeTransaction = SqlDelightStoreTransaction(database),
         ioDispatcher = ioDispatcher,
+        repeatFromCompletion = repeatFromCompletion,
     )
 
     /** On [applicationScope], not a ViewModel's or a window's: a round that starts as the user

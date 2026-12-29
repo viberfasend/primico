@@ -118,6 +118,10 @@ class FakeSettingsStore(initial: CadenceSettings = CadenceSettings()) : Settings
         _state.value = _state.value.copy(showCompleted = show)
     }
 
+    override fun setRepeatFromCompletion(enabled: Boolean) {
+        _state.value = _state.value.copy(repeatFromCompletion = enabled)
+    }
+
     override fun setRemindersEnabled(enabled: Boolean) {
         _state.value = _state.value.copy(remindersEnabled = enabled)
     }

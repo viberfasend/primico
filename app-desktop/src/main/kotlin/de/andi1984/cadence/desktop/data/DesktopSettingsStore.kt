@@ -31,6 +31,7 @@ private data class SettingsFile(
     val density: String = Density.COMFORTABLE.name,
     val sortMode: String = SortMode.IMPORTANCE.name,
     val showCompleted: Boolean = true,
+    val repeatFromCompletion: Boolean = false,
     // Off by default on the desktop — see CadenceSettings.remindersEnabled. The default lives in
     // this file rather than in the shared data class precisely because it differs per shell.
     val remindersEnabled: Boolean = false,
@@ -118,6 +119,7 @@ class DesktopSettingsStore(
             density = Density.entries.firstOrNull { it.name == onDisk.density } ?: Density.COMFORTABLE,
             sortMode = SortMode.entries.firstOrNull { it.name == onDisk.sortMode } ?: SortMode.IMPORTANCE,
             showCompleted = onDisk.showCompleted,
+            repeatFromCompletion = onDisk.repeatFromCompletion,
             remindersEnabled = onDisk.remindersEnabled,
             reminderLeadMinutes = onDisk.reminderLeadMinutes,
             weatherEnabled = onDisk.weatherEnabled,
@@ -151,6 +153,7 @@ class DesktopSettingsStore(
             density = settings.density.name,
             sortMode = settings.sortMode.name,
             showCompleted = settings.showCompleted,
+            repeatFromCompletion = settings.repeatFromCompletion,
             remindersEnabled = settings.remindersEnabled,
             reminderLeadMinutes = settings.reminderLeadMinutes,
             weatherEnabled = settings.weatherEnabled,
@@ -194,6 +197,9 @@ class DesktopSettingsStore(
     override fun setSortMode(sortMode: SortMode) = persist(_state.value.copy(sortMode = sortMode))
 
     override fun setShowCompleted(show: Boolean) = persist(_state.value.copy(showCompleted = show))
+
+    override fun setRepeatFromCompletion(enabled: Boolean) =
+        persist(_state.value.copy(repeatFromCompletion = enabled))
 
     override fun setRemindersEnabled(enabled: Boolean) =
         persist(_state.value.copy(remindersEnabled = enabled))

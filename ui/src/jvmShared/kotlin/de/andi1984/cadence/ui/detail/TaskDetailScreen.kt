@@ -435,7 +435,18 @@ fun TaskDetailScreen(
                         ?.let { describeRecurrence(it) }
                         ?: stringResource(Res.string.task_does_not_repeat),
                     supporting = task.recurrence?.let { rule ->
-                        val next = RecurrenceEngine.nextAfter(rule, task.dueDate ?: today)
+                        // Counting from completion, the answer depends on when it is ticked:
+                        // show what ticking it today would schedule.
+                        val next = if (state.settings.repeatFromCompletion && !task.isDone) {
+                            RecurrenceEngine.dueDateAfterCompletion(
+                                rule = rule,
+                                previousDue = task.dueDate,
+                                completedOn = today,
+                                fromCompletion = true,
+                            )
+                        } else {
+                            RecurrenceEngine.nextAfter(rule, task.dueDate ?: today)
+                        }
                         stringResource(Res.string.task_next_occurrence, relativeDate(next, today))
                     } ?: stringResource(Res.string.task_recurrence_supporting),
                     highlighted = task.recurrence != null,

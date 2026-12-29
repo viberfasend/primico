@@ -437,6 +437,9 @@
     <string name="settings_lists">Lists</string>
     <string name="settings_show_completed">Show completed tasks</string>
     <string name="settings_show_completed_supporting">Finished work stays in place for the rest of the day</string>
+    <string name="settings_repeating">Repeating tasks</string>
+    <string name="settings_repeat_from_completion">Repeat from the day I finish</string>
+    <string name="settings_repeat_from_completion_supporting">When you tick off a repeating task, the next date counts from that day instead of the due date. Tasks set to fixed days, such as every Monday or the 15th, keep those days.</string>
     <string name="settings_about">About</string>
     <string name="settings_about_text">Primico orders work by importance first and uses the due date only to break ties. Priority is always shown as a segmented spine plus its label, never by colour alone.</string>
     <string name="settings_metadata_version">Version %1$s</string>

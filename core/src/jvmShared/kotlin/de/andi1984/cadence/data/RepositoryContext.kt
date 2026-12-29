@@ -30,6 +30,8 @@ internal class RepositoryContext(
     val storeTransaction: StoreTransaction,
     val ioDispatcher: CoroutineDispatcher,
     val clock: Clock,
+    /** The per-device "repeat from the day I finish" setting, asked at each completion. */
+    val repeatFromCompletion: () -> Boolean,
 ) {
     /**
      * Serializes the two blob critical sections against each other: filing a row that names a

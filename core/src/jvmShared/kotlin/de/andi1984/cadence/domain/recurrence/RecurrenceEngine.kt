@@ -65,25 +65,47 @@ object RecurrenceEngine {
      * one due in March, and a Monday task done a week late on a Monday is due today, not next
      * week. The occurrence being completed is never handed back, since it is strictly before
      * the completion day in that branch and strictly the anchor in the other.
+     *
+     * @param fromCompletion the "repeat from the day I finish" setting: the completion counts as
+     *   *today's*, whenever the occurrence was due. A plain interval ("every 6 days") then
+     *   restarts at [completedOn], early or late. A rule that names its days ("every Monday",
+     *   "on the 15th") keeps them, and its interval's phase, but steps strictly past
+     *   [completedOn] — a Monday task done a week late on a Monday is due next Monday.
      */
     fun dueDateAfterCompletion(
         rule: RecurrenceRule,
         previousDue: LocalDate?,
         completedOn: LocalDate,
+        fromCompletion: Boolean = false,
     ): LocalDate {
-        if (rule.mode == RecurrenceMode.AFTER_COMPLETION) {
+        if (rule.mode == RecurrenceMode.AFTER_COMPLETION || (fromCompletion && !namesItsDays(rule))) {
             return nextAfter(rule, completedOn)
         }
         val anchor = previousDue ?: completedOn
         var next = nextAfter(rule, anchor)
         if (anchor.isBefore(completedOn)) {
             var guard = 0
-            while (next.isBefore(completedOn) && guard < SAFETY_LIMIT) {
+            while (
+                (next.isBefore(completedOn) || (fromCompletion && next == completedOn)) &&
+                guard < SAFETY_LIMIT
+            ) {
                 next = nextAfter(rule, next)
                 guard++
             }
         }
         return next
+    }
+
+    /**
+     * Whether a schedule rule pins the calendar days it lands on, rather than only an interval.
+     * A monthly rule always does: [dateInMonth] reads a missing day as the 1st, and
+     * [monthlyPhrase] words it that way.
+     */
+    private fun namesItsDays(rule: RecurrenceRule): Boolean = when (rule.unit) {
+        RecurrenceUnit.DAY -> false
+        RecurrenceUnit.WEEK -> rule.daysOfWeek.isNotEmpty()
+        RecurrenceUnit.MONTH -> true
+        RecurrenceUnit.YEAR -> rule.monthlyMode != MonthlyMode.DAY_OF_MONTH || rule.dayOfMonth != null
     }
 
     private fun nextWeekly(rule: RecurrenceRule, from: LocalDate, interval: Int): LocalDate {

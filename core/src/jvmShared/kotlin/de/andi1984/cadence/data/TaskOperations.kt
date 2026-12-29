@@ -163,7 +163,12 @@ internal class TaskOperations(private val ctx: RepositoryContext) {
             .forEach { updateTask(it.copy(completedAt = now, updatedAt = now)) }
 
         val rule = current.recurrence ?: return emptyList()
-        val nextDue = RecurrenceEngine.dueDateAfterCompletion(rule, current.dueDate, today)
+        val nextDue = RecurrenceEngine.dueDateAfterCompletion(
+            rule = rule,
+            previousDue = current.dueDate,
+            completedOn = today,
+            fromCompletion = ctx.repeatFromCompletion(),
+        )
         val nextId = UuidV7.successorId(current.id, nextDue)
         val shift = current.dueDate?.let { ChronoUnit.DAYS.between(it, nextDue) } ?: 0L
         insertTask(

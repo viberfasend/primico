@@ -118,6 +118,25 @@ decides the next due date:
 
 An overdue occurrence therefore hands over to the first one that is not behind you.
 
+### Repeating from the day you finish
+
+Settings → *Repeating tasks* → **Repeat from the day I finish** changes that for every task ticked
+off on this device. It is off by default. When it is on, the completion counts as today's:
+
+- **A plain interval** ("every 6 days") restarts on the completion day, late or early. Four days
+  overdue, the next one is due six days from today, not two.
+- **A rule that names its days** ("every Monday", "on the 15th") keeps them, and keeps the phase
+  of its interval, but never hands back the completion day itself. A Monday task done a week late
+  on a Monday is due next Monday. A monthly rule always names a day.
+
+The setting is `CadenceSettings.repeatFromCompletion`, which `:core` cannot see, so each shell
+hands `CadenceCore` a function that reads it. The repository asks at every completion: the
+checkbox, a batch, a widget and a notification's *Done* all get the same answer. It decides what
+this device writes and never touches the stored rule, so two devices can be set differently; the
+occurrence that results syncs like any other task.
+
+If only some tasks should behave this way, give those an `AFTER_COMPLETION` rule instead.
+
 ### The removed `keepMissed` flag
 
 There used to be a `RecurrenceRule.keepMissed` — "skipped ones stay overdue", stepping once no

@@ -90,7 +90,7 @@ kotlin {
 
         androidMain.get().dependsOn(jvmShared)
         jvmMain.get().dependsOn(jvmShared)
-        androidHostTest.get().dependsOn(jvmSharedTest)
+        named("androidHostTest") { dependsOn(jvmSharedTest) }
         jvmTest.get().dependsOn(jvmSharedTest)
 
         // SQLDelight generates its query code into commonMain by default. That code is plain

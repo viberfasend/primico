@@ -45,7 +45,7 @@ val cadenceVersionCode: Int = System.getenv("CADENCE_VERSION_CODE")?.toIntOrNull
 
 android {
     namespace = "de.andi1984.cadence"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "de.andi1984.cadence"

@@ -16,6 +16,7 @@ kotlin {
         compileSdk = 37
         minSdk = 26
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        androidResources { enable = true }
         withHostTest {}
     }
     jvm()
@@ -37,7 +38,7 @@ kotlin {
 
         androidMain.get().dependsOn(jvmShared)
         jvmMain.get().dependsOn(jvmShared)
-        androidHostTest.get().dependsOn(jvmSharedTest)
+        named("androidHostTest") { dependsOn(jvmSharedTest) }
         jvmTest.get().dependsOn(jvmSharedTest)
 
         jvmShared.dependencies {

@@ -74,7 +74,7 @@ cascade once nearly deleted every attachment.
 
 ### 3. Map it in exactly one place each way
 
-In [`core/src/jvmShared/.../data/db/SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt):
+In [`core/src/jvmShared/.../data/db/StoreMappers.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/StoreMappers.kt):
 
 - [ ] `Task.toRow()`: domain → column. Every conversion (epoch day, seconds of day, packing)
   happens here and nowhere else:

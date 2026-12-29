@@ -73,7 +73,7 @@ All under [`core/src/jvmShared/kotlin/de/andi1984/cadence/`](../../core/src/jvmS
 | Package | What lives there |
 |---|---|
 | `data` | `CadenceCore` (the shared dependency graph), `CadenceRepository` (every rule about writing), `Stores.kt` (the store ports, `TransactionScope`, `StoreTransaction`, `BackupStore`, `AttachmentStore`), `BlobStore` (content-addressed attachment bytes) |
-| `data.db` | `SqlDelightStores.kt` (every store adapter and every row↔domain conversion), `SqlDelightSyncStore`, `RecurrenceCodec` (packed recurrence column), `TagIdsCodec` (packed tag column), `DatabaseDriverFactory` (`expect`) and `CADENCE_DATABASE_FILE_NAME`. The schema is `src/commonMain/sqldelight/de/andi1984/cadence/data/db/*.sq` and `*.sqm` |
+| `data.db` | the `SqlDelight*Store` adapters, one file each, `StoreMappers.kt` (every row↔domain conversion), `RecurrenceCodec` (packed recurrence column), `TagIdsCodec` (packed tag column), `DatabaseDriverFactory` (`expect`) and `CADENCE_DATABASE_FILE_NAME`. The schema is `src/commonMain/sqldelight/de/andi1984/cadence/data/db/*.sq` and `*.sqm` |
 | `data.sync` | `CadenceSyncEngine`, `NeonAuthClient`, `PostgrestHttp`, `SessionTokens`, `NeonSession`, `NeonConfig`, `RemoteRecords.kt` (wire DTOs), `SyncStore` |
 | `domain` | `Parsing.kt` — `parseOrNull`, shared by the two decoders of published shapes |
 | `domain.backup` | `BackupCodec` (the `cadence.backup` file), `BackupOutcome` / `BackupFailure` |

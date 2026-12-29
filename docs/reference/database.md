@@ -10,7 +10,7 @@ Each device keeps one SQLite database, `cadence.db`, and it is the source of tru
 [`core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/`](../../core/src/commonMain/sqldelight/de/andi1984/cadence/data/db/),
 which generate the `CadenceDatabase` class and one `*Queries` class per file. Every conversion
 between a column and a domain value lives in
-[`SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt)
+[`StoreMappers.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/StoreMappers.kt)
 (`Task.toRow()` / `toTask` and the same pair per entity), and nowhere else.
 
 **Schema version: 7.** Tables are named `…Row` so the generated row classes do not collide with
@@ -145,10 +145,10 @@ every delete). An unknown `kind` reads back as `FILE` when `sha256` is set, else
 
 | Domain value | Column value | Converted in |
 |---|---|---|
-| `LocalDate` | epoch day (`LocalDate.toEpochDay()`) | `SqlDelightStores.kt` |
-| `LocalTime` | second of day (`LocalTime.toSecondOfDay()`) | `SqlDelightStores.kt` |
-| `Instant` | epoch millis | `SqlDelightStores.kt` |
-| `Priority` | `level` (1–4); anything else reads as `P3` | `SqlDelightStores.kt` |
+| `LocalDate` | epoch day (`LocalDate.toEpochDay()`) | `StoreMappers.kt` |
+| `LocalTime` | second of day (`LocalTime.toSecondOfDay()`) | `StoreMappers.kt` |
+| `Instant` | epoch millis | `StoreMappers.kt` |
+| `Priority` | `level` (1–4); anything else reads as `P3` | `StoreMappers.kt` |
 | `RecurrenceRule` | `v1;key=value;…` text | [`RecurrenceCodec`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/RecurrenceCodec.kt) |
 | `List<String>` tag ids | `id1,id2,…`, or `NULL` when empty | [`TagIdsCodec`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/TagIdsCodec.kt) |
 | `List<Reminder>` | `v1;d1@09:00|m30`, entries `|` -separated, `''` when empty | [`ReminderCodec`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/ReminderCodec.kt) |
@@ -210,7 +210,7 @@ How each platform runs the chain:
       different column order than a migrated one. `sectionId`, `tagIds`, `reminders`, `sectionCursor` and
       `tagCursor` all sit last for this reason.
 - [ ] **Convert in exactly two places.** A new column is converted in `toRow()` and in the read
-      mapper in `SqlDelightStores.kt`, never in a query wrapper's argument list.
+      mapper in `StoreMappers.kt`, never in a query wrapper's argument list.
 - [ ] **Upsert, never `INSERT OR REPLACE`.** SQLite runs `REPLACE` as delete-then-insert. A write
       is `updateRow` followed by `insertIfAbsent` (`INSERT OR IGNORE INTO … VALUES ?`) in one
       transaction — minSdk 26 ships SQLite 3.19, before `ON CONFLICT … DO UPDATE` (3.24). A merge is
@@ -227,7 +227,7 @@ How each platform runs the chain:
       tombstones. `collectTombstones` is the one real `DELETE` of a synced row, run by sync for
       tombstones older than 90 days.
 - [ ] **Dates are epoch days, times are seconds of day, instants are epoch millis** — only inside
-      `SqlDelightStores.kt`.
+      `StoreMappers.kt`.
 - [ ] **Chunk every `IN :list` query.** SQLDelight binds one parameter per element and
       `SQLITE_MAX_VARIABLE_NUMBER` is 999 on the SQLite of Android API 26–29. The attachment
       store chunks at `SQL_VARIABLE_LIMIT = 900` and de-duplicates across chunks. The desktop driver

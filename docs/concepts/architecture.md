@@ -45,8 +45,8 @@ families of them.
 **Store ports, in `:core`.** [`Stores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/Stores.kt)
 declares `TaskStore`, `ProjectStore`, `SectionStore`, `TagStore`, `AttachmentStore`,
 `BackupStore` and `StoreTransaction`. They speak `Task` and `Project`, not rows, and carry no
-database annotation. There is exactly one adapter for each —
-[`SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt)
+database annotation. There is exactly one adapter for each, a
+`SqlDelight*Store` in [`data/db/`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/)
 — because SQLDelight is itself multiplatform. The ports are kept for their vocabulary, not so
 that a test can swap in a fake (see [Testing philosophy](testing-philosophy.md)).
 

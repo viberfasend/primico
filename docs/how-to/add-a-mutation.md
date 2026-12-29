@@ -99,7 +99,7 @@ members are plain, **non-suspending** functions. That's deliberate: SQLDelight's
 callback isn't `suspend`, and a store call that really suspended would land its write outside the
 transaction. If your chain needs an operation `TransactionScope` doesn't have, add it there and
 implement it in `SqlDelightTransactionScope` in
-[`SqlDelightStores.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStores.kt).
+[`SqlDelightStoreTransaction.kt`](../../core/src/jvmShared/kotlin/de/andi1984/cadence/data/db/SqlDelightStoreTransaction.kt).
 
 Keep work that SQL can't roll back (filesystem cleanup like `reclaim`) **outside** the
 transaction, and make it idempotent.

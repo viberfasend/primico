@@ -372,7 +372,7 @@ to undo the other. This is the current bug, not a fallback for it.
 
 ## Phases
 
-Each ends on a green build — `./gradlew testDebugUnitTest :core:jvmTest` and
+Each ends on a green build — `./gradlew testAndroidHostTest :core:jvmTest` and
 `./gradlew :ui:compileKotlinJvm` — and both shells launching.
 
 | # | Work | Rough size |

@@ -19,7 +19,7 @@ split this way is in [Architecture](../concepts/architecture.md).
 | `:app-android` | Android application + Kotlin Android + Compose + serialization | Android | `de.andi1984.cadence` | [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts) |
 | `:app-desktop` | Kotlin JVM + Compose Multiplatform + serialization | JVM (`jvmTarget` 17) | — | [`app-desktop/build.gradle.kts`](../../app-desktop/build.gradle.kts) |
 
-Shared values across the Android-facing modules: `compileSdk = 36`, `minSdk = 26`, Java/Kotlin
+Shared values across the Android-facing modules: `compileSdk = 37`, `minSdk = 26`, Java/Kotlin
 bytecode 17. `:app-android` also sets `targetSdk = 36`. Library versions live in one catalog,
 [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).
 
@@ -56,7 +56,7 @@ code.
 | `androidMain` | `jvmShared` | `DatabaseDriverFactory` actual (`AndroidSqliteDriver`, takes a `Context`) | — |
 | `jvmMain` | `jvmShared` | `DatabaseDriverFactory` actual (`JdbcSqliteDriver`, takes a data directory `File`) | — |
 | `jvmSharedTest` | `commonTest` | Every test; `TestDatabase.kt` (in-memory SQLite) | `CadenceUiState`, sorting, palette, drag model, `UndoSlot` tests; `Fakes.kt`, `TestDatabase.kt` |
-| `androidUnitTest` | `jvmSharedTest` | runs `jvmSharedTest` as `testDebugUnitTest` | same |
+| `androidHostTest` | `jvmSharedTest` | runs `jvmSharedTest` as `testAndroidHostTest` | same |
 | `jvmTest` | `jvmSharedTest` | `CadenceCoreTest`, `DatabaseDriverFactoryTest` | `CadenceViewModelCrudTest`, `CadenceViewModelUndoTest` |
 
 `DatabaseDriverFactory` is the one `expect`/`actual` pair; `-Xexpect-actual-classes` is passed to

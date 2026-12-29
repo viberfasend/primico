@@ -207,7 +207,7 @@ against the real stores (`TestStores`, never a fake):
 
 ```bash
 ./gradlew :core:jvmTest --tests "de.andi1984.cadence.CadenceRepositoryTest"
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ```
 

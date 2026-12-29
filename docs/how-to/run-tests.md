@@ -11,7 +11,7 @@ six Gradle tasks is the one that would have caught your change.
 ## Prerequisites
 
 - A clone and **JDK 17 or newer** (see the [quickstart](../tutorials/quickstart.md)).
-- The **Android SDK** for the two `testDebugUnitTest` tasks. The JVM tasks don't need it.
+- The **Android SDK** for the two `testAndroidHostTest` tasks. The JVM tasks don't need it.
 - **docker** for the server-side test, a **device or emulator** for the instrumented test, and
   **Python 3.9+** for the Todoist converter's self-test. You only need each one when you touch
   that area.
@@ -19,7 +19,7 @@ six Gradle tasks is the one that would have caught your change.
 ## Run everything CI runs
 
 ```bash
-./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest \
+./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
           :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
 ```
 
@@ -41,7 +41,7 @@ A failure prints the assertion **and** its full stack trace (`exceptionFormat = 
 `core/build/reports/tests/jvmTest/index.html`.
 
 `:app-android` is missing from the list on purpose. It has no unit tests (storage moved to
-`:core`), and asking for its `testDebugUnitTest` would still build its whole debug variant (31
+`:core`), and asking for its `testAndroidHostTest` would still build its whole debug variant (31
 tasks) to run nothing.
 
 ## Run one class or one method
@@ -72,9 +72,9 @@ module also has a small `jvmTest` source set that only the JVM target compiles.
 | Task | Compiles and runs | What only this task catches |
 |---|---|---|
 | `:core:jvmTest` | `core/src/jvmSharedTest` + `core/src/jvmTest` (`CadenceCoreTest`, `DatabaseDriverFactoryTest`) | the desktop JVM target; the desktop migration path via `PRAGMA user_version` |
-| `:core:testDebugUnitTest` | `core/src/jvmSharedTest`, compiled for Android | the Android compilation of the domain and storage code |
+| `:core:testAndroidHostTest` | `core/src/jvmSharedTest`, compiled for Android | the Android compilation of the domain and storage code |
 | `:ui:jvmTest` | `ui/src/jvmSharedTest` + `ui/src/jvmTest` (`CadenceViewModelCrudTest`, `CadenceViewModelUndoTest`) | the ViewModel tests, which run **only** here |
-| `:ui:testDebugUnitTest` | `ui/src/jvmSharedTest`, compiled for Android | the Android compilation of `CadenceUiState`, `sortedFor`, `UndoSlot`, the drag model and `CadenceNavigator` |
+| `:ui:testAndroidHostTest` | `ui/src/jvmSharedTest`, compiled for Android | the Android compilation of `CadenceUiState`, `sortedFor`, `UndoSlot`, the drag model and `CadenceNavigator` |
 | `:app-desktop:test` | `app-desktop/src/test` | `DesktopSettingsStore`, `DesktopWorkspaceStore`, `DesktopReminderScheduler` |
 | `:ui:compileKotlinJvm` | no tests | that every screen still compiles for the JVM. `assembleDebug` only compiles `:ui`'s Android target, so without this a desktop-only break could stay green |
 

@@ -20,9 +20,9 @@ timeout** and prints full stack traces on failure (root
 
 | Task | What it does |
 |---|---|
-| `./gradlew :core:testDebugUnitTest :ui:testDebugUnitTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm` | The whole test suite, as CI runs it — one invocation, because configuring the build costs more than running it |
+| `./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm` | The whole test suite, as CI runs it — one invocation, because configuring the build costs more than running it |
 | `:core:jvmTest`, `:ui:jvmTest` | `jvmSharedTest` + `jvmTest` compiled for the desktop JVM |
-| `:core:testDebugUnitTest`, `:ui:testDebugUnitTest` | `jvmSharedTest` compiled for Android, run on the host JVM |
+| `:core:testAndroidHostTest`, `:ui:testAndroidHostTest` | `jvmSharedTest` compiled for Android, run on the host JVM |
 | `:app-desktop:test` | The desktop shell's tests (`src/test/kotlin`) |
 | `:ui:compileKotlinJvm` | Compiles every screen for the JVM — `assembleDebug` only compiles `:ui`'s Android target |
 | `./gradlew :core:jvmTest --tests "de.andi1984.cadence.RecurrenceEngineTest"` | One test class (method names are backticked sentences: `--tests "*RecurrenceEngineTest.monthly on a fixed day*"`) |
@@ -36,7 +36,7 @@ timeout** and prints full stack traces on failure (root
 | `./gradlew :app-desktop:packageUberJarForCurrentOS` | A runnable jar, no native packaging tools needed |
 | `generateNeonConfig` (`:core`) | Writes `NeonBuildConfig` from the two sync URLs; runs as part of every `:core` compilation |
 
-`:app-android` has no unit tests; a bare `testDebugUnitTest` would still build its whole debug
+`:app-android` has no unit tests; a bare `testAndroidHostTest` would still build its whole debug
 variant (31 tasks) to run none, which is why every command above names modules. No lint or format
 task is wired up.
 
@@ -85,7 +85,7 @@ error: jpackage cannot cross-compile.
    else `cadence.version` from `gradle.properties`. Exports `CADENCE_VERSION_NAME` and
    `CADENCE_VERSION_CODE`.
 3. **One Gradle invocation** — the tests (unless `--skip-tests`: `:core:jvmTest :ui:jvmTest
-   :app-desktop:test :ui:compileKotlinJvm`, plus `:core:testDebugUnitTest :ui:testDebugUnitTest`
+   :app-desktop:test :ui:compileKotlinJvm`, plus `:core:testAndroidHostTest :ui:testAndroidHostTest`
    when an APK is wanted) and every packaging task, with `--console=plain --stacktrace`.
 4. **Stage** into `dist/` under the names above.
 5. **Signing check** when APKs were built — [`check-signing.sh`](../../.github/scripts/check-signing.sh)

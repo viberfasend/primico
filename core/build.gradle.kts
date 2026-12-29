@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.sqldelight)
 }
@@ -52,13 +52,19 @@ val generateNeonConfig by tasks.registering {
 }
 
 kotlin {
-    // DatabaseDriverFactory is expect/actual with a platform-specific constructor (Context vs.
-    // File) — still Beta as of Kotlin 2.0, hence the flag on both targets.
-    androidTarget {
+    // AGP 9's Android-KMP library plugin configures the Android target through this block, not
+    // through `androidTarget {}` plus a top-level `android {}`.
+    android {
+        namespace = "de.andi1984.cadence.core"
+        compileSdk = 37
+        minSdk = 26
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
+            // DatabaseDriverFactory is expect/actual with a platform-specific constructor
+            // (Context vs. File) — still Beta as of Kotlin 2.0, hence the flag on both targets.
             freeCompilerArgs.add("-Xexpect-actual-classes")
         }
+        withHostTest {}
     }
     jvm {
         compilerOptions {
@@ -84,7 +90,7 @@ kotlin {
 
         androidMain.get().dependsOn(jvmShared)
         jvmMain.get().dependsOn(jvmShared)
-        androidUnitTest.get().dependsOn(jvmSharedTest)
+        named("androidHostTest") { dependsOn(jvmSharedTest) }
         jvmTest.get().dependsOn(jvmSharedTest)
 
         // SQLDelight generates its query code into commonMain by default. That code is plain
@@ -134,15 +140,5 @@ sqldelight {
         create("CadenceDatabase") {
             packageName.set("de.andi1984.cadence.data.db")
         }
-    }
-}
-
-android {
-    namespace = "de.andi1984.cadence.core"
-    compileSdk = 36
-    defaultConfig { minSdk = 26 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 }

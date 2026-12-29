@@ -3,14 +3,21 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
 }
 
 kotlin {
-    androidTarget {
+    // AGP 9's Android-KMP library plugin configures the Android target through this block, not
+    // through `androidTarget {}` plus a top-level `android {}`.
+    android {
+        namespace = "de.andi1984.cadence.ui"
+        compileSdk = 37
+        minSdk = 26
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        androidResources { enable = true }
+        withHostTest {}
     }
     jvm()
 
@@ -31,7 +38,7 @@ kotlin {
 
         androidMain.get().dependsOn(jvmShared)
         jvmMain.get().dependsOn(jvmShared)
-        androidUnitTest.get().dependsOn(jvmSharedTest)
+        named("androidHostTest") { dependsOn(jvmSharedTest) }
         jvmTest.get().dependsOn(jvmSharedTest)
 
         jvmShared.dependencies {
@@ -54,7 +61,7 @@ kotlin {
             // on an in-memory SQLite database, the same way `:core`'s do — the store contract is
             // written once, in SQL, and no test carries a second copy of it. Both compilations
             // need the driver: sqlite-jdbc's native library runs on the host JVM in Android unit
-            // tests too, which `:core:testDebugUnitTest` already relies on.
+            // tests too, which `:core:testAndroidHostTest` already relies on.
             implementation(libs.sqldelight.sqlite.driver)
         }
         jvmTest.dependencies {
@@ -73,14 +80,4 @@ compose.resources {
     // Public, because the Android shell reads a handful of the same strings for its bottom bar.
     publicResClass = true
     generateResClass = ResourcesExtension.ResourceClassGeneration.Always
-}
-
-android {
-    namespace = "de.andi1984.cadence.ui"
-    compileSdk = 36
-    defaultConfig { minSdk = 26 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }

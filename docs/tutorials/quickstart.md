@@ -18,7 +18,7 @@ run after that is quick.
 | For | You need |
 |---|---|
 | The desktop app and the tests | **JDK 17 or newer** on your `PATH`. Nothing else. |
-| The Android APK | The JDK, plus the **Android SDK** with platform 37 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
+| The Android APK | The JDK, plus the **Android SDK** with platform 37.1 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
 | Installing on a phone | `adb` (part of the SDK's platform tools) and a phone with USB debugging on |
 
 Install the JDK the usual way for your OS:
@@ -94,7 +94,8 @@ again.
 
 ```bash
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 ```
 
 Passing tests print nothing (the build only logs failures), so a green run ends like this:

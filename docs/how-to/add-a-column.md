@@ -188,7 +188,8 @@ their inserts, and `SyncJson`'s `ignoreUnknownKeys` lets them read rows that car
 
 ```bash
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 bash neon/tests/run.sh
 ```
 

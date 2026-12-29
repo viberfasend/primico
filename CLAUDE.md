@@ -52,9 +52,11 @@ that Android leaves switched off.
 # What CI runs, in one invocation — configuring this build costs more than running it, so a
 # second ./gradlew pays for all of it again. :app-android is not in the list: it has had no
 # unit tests since storage moved to :core, and a bare `testAndroidHostTest` would still build its
-# whole debug variant (31 tasks) to run none of them.
+# whole debug variant (31 tasks) to run none of them. The two AAR metadata checks build no APK;
+# they fail when a dependency needs a newer compileSdk than the module sets.
 ./gradlew :core:testAndroidHostTest :ui:testAndroidHostTest \
-          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm
+          :core:jvmTest :ui:jvmTest :app-desktop:test :ui:compileKotlinJvm \
+          :ui:checkAndroidMainAarMetadata :app-android:checkDebugAarMetadata
 ./gradlew assembleDebug            # app-android/build/outputs/apk/debug/app-android-debug.apk
 ./gradlew assembleRelease          # falls back to the debug key when no CADENCE_KEYSTORE is set
 
@@ -153,7 +155,7 @@ a hook before `run`, which is how the #114 "undo leaves a settled delete hidden"
 into one `storeTransaction.run { … }` call with nothing left inside it going through the ordinary
 store ports (see the `StoreTransaction` note above).
 
-JDK 17, compileSdk/targetSdk 36, minSdk 26. No lint or format task is wired up.
+JDK 17, compileSdk 37.1, targetSdk 37, minSdk 26. No lint or format task is wired up.
 
 The server half of sync is `neon/migrations/*.sql` ([ADR 0005](docs/adr/0005-neon-sync.md)): four
 tables, forced RLS over `auth.user_id()`, the stale-write trigger, `migrate.sh`, `db.sh` and a

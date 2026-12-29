@@ -121,13 +121,17 @@ An overdue occurrence therefore hands over to the first one that is not behind y
 ### Repeating from the day you finish
 
 Settings → *Repeating tasks* → **Repeat from the day I finish** changes that for every task ticked
-off on this device. It is off by default. When it is on, the completion counts as today's:
+off on this device. It is off by default. Think of maintenance: the next one is due an interval
+after the last one was *done*, not after it was planned. When the setting is on:
 
-- **A plain interval** ("every 6 days") restarts on the completion day, late or early. Four days
-  overdue, the next one is due six days from today, not two.
-- **A rule that names its days** ("every Monday", "on the 15th") keeps them, and keeps the phase
-  of its interval, but never hands back the completion day itself. A Monday task done a week late
-  on a Monday is due next Monday. A monthly rule always names a day.
+- **A rule that names no day** ("every 6 days", "every 3 months") is next due exactly one interval
+  after the completion day, late or early. Six-day interval, four days overdue: the next one is
+  due six days from today, not two.
+- **A rule that names one day** ("every 2 weeks on Monday", "on the 15th") also counts from the
+  completion day, then takes the named day closest to that date. It never hands back the
+  occurrence that was just done early.
+- **Several weekdays** ("Monday and Thursday") are a timetable, so they keep it. The next one is
+  the first after the completion day.
 
 The setting is `CadenceSettings.repeatFromCompletion`, which `:core` cannot see, so each shell
 hands `CadenceCore` a function that reads it. The repository asks at every completion: the

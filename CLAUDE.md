@@ -478,8 +478,8 @@ than reaching for `!!`.
     there means "no rule", not "the default one".
   - **"Repeat from the day I finish" is a per-device setting, not a rule field**
     (`CadenceSettings.repeatFromCompletion`, off by default). `dueDateAfterCompletion`'s
-    `fromCompletion` restarts a plain interval at the completion day and steps a rule that names
-    its days strictly past it. `CadenceCore` takes it as a function the repository asks at each
+    `fromCompletion` counts the interval from the completion day, and a rule that names a day
+    takes the one closest to that date (several weekdays keep their timetable). `CadenceCore` takes it as a function the repository asks at each
     completion, so a new completion path gets it by going through the repository and must not
     pass it itself.
   - **Reopening undoes both halves**: the row opens again and the occurrence that completion

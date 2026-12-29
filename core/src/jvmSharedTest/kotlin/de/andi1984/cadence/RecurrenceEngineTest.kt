@@ -242,22 +242,72 @@ class RecurrenceEngineTest {
     }
 
     @Test
-    fun `from completion, a named weekday is kept and today's counts as done`() {
+    fun `from completion, three months count from the day the maintenance was done`() {
+        val quarterly = RecurrenceRule(interval = 3, unit = RecurrenceUnit.MONTH)
+        assertEquals(
+            LocalDate.of(2026, 5, 10),
+            nextFromCompletion(quarterly, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 10)),
+        )
+    }
+
+    @Test
+    fun `from completion, a named weekday lands closest to one interval later`() {
         val mondays = RecurrenceRule(unit = RecurrenceUnit.WEEK, daysOfWeek = setOf(DayOfWeek.MONDAY))
         val due = LocalDate.of(2026, 8, 3)
         assertEquals(LocalDate.of(2026, 8, 17), nextFromCompletion(mondays, due, LocalDate.of(2026, 8, 10)))
         assertEquals(LocalDate.of(2026, 8, 17), nextFromCompletion(mondays, due, LocalDate.of(2026, 8, 12)))
+        // Fortnightly, done on Wednesday the 12th: two weeks later is the 26th, so the 24th.
+        assertEquals(
+            LocalDate.of(2026, 8, 24),
+            nextFromCompletion(mondays.copy(interval = 2), due, LocalDate.of(2026, 8, 12)),
+        )
     }
 
     @Test
-    fun `from completion, a named day of the month keeps its interval's phase`() {
-        // Every second month on the 15th, due in January and done in February: March, not a
-        // few days later.
+    fun `from completion, a named day done early is not handed back`() {
+        val mondays = RecurrenceRule(unit = RecurrenceUnit.WEEK, daysOfWeek = setOf(DayOfWeek.MONDAY))
+        // Done on the Thursday before: a week later is closest to the very Monday it was due.
+        assertEquals(
+            LocalDate.of(2026, 8, 24),
+            nextFromCompletion(mondays, LocalDate.of(2026, 8, 17), LocalDate.of(2026, 8, 13)),
+        )
+    }
+
+    @Test
+    fun `from completion, a named day of the month lands closest to one interval later`() {
         val rule = RecurrenceRule(interval = 2, unit = RecurrenceUnit.MONTH, dayOfMonth = 15)
         assertEquals(
-            LocalDate.of(2026, 3, 15),
+            LocalDate.of(2026, 4, 15),
             nextFromCompletion(rule, LocalDate.of(2026, 1, 15), LocalDate.of(2026, 2, 10)),
         )
+        // Monthly on the 1st, done on the 31st: not due again the next morning.
+        assertEquals(
+            LocalDate.of(2026, 5, 1),
+            nextFromCompletion(
+                rule.copy(interval = 1, dayOfMonth = 1), LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31),
+            ),
+        )
+    }
+
+    @Test
+    fun `from completion, a yearly rule keeps its month`() {
+        // The last weekday of December, done in January: next December, not next January.
+        val rule = RecurrenceRule(unit = RecurrenceUnit.YEAR, monthlyMode = MonthlyMode.LAST_WEEKDAY)
+        assertEquals(
+            LocalDate.of(2026, 12, 31),
+            nextFromCompletion(rule, LocalDate.of(2025, 12, 31), LocalDate.of(2026, 1, 9)),
+        )
+    }
+
+    @Test
+    fun `from completion, several weekdays stay a timetable`() {
+        val rule = RecurrenceRule(
+            unit = RecurrenceUnit.WEEK,
+            daysOfWeek = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
+        )
+        val due = LocalDate.of(2026, 8, 3)
+        assertEquals(LocalDate.of(2026, 8, 13), nextFromCompletion(rule, due, LocalDate.of(2026, 8, 12)))
+        assertEquals(LocalDate.of(2026, 8, 17), nextFromCompletion(rule, due, LocalDate.of(2026, 8, 13)))
     }
 
     @Test

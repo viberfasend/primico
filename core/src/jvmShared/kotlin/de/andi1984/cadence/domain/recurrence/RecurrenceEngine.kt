@@ -7,7 +7,9 @@ import de.andi1984.cadence.domain.model.RecurrenceUnit
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
+import kotlin.math.abs
 
 /**
  * Turns a [RecurrenceRule] into concrete dates.
@@ -66,11 +68,10 @@ object RecurrenceEngine {
      * week. The occurrence being completed is never handed back, since it is strictly before
      * the completion day in that branch and strictly the anchor in the other.
      *
-     * @param fromCompletion the "repeat from the day I finish" setting: the completion counts as
-     *   *today's*, whenever the occurrence was due. A plain interval ("every 6 days") then
-     *   restarts at [completedOn], early or late. A rule that names its days ("every Monday",
-     *   "on the 15th") keeps them, and its interval's phase, but steps strictly past
-     *   [completedOn] — a Monday task done a week late on a Monday is due next Monday.
+     * @param fromCompletion the "repeat from the day I finish" setting: the interval counts from
+     *   [completedOn], the day the work was really done, not from the day it was planned for —
+     *   see [fromCompletionDay]. Several weekdays ("Mon and Thu") are a timetable with no one
+     *   interval to count, so they keep it and only never hand back [completedOn].
      */
     fun dueDateAfterCompletion(
         rule: RecurrenceRule,
@@ -78,8 +79,12 @@ object RecurrenceEngine {
         completedOn: LocalDate,
         fromCompletion: Boolean = false,
     ): LocalDate {
-        if (rule.mode == RecurrenceMode.AFTER_COMPLETION || (fromCompletion && !namesItsDays(rule))) {
+        if (rule.mode == RecurrenceMode.AFTER_COMPLETION) {
             return nextAfter(rule, completedOn)
+        }
+        val isTimetable = rule.unit == RecurrenceUnit.WEEK && rule.daysOfWeek.size > 1
+        if (fromCompletion && !isTimetable) {
+            return fromCompletionDay(rule, previousDue, completedOn)
         }
         val anchor = previousDue ?: completedOn
         var next = nextAfter(rule, anchor)
@@ -97,15 +102,46 @@ object RecurrenceEngine {
     }
 
     /**
-     * Whether a schedule rule pins the calendar days it lands on, rather than only an interval.
-     * A monthly rule always does: [dateInMonth] reads a missing day as the 1st, and
-     * [monthlyPhrase] words it that way.
+     * One interval after [completedOn]. A rule that names no day lands exactly there; one that
+     * does ("every 2 weeks on Monday", "on the 15th") lands on the named day *closest* to it, so
+     * the gap since the work was done stays as near to the interval as the named day allows.
+     *
+     * A named day is always after [previousDue]: a Monday task done the Thursday before must not
+     * come back for the very Monday it was done for.
      */
-    private fun namesItsDays(rule: RecurrenceRule): Boolean = when (rule.unit) {
-        RecurrenceUnit.DAY -> false
-        RecurrenceUnit.WEEK -> rule.daysOfWeek.isNotEmpty()
-        RecurrenceUnit.MONTH -> true
-        RecurrenceUnit.YEAR -> rule.monthlyMode != MonthlyMode.DAY_OF_MONTH || rule.dayOfMonth != null
+    private fun fromCompletionDay(
+        rule: RecurrenceRule,
+        previousDue: LocalDate?,
+        completedOn: LocalDate,
+    ): LocalDate {
+        val target = nextAfter(rule.copy(mode = RecurrenceMode.AFTER_COMPLETION), completedOn)
+        val namesDayInMonth = rule.monthlyMode != MonthlyMode.DAY_OF_MONTH || rule.dayOfMonth != null
+        val named = when (rule.unit) {
+            RecurrenceUnit.DAY -> return target
+            RecurrenceUnit.WEEK -> {
+                val day = rule.daysOfWeek.singleOrNull() ?: return target
+                listOf(
+                    target.with(TemporalAdjusters.previousOrSame(day)),
+                    target.with(TemporalAdjusters.nextOrSame(day)),
+                )
+            }
+
+            RecurrenceUnit.MONTH -> {
+                if (!namesDayInMonth) return target
+                (-1L..1L).map { dateInMonth(rule, YearMonth.from(target).plusMonths(it)) }
+            }
+
+            RecurrenceUnit.YEAR -> {
+                if (!namesDayInMonth) return target
+                // The month is the due date's: a yearly rule stores none of its own.
+                val month = (previousDue ?: completedOn).month
+                (-1..1).map { dateInMonth(rule, YearMonth.of(target.year + it, month)) }
+            }
+        }
+        return named
+            .filter { it.isAfter(completedOn) && (previousDue == null || it.isAfter(previousDue)) }
+            .minByOrNull { abs(ChronoUnit.DAYS.between(target, it)) }
+            ?: nextAfter(rule, maxOf(previousDue ?: completedOn, completedOn))
     }
 
     private fun nextWeekly(rule: RecurrenceRule, from: LocalDate, interval: Int): LocalDate {

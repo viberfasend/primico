@@ -11,10 +11,20 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 
 activity-compose = "1.13.0"
-compose-bom = "2026.12.00"
+# Alpha line, deliberately: 2026.12.00 (Compose 1.13.1) is the newest stable BOM, and the
+# old screen's text ghosting through during NavHost transitions is a Compose 1.13 rendering
+# regression (layer alpha not applied to text during AnimatedContent crossfades). This rides
+# compose-bom-alpha 2026.12.01 (the Compose 1.14.0-alpha03 line) until a stable carries the
+# fix. The whole 1.14 alpha line requires compileSdk 37.2, hence the minorApiLevel bump in
+# the three Android-facing build files. If the alphas do not fix it on device, the fallback
+# is pinning the NavHost transitions to None in app-android's CadenceApp.kt.
+compose-bom = "2026.12.01"
 # Compose Multiplatform ships :ui to both Android and the desktop JVM; it tracks Kotlin
 # closely, so bumping `kotlin` above means checking the compatibility table for this one too.
-compose-multiplatform = "1.13.0"
+# 1.14.0-alpha01, the newest multiplatform alpha; its Android requirements (AGP 9.4+,
+# Gradle 9.6+) are met by agp 9.5.3 and the Gradle 9.9.4 wrapper. It is built on the
+# 1.14.0-alpha02 androidx line; the BOM above pins alpha03 and Gradle resolves the higher.
+compose-multiplatform = "1.14.0-alpha01"
 core-ktx = "1.20.0"
 coroutines = "1.11.0"
 # App widgets: Glance is Google's Compose-based widget toolkit, the only one still under active
@@ -50,7 +60,10 @@ androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", versi
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 
-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+# compose-bom-alpha, not compose-bom: the 1.14.0-alpha line is only published under the alpha
+# artifact (see the version comment above). The alias name is unchanged so build files keep
+# working as they are.
+compose-bom = { module = "androidx.compose:compose-bom-alpha", version.ref = "compose-bom" }
 compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }

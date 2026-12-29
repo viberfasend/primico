@@ -168,7 +168,7 @@ come across. Importing merges, so re-running it updates rather than duplicates.
 ## Building from source
 
 **Prerequisites:** JDK 17. For the Android app additionally the Android SDK with platform
-37.1 (`ANDROID_HOME` set, or a `local.properties` with `sdk.dir`). The desktop app needs nothing
+37.2 (`ANDROID_HOME` set, or a `local.properties` with `sdk.dir`). The desktop app needs nothing
 beyond the JDK; native installers additionally need the OS's own packaging tool (`fakeroot`
 for `.deb`, `rpmbuild` for `.rpm`, WiX on Windows).
 

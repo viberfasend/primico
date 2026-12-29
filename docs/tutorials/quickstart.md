@@ -18,7 +18,7 @@ run after that is quick.
 | For | You need |
 |---|---|
 | The desktop app and the tests | **JDK 17 or newer** on your `PATH`. Nothing else. |
-| The Android APK | The JDK, plus the **Android SDK** with platform 37.1 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
+| The Android APK | The JDK, plus the **Android SDK** with platform 37.2 (`compileSdk` in [`app-android/build.gradle.kts`](../../app-android/build.gradle.kts)) |
 | Installing on a phone | `adb` (part of the SDK's platform tools) and a phone with USB debugging on |
 
 Install the JDK the usual way for your OS:

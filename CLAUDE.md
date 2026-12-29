@@ -155,7 +155,7 @@ a hook before `run`, which is how the #114 "undo leaves a settled delete hidden"
 into one `storeTransaction.run { … }` call with nothing left inside it going through the ordinary
 store ports (see the `StoreTransaction` note above).
 
-JDK 17, compileSdk 37.1, targetSdk 37, minSdk 26. No lint or format task is wired up.
+JDK 17, compileSdk 37.2, targetSdk 37, minSdk 26. No lint or format task is wired up.
 
 The server half of sync is `neon/migrations/*.sql` ([ADR 0005](docs/adr/0005-neon-sync.md)): four
 tables, forced RLS over `auth.user_id()`, the stale-write trigger, `migrate.sh`, `db.sh` and a

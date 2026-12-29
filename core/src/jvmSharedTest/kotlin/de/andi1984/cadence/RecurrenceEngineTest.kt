@@ -274,6 +274,19 @@ class RecurrenceEngineTest {
     }
 
     @Test
+    fun `from completion, a named day done weeks early takes the first one after its due date`() {
+        val rule = RecurrenceRule(
+            interval = 2,
+            unit = RecurrenceUnit.WEEK,
+            daysOfWeek = setOf(DayOfWeek.MONDAY),
+        )
+        assertEquals(
+            LocalDate.of(2026, 8, 31),
+            nextFromCompletion(rule, LocalDate.of(2026, 8, 24), LocalDate.of(2026, 8, 3)),
+        )
+    }
+
+    @Test
     fun `from completion, a named day of the month lands closest to one interval later`() {
         val rule = RecurrenceRule(interval = 2, unit = RecurrenceUnit.MONTH, dayOfMonth = 15)
         assertEquals(
@@ -308,6 +321,106 @@ class RecurrenceEngineTest {
         val due = LocalDate.of(2026, 8, 3)
         assertEquals(LocalDate.of(2026, 8, 13), nextFromCompletion(rule, due, LocalDate.of(2026, 8, 12)))
         assertEquals(LocalDate.of(2026, 8, 17), nextFromCompletion(rule, due, LocalDate.of(2026, 8, 13)))
+    }
+
+    @Test
+    fun `from completion, every way to name a day in the month lands closest`() {
+        // Done on 10 February, so one month later is 10 March 2026, a Tuesday.
+        val due = LocalDate.of(2026, 1, 31)
+        val done = LocalDate.of(2026, 2, 10)
+        fun next(mode: MonthlyMode, nth: Int? = null, day: DayOfWeek? = null) = nextFromCompletion(
+            RecurrenceRule(unit = RecurrenceUnit.MONTH, monthlyMode = mode, nthWeek = nth, nthDayOfWeek = day),
+            due,
+            done,
+        )
+        assertEquals(LocalDate.of(2026, 2, 28), next(MonthlyMode.LAST_DAY))
+        assertEquals(LocalDate.of(2026, 2, 27), next(MonthlyMode.LAST_WEEKDAY))
+        assertEquals(LocalDate.of(2026, 3, 10), next(MonthlyMode.NTH_WEEKDAY, 2, DayOfWeek.TUESDAY))
+        assertEquals(LocalDate.of(2026, 2, 27), next(MonthlyMode.NTH_WEEKDAY, 5, DayOfWeek.FRIDAY))
+    }
+
+    @Test
+    fun `from completion, an undated task with a named day counts from today`() {
+        val mondays = RecurrenceRule(unit = RecurrenceUnit.WEEK, daysOfWeek = setOf(DayOfWeek.MONDAY))
+        assertEquals(LocalDate.of(2026, 8, 17), nextFromCompletion(mondays, null, LocalDate.of(2026, 8, 12)))
+    }
+
+    @Test
+    fun `from completion, a month that is too short clamps the day`() {
+        val monthly = RecurrenceRule(unit = RecurrenceUnit.MONTH)
+        assertEquals(LocalDate.of(2026, 2, 28), nextFromCompletion(monthly, null, LocalDate.of(2026, 1, 31)))
+    }
+
+    @Test
+    fun `an after-completion rule does not depend on the setting`() {
+        val rule = RecurrenceRule(
+            mode = RecurrenceMode.AFTER_COMPLETION,
+            unit = RecurrenceUnit.WEEK,
+            // Left over from before the mode was switched in the sheet; the mode ignores it.
+            daysOfWeek = setOf(DayOfWeek.MONDAY),
+        )
+        val due = LocalDate.of(2026, 8, 3)
+        val done = LocalDate.of(2026, 8, 12)
+        listOf(true, false).forEach { setting ->
+            assertEquals(
+                LocalDate.of(2026, 8, 19),
+                RecurrenceEngine.dueDateAfterCompletion(rule, due, done, fromCompletion = setting),
+            )
+        }
+    }
+
+    // ── The schedule, setting off ───────────────────────────────────────────────────
+
+    @Test
+    fun `on schedule, a late completion keeps the planned rhythm`() {
+        fun next(rule: RecurrenceRule, due: LocalDate, done: LocalDate) =
+            RecurrenceEngine.dueDateAfterCompletion(rule, due, done)
+        val done = LocalDate.of(2026, 8, 12)
+        assertEquals(
+            LocalDate.of(2026, 8, 14),
+            next(RecurrenceRule(interval = 6, unit = RecurrenceUnit.DAY), done.minusDays(4), done),
+        )
+        assertEquals(
+            LocalDate.of(2026, 8, 22),
+            next(RecurrenceRule(interval = 2, unit = RecurrenceUnit.WEEK), done.minusDays(4), done),
+        )
+        assertEquals(
+            LocalDate.of(2026, 10, 1),
+            next(RecurrenceRule(interval = 3, unit = RecurrenceUnit.MONTH), LocalDate.of(2026, 7, 1), done),
+        )
+        assertEquals(
+            LocalDate.of(2027, 8, 8),
+            next(RecurrenceRule(unit = RecurrenceUnit.YEAR), done.minusDays(4), done),
+        )
+        assertEquals(
+            LocalDate.of(2027, 8, 31),
+            next(
+                RecurrenceRule(unit = RecurrenceUnit.YEAR, monthlyMode = MonthlyMode.LAST_DAY),
+                LocalDate.of(2026, 8, 31),
+                LocalDate.of(2026, 9, 2),
+            ),
+        )
+    }
+
+    @Test
+    fun `on schedule, a daily task years behind still lands on today`() {
+        val done = LocalDate.of(2026, 8, 12)
+        assertEquals(
+            done,
+            RecurrenceEngine.dueDateAfterCompletion(
+                RecurrenceRule(unit = RecurrenceUnit.DAY), done.minusDays(1000), done,
+            ),
+        )
+    }
+
+    @Test
+    fun `several weekdays roll into the first one of the next active week`() {
+        val rule = RecurrenceRule(
+            interval = 2,
+            unit = RecurrenceUnit.WEEK,
+            daysOfWeek = setOf(DayOfWeek.THURSDAY, DayOfWeek.MONDAY),
+        )
+        assertEquals(LocalDate.of(2026, 8, 24), RecurrenceEngine.nextAfter(rule, LocalDate.of(2026, 8, 13)))
     }
 
     @Test

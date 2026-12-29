@@ -479,8 +479,10 @@ than reaching for `!!`.
   - **"Repeat from the day I finish" is a per-device setting, not a rule field**
     (`CadenceSettings.repeatFromCompletion`, off by default). `dueDateAfterCompletion`'s
     `fromCompletion` counts the interval from the completion day, and a rule that names a day
-    takes the one closest to that date (several weekdays keep their timetable). `CadenceCore` takes it as a function the repository asks at each
-    completion, so a new completion path gets it by going through the repository and must not
+    takes the one closest to that date (several weekdays keep their timetable). What differs
+    per kind of rule is a class in `RecurrencePattern.kt`, not a `when`: `RecurrencePattern.of` is
+    the only place that reads the flat rule to pick one. `CadenceCore` takes the setting as a
+    function the repository asks at each completion, so a new completion path gets it by going through the repository and must not
     pass it itself.
   - **Reopening undoes both halves**: the row opens again and the occurrence that completion
     inserted is deleted (`TaskStore.openSuccessorsOf`), or the task would stand in the list twice.

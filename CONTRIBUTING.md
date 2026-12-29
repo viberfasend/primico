@@ -27,7 +27,7 @@ before you invest time. Decisions that outlive one change are written down as AD
 ## Development setup
 
 You need **JDK 17**. The desktop app needs nothing else; the Android app additionally needs the
-**Android SDK** with platform 37.1 (set `ANDROID_HOME`, or write `sdk.dir=…` into a
+**Android SDK** with platform 37.2 (set `ANDROID_HOME`, or write `sdk.dir=…` into a
 `local.properties` at the repo root). The server-side tests need **docker**.
 
 ```bash

@@ -4,6 +4,10 @@ What changed for users in each release. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). New sections are written by the
 **Release PR** workflow from the commit messages. Releases before 4.0.0 shipped as *Cadence*.
 
+## [4.15.0] - 2026-12-29
+
+No user-facing changes.
+
 ## [4.14.0] - 2026-12-29
 
 ### Added

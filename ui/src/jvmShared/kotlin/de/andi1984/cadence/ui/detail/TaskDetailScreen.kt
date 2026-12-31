@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,8 +146,8 @@ fun TaskDetailScreen(
     val scheme = MaterialTheme.colorScheme
     val cadenceColors = LocalCadenceColors.current
 
-    var title by remember(task.id) { mutableStateOf(task.title) }
-    var notes by remember(task.id) { mutableStateOf(task.notes.orEmpty()) }
+    var title by rememberSaveable(task.id) { mutableStateOf(task.title) }
+    var notes by rememberSaveable(task.id) { mutableStateOf(task.notes.orEmpty()) }
     var datePickerOpen by remember { mutableStateOf(false) }
     var timePickerOpen by remember { mutableStateOf(false) }
     var reminderEditorOpen by remember { mutableStateOf(false) }

@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,7 +105,7 @@ fun QuickAddSheet(
     val cadenceColors = LocalCadenceColors.current
     val scheme = MaterialTheme.colorScheme
 
-    var text by remember { mutableStateOf(initialText) }
+    var text by rememberSaveable { mutableStateOf(initialText) }
     var dateOverride by remember { mutableStateOf<LocalDate?>(null) }
     var priorityOverride by remember { mutableStateOf<Priority?>(null) }
     var projectOverride by remember { mutableStateOf(defaultProjectId) }

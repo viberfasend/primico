@@ -37,7 +37,7 @@ notes="$(awk -v heading="## [${VERSION}]" '
 [[ -n "$notes" ]] || die "CHANGELOG.md has no section for ${VERSION}."
 
 base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
-debug='' release='' deb='' rpm='' tarball='' macos='' windows=''
+debug='' release='' deb='' rpm='' tarball='' macos='' windows='' sbom=''
 
 # Built from what actually landed, not from a fixed list. One variable per format rather than one
 # per section, so the order inside a section is this list's rather than the glob's.
@@ -53,6 +53,7 @@ for file in "$assets"/*; do
         *.tar.gz) tarball+="- [Tarball]($base/$name)"$'\n' ;;
         *.dmg) macos+="- [Disk image (.dmg)]($base/$name)"$'\n' ;;
         *.msi) windows+="- [Installer (.msi)]($base/$name)"$'\n' ;;
+        sbom.json) sbom="- [SBOM (CycloneDX 1.5)]($base/$name) — software bill of materials for supply-chain transparency"$'\n' ;;
         *) echo "note: $name has no download heading, publishing it unlisted" >&2 ;;
     esac
 done
@@ -69,6 +70,7 @@ section Android "$android"
 section Linux "${deb}${rpm}${tarball}"
 section macOS "$macos"
 section Windows "$windows"
+section "Supply chain" "$sbom"
 if [[ -n "$android" ]]; then
     printf -- '---\n\n**Permanent latest download links:**\n\n'
     printf -- '- https://github.com/%s/releases/latest/download/primico-debug.apk\n' "$GITHUB_REPOSITORY"

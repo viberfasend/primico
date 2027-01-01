@@ -242,9 +242,55 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  sbom:
+    name: SBOM
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # Resolves every module's runtime and compile classpaths through Gradle
+      # and writes a merged CycloneDX 1.5 SBOM to sbom.json.
+      - name: Generate SBOM
+        run: bash tools/generate-sbom.sh
+
+      # Validates against the CycloneDX 1.5 schema before anything consumes it.
+      - name: Validate SBOM
+        run: |
+          curl -sSfL https://github.com/CycloneDX/cyclonedx-cli/releases/latest/download/cyclonedx-linux-x64 -o /tmp/cyclonedx
+          chmod +x /tmp/cyclonedx
+          /tmp/cyclonedx validate --input-file sbom.json --input-format json
+
+      # Fails the release on high+critical vulnerabilities in shipped dependencies.
+      - name: Scan for vulnerabilities
+        run: bash tools/check-sbom.sh sbom.json high
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets-sbom
+          path: sbom.json
+          if-no-files-found: error
+
   publish:
     name: Publish release
-    needs: [plan, build-android, build-desktop]
+    needs: [plan, build-android, build-desktop, sbom]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Waits here for approval when the environment asks for it.

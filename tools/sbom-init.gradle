@@ -1,0 +1,137 @@
+import groovy.json.JsonOutput
+
+// CycloneDX SBOM generator for Primico.
+// Usage: ./gradlew --init-script tools/sbom-init.gradle generateSbom mergeSbom
+// See tools/generate-sbom.sh for the wrapper script.
+
+allprojects { proj ->
+    proj.tasks.register("generateSbom") {
+        group = "reporting"
+        description = "Generates a CycloneDX SBOM for this module"
+        doLast {
+            def components = []
+            def seen = new HashSet()
+
+            def configs = proj.configurations.findAll { config ->
+                def n = config.name.toLowerCase()
+                (n.contains("runtimeclasspath") || n.contains("compileclasspath")) &&
+                !n.contains("test") && !n.contains("androidtest") && !n.contains("lint")
+            }
+
+            configs.each { config ->
+                try {
+                    def result = config.incoming.resolutionResult
+                    result.allComponents.each { component ->
+                        def id = component.moduleVersion
+                        if (id != null && id.group != null && id.name != null && id.version != null) {
+                            // Skip internal project modules — they are the project itself,
+                            // not third-party dependencies. Project deps have the root
+                            // project's name as their group and "unspecified" as version.
+                            if (id.group == "de.andi1984.cadence") return
+                            if (id.group == proj.rootProject.name) return
+                            if (id.version == "unspecified") return
+                            def key = "${id.group}:${id.name}:${id.version}"
+                            if (!seen.contains(key)) {
+                                seen.add(key)
+                                components.add([
+                                    type: "library",
+                                    "bom-ref": "pkg:maven/${id.group}/${id.name}@${id.version}",
+                                    name: id.name,
+                                    group: id.group,
+                                    version: id.version,
+                                    purl: "pkg:maven/${id.group}/${id.name}@${id.version}"
+                                ])
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    // Configuration not resolvable in this context, skip
+                }
+            }
+
+            def version = proj.version.toString()
+            if (version == "unspecified") {
+                def propsFile = new File(proj.rootDir, "gradle.properties")
+                if (propsFile.exists()) {
+                    def props = new Properties()
+                    propsFile.withInputStream { props.load(it) }
+                    version = props.getProperty("cadence.version", "0.0.0")
+                }
+            }
+
+            def bom = [
+                "\$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+                bomFormat: "CycloneDX",
+                specVersion: "1.5",
+                version: 1,
+                metadata: [
+                    timestamp: new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("UTC")),
+                    component: [
+                        type: "application",
+                        "bom-ref": "pkg:maven/de.andi1984.cadence/${proj.name}@${version}",
+                        name: "primico-${proj.name}",
+                        group: "de.andi1984.cadence",
+                        version: version
+                    ]
+                ],
+                components: components.sort { it["bom-ref"] }
+            ]
+
+            def outputFile = new File(proj.buildDir, "reports/sbom/bom.json")
+            outputFile.parentFile.mkdirs()
+            outputFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(bom))
+        }
+    }
+}
+
+gradle.projectsLoaded { g ->
+    g.rootProject.tasks.register("mergeSbom") {
+        group = "reporting"
+        description = "Merges all module SBOMs into sbom.json at the repo root"
+        doLast {
+            def allComponents = new TreeMap()
+
+            g.rootProject.subprojects.each { proj ->
+                def sbomFile = new File(proj.buildDir, "reports/sbom/bom.json")
+                if (sbomFile.exists()) {
+                    def slurper = new groovy.json.JsonSlurper()
+                    def bom = slurper.parse(sbomFile)
+                    (bom.components ?: []).each { comp ->
+                        allComponents[comp["bom-ref"]] = comp
+                    }
+                }
+            }
+
+            def propsFile = new File(g.rootProject.rootDir, "gradle.properties")
+            def version = "0.0.0"
+            if (propsFile.exists()) {
+                def props = new Properties()
+                propsFile.withInputStream { props.load(it) }
+                version = props.getProperty("cadence.version", "0.0.0")
+            }
+
+            def mergedBom = [
+                "\$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+                bomFormat: "CycloneDX",
+                specVersion: "1.5",
+                version: 1,
+                metadata: [
+                    timestamp: new Date().format("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("UTC")),
+                    component: [
+                        type: "application",
+                        "bom-ref": "pkg:maven/de.andi1984.cadence/primico@${version}",
+                        name: "primico",
+                        group: "de.andi1984.cadence",
+                        version: version,
+                        description: "Local-first native Android and desktop todo app (Kotlin, Compose Multiplatform, Material 3, SQLDelight)"
+                    ]
+                ],
+                components: allComponents.values().toList()
+            ]
+
+            def outputFile = new File(g.rootProject.rootDir, "sbom.json")
+            outputFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(mergedBom))
+            println "SBOM written to ${outputFile.absolutePath} (${allComponents.size()} unique components)"
+        }
+    }
+}
